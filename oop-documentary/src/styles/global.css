@@ -2979,12 +2979,10 @@ pre,
   color: var(--text-muted);
 }
 
-/* Band 3: Search & Progress Utility Row */
+/* Band 3: Search Utility Row */
 .landing-utility-band {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
-  gap: var(--space-4);
-  align-items: start;
+  display: block;
+  width: 100%;
 }
 
 .landing-search-wrap {
@@ -4325,92 +4323,87 @@ a.filter-chip {
   width: 100%;
 }
 
-/* ==========================================================================
-   Editorial Software Engineering Platform Landing Page Extensions
-   ========================================================================== */
-.hero-editor {
+/* Minimal Software Engineering Knowledge Map (Hero Visual) */
+.hero-knowledge-map {
+  margin: 0;
   border: 1px solid var(--border-rule);
   border-radius: var(--radius-lg);
-  background: var(--bg-code);
+  background: var(--bg-surface);
   overflow: hidden;
   min-width: 0;
   display: flex;
   flex-direction: column;
 }
 
-.hero-editor-tabs {
+.kmap-header {
   display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 0.45rem var(--space-3);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: var(--bg-code-header);
-  overflow-x: auto;
-}
-
-.hero-editor-tab {
-  padding: 0.28rem 0.68rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--tok-cm);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.76rem;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
-}
-
-.hero-editor-tab:hover,
-.hero-editor-tab:focus-visible {
-  color: var(--tok-var);
-}
-
-.hero-editor-tab.is-active {
-  color: var(--tok-type);
-  background: rgba(45, 212, 191, 0.12);
-  border-color: rgba(45, 212, 191, 0.34);
-}
-
-.hero-editor-body {
-  padding: var(--space-4) 0;
-  overflow-x: auto;
-  min-height: 248px;
-  display: flex;
-  align-items: center;
-}
-
-.hero-editor-footer {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: 0.58rem var(--space-4);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: var(--bg-code-header);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-rule);
+  background: var(--bg-surface-alt);
 }
 
-.hero-editor-domain {
-  font-size: 0.76rem;
+.kmap-title {
+  font-size: 0.82rem;
   font-weight: 600;
-  color: var(--tok-cm);
+  color: var(--text-primary);
 }
 
-.hero-editor-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.32rem;
-  font-size: 0.78rem;
+.kmap-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.kmap-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  padding: var(--space-2);
+  background: var(--bg-surface);
+}
+
+.kmap-edge {
+  stroke: var(--border-rule);
+  stroke-width: 1.25;
+}
+
+.kmap-edge-hub {
+  stroke: var(--accent-border);
+  stroke-width: 1.4;
+}
+
+.kmap-node {
+  fill: var(--bg-surface-alt);
+  stroke: var(--border-strong);
+  stroke-width: 1.25;
+}
+
+.kmap-node-hub {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+.kmap-label {
+  fill: var(--text-primary);
+  font-size: 12px;
   font-weight: 600;
-  color: var(--tok-type);
-  transition: opacity 0.14s ease;
+  font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
 }
 
-.hero-editor-link:hover,
-.hero-editor-link:focus-visible {
-  opacity: 0.82;
+html[lang="bn"] .kmap-label {
+  font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+  font-size: 12.5px;
+}
+
+.kmap-label-hub {
+  fill: var(--accent);
+  font-weight: 700;
 }
 
 /* Section 2: Explore Knowledge Areas (3x3 Grid) */

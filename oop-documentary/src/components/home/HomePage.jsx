@@ -4,7 +4,6 @@ import {
   BookOpen,
   Boxes,
   Check,
-  CheckCircle2,
   Code2,
   Container,
   Cpu,
@@ -58,7 +57,7 @@ const RESOURCE_ICON_MAP = {
 };
 
 export function HomePage() {
-  const { lang, navigateToTarget, overallProgress, t } = useApp();
+  const { lang, navigateToTarget, t } = useApp();
   const [query, setQuery] = useState('');
 
   const searchIndex = useMemo(() => buildGlobalSearchIndex(), []);
@@ -121,8 +120,8 @@ export function HomePage() {
         <HeroVisual />
       </section>
 
-      {/* Utility Band: Search & Saved Reading Progress */}
-      <section className="landing-utility-band" aria-label="Search and reading progress">
+      {/* Utility Band: Global Search */}
+      <section className="landing-utility-band" aria-label="Search articles and topics">
         <div className="landing-search-wrap">
           <label htmlFor="hub-global-search" className="sr-only">
             {t.hubSearchHeading}
@@ -178,28 +177,6 @@ export function HomePage() {
               )}
             </div>
           )}
-        </div>
-
-        <div className="landing-progress-box">
-          <div className="hub-progress-top">
-            <span className="hub-progress-label">
-              <CheckCircle2 size={15} strokeWidth={1.75} aria-hidden="true" />
-              <span>{t.hubProgressTitle}</span>
-            </span>
-            <span className="tabular hub-progress-num">
-              {overallProgress.completedCount} / {overallProgress.totalCount} ({overallProgress.percent}%)
-            </span>
-          </div>
-          <div className="revision-progress-bar" aria-hidden="true" style={{ marginBottom: 0 }}>
-            <div
-              className="revision-progress-fill"
-              style={{ transform: `scaleX(${overallProgress.percent / 100})` }}
-            />
-          </div>
-          <RouteLink target={{ partId: 'part-09' }} className="landing-progress-action">
-            <span>{t.hubContinueBtn}</span>
-            <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-          </RouteLink>
         </div>
       </section>
 

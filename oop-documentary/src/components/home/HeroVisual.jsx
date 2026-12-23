@@ -1,121 +1,199 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import React from 'react';
 import { useApp } from '../../context/AppContext.jsx';
-import { highlightCode } from '../../utils/syntaxHighlight.jsx';
-import { RouteLink } from '../RouteLink.jsx';
 
-const WORKBENCH_FILES = [
+const NODES = [
   {
-    id: 'nestjs',
-    filename: 'main.ts',
-    language: 'typescript',
-    domain: { bn: 'ব্যাকএন্ড ইঞ্জিনিয়ারিং', en: 'Backend Engineering' },
-    cta: { bn: 'NestJS গাইড খুলুন', en: 'Read NestJS Guide' },
-    target: { partId: 'part-09' },
-    code: `import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
-import { AppModule } from './app.module';
-
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  app.useGlobalPipes(
-    new ValidationPipe({ whitelist: true }),
-  );
-  await app.listen(3000);
-}
-
-bootstrap();`,
+    id: 'programming',
+    cx: 92,
+    cy: 66,
+    w: 148,
+    h: 54,
+    lines: { en: ['Programming'], bn: ['প্রোগ্রামিং'] },
+  },
+  {
+    id: 'frontend',
+    cx: 270,
+    cy: 66,
+    w: 148,
+    h: 54,
+    lines: { en: ['Frontend'], bn: ['ফ্রন্টএন্ড'] },
+  },
+  {
+    id: 'backend',
+    cx: 448,
+    cy: 66,
+    w: 148,
+    h: 54,
+    lines: { en: ['Backend'], bn: ['ব্যাকএন্ড'] },
+  },
+  {
+    id: 'database',
+    cx: 92,
+    cy: 170,
+    w: 148,
+    h: 54,
+    lines: { en: ['Database'], bn: ['ডাটাবেস'] },
   },
   {
     id: 'architecture',
-    filename: 'create-order.use-case.ts',
-    language: 'typescript',
-    domain: { bn: 'ক্লিন আর্কিটেকচার', en: 'Clean Architecture' },
-    cta: { bn: 'Architecture গাইড খুলুন', en: 'Read Architecture Guide' },
-    target: { partId: 'part-08', hash: 'arch-part-b' },
-    code: `export class CreateOrderUseCase {
-  constructor(
-    private readonly orders: OrderRepository,
-    private readonly payments: PaymentGateway,
-  ) {}
-
-  async execute(input: CreateOrderDto) {
-    const order = Order.create(input);
-    await this.payments.charge(order.total);
-    return this.orders.save(order);
-  }
-}`,
+    cx: 270,
+    cy: 170,
+    w: 166,
+    h: 64,
+    hub: true,
+    lines: { en: ['Software', 'Architecture'], bn: ['সফটওয়্যার', 'আর্কিটেকচার'] },
   },
   {
-    id: 'patterns',
-    filename: 'payment.strategy.js',
-    language: 'javascript',
-    domain: { bn: 'ডিজাইন প্যাটার্নস', en: 'Design Patterns' },
-    cta: { bn: '২২টি Pattern দেখুন', en: 'Browse 22 Patterns' },
-    target: { partId: 'part-07', patternSlug: 'strategy' },
-    code: `class CheckoutService {
-  constructor(strategy) {
-    this.strategy = strategy;
-  }
-
-  pay(amount) {
-    return this.strategy.process(amount);
-  }
-}
-
-const checkout = new CheckoutService(new CardStrategy());`,
+    id: 'system-design',
+    cx: 448,
+    cy: 170,
+    w: 148,
+    h: 54,
+    lines: { en: ['System Design'], bn: ['সিস্টেম ডিজাইন'] },
+  },
+  {
+    id: 'devops',
+    cx: 92,
+    cy: 274,
+    w: 148,
+    h: 54,
+    lines: { en: ['DevOps'], bn: ['ডেভঅপস'] },
+  },
+  {
+    id: 'cybersecurity',
+    cx: 270,
+    cy: 274,
+    w: 148,
+    h: 54,
+    lines: { en: ['Cybersecurity'], bn: ['সাইবার সিকিউরিটি'] },
+  },
+  {
+    id: 'ai',
+    cx: 448,
+    cy: 274,
+    w: 148,
+    h: 54,
+    lines: { en: ['AI'], bn: ['এআই'] },
   },
 ];
 
+const EDGES = [
+  // Orthogonal lattice
+  ['programming', 'frontend', false],
+  ['frontend', 'backend', false],
+  ['database', 'architecture', true],
+  ['architecture', 'system-design', true],
+  ['devops', 'cybersecurity', false],
+  ['cybersecurity', 'ai', false],
+  ['programming', 'database', false],
+  ['database', 'devops', false],
+  ['frontend', 'architecture', true],
+  ['architecture', 'cybersecurity', true],
+  ['backend', 'system-design', false],
+  ['system-design', 'ai', false],
+  // Diagonal links connecting corners to the central architecture hub
+  ['programming', 'architecture', true],
+  ['backend', 'architecture', true],
+  ['devops', 'architecture', true],
+  ['ai', 'architecture', true],
+];
+
+const NODE_MAP = Object.fromEntries(NODES.map((n) => [n.id, n]));
+
 export function HeroVisual() {
   const { lang } = useApp();
-  const [activeId, setActiveId] = useState('nestjs');
 
-  const activeFile = WORKBENCH_FILES.find((f) => f.id === activeId) || WORKBENCH_FILES[0];
-  const highlightedLines = useMemo(
-    () => highlightCode(activeFile.code, activeFile.language),
-    [activeFile]
-  );
+  const ariaLabel =
+    lang === 'bn'
+      ? 'সফটওয়্যার ইঞ্জিনিয়ারিং নলেজ ম্যাপ: প্রোগ্রামিং, ফ্রন্টএন্ড, ব্যাকএন্ড, ডাটাবেস, সফটওয়্যার আর্কিটেকচার, সিস্টেম ডিজাইন, ডেভঅপস, সাইবার সিকিউরিটি এবং এআই একে অপরের সাথে যুক্ত।'
+      : 'Software Engineering Knowledge Map connecting Programming, Frontend, Backend, Database, Software Architecture, System Design, DevOps, Cybersecurity, and AI.';
 
   return (
-    <div className="hero-editor" aria-label={lang === 'bn' ? 'কোড প্রিভিউ' : 'Engineering code preview'}>
-      <div className="hero-editor-tabs" role="tablist" aria-label="Sample source files">
-        {WORKBENCH_FILES.map((file) => (
-          <button
-            key={file.id}
-            type="button"
-            role="tab"
-            aria-selected={activeId === file.id}
-            className={`hero-editor-tab ${activeId === file.id ? 'is-active' : ''}`}
-            onClick={() => setActiveId(file.id)}
-          >
-            {file.filename}
-          </button>
-        ))}
+    <figure className="hero-knowledge-map">
+      <div className="kmap-header">
+        <span className="kmap-title">
+          {lang === 'bn'
+            ? 'সফটওয়্যার ইঞ্জিনিয়ারিং নলেজ ম্যাপ'
+            : 'Software Engineering Knowledge Map'}
+        </span>
+        <span className="kmap-meta tabular">
+          {lang === 'bn' ? '৯টি মূল ক্ষেত্র' : '9 Core Domains'}
+        </span>
       </div>
 
-      <div className="hero-editor-body">
-        <pre className="code-pre">
-          <code>
-            {highlightedLines.map((lineNodes, idx) => (
-              <div key={idx} className="code-line">
-                <span className="line-num" aria-hidden="true">
-                  {idx + 1}
-                </span>
-                <span className="line-content">{lineNodes}</span>
-              </div>
-            ))}
-          </code>
-        </pre>
-      </div>
+      <svg
+        viewBox="0 0 540 340"
+        className="kmap-svg"
+        role="img"
+        aria-label={ariaLabel}
+      >
+        {/* Interconnecting edges drawn behind nodes */}
+        <g aria-hidden="true">
+          {EDGES.map(([fromId, toId, isHubEdge]) => {
+            const from = NODE_MAP[fromId];
+            const to = NODE_MAP[toId];
+            return (
+              <line
+                key={`${fromId}-${toId}`}
+                x1={from.cx}
+                y1={from.cy}
+                x2={to.cx}
+                y2={to.cy}
+                className={isHubEdge ? 'kmap-edge kmap-edge-hub' : 'kmap-edge'}
+              />
+            );
+          })}
+        </g>
 
-      <div className="hero-editor-footer">
-        <span className="hero-editor-domain">{activeFile.domain[lang]}</span>
-        <RouteLink target={activeFile.target} className="hero-editor-link">
-          <span>{activeFile.cta[lang]}</span>
-          <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-        </RouteLink>
-      </div>
-    </div>
+        {/* Minimal domain nodes */}
+        {NODES.map((node) => {
+          const lines = node.lines[lang] || node.lines.en;
+          const x = node.cx - node.w / 2;
+          const y = node.cy - node.h / 2;
+
+          return (
+            <g key={node.id}>
+              <rect
+                x={x}
+                y={y}
+                width={node.w}
+                height={node.h}
+                rx={node.hub ? 12 : 8}
+                className={node.hub ? 'kmap-node kmap-node-hub' : 'kmap-node'}
+              />
+              {lines.length === 1 ? (
+                <text
+                  x={node.cx}
+                  y={node.cy + 4}
+                  textAnchor="middle"
+                  className={node.hub ? 'kmap-label kmap-label-hub' : 'kmap-label'}
+                >
+                  {lines[0]}
+                </text>
+              ) : (
+                <>
+                  <text
+                    x={node.cx}
+                    y={node.cy - 5}
+                    textAnchor="middle"
+                    className={node.hub ? 'kmap-label kmap-label-hub' : 'kmap-label'}
+                  >
+                    {lines[0]}
+                  </text>
+                  <text
+                    x={node.cx}
+                    y={node.cy + 13}
+                    textAnchor="middle"
+                    className={node.hub ? 'kmap-label kmap-label-hub' : 'kmap-label'}
+                  >
+                    {lines[1]}
+                  </text>
+                </>
+              )}
+            </g>
+          );
+        })}
+      </svg>
+    </figure>
   );
 }
