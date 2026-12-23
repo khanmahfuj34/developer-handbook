@@ -1,43 +1,60 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
-  Blocks,
   BookOpen,
+  Boxes,
   Check,
   CheckCircle2,
   Code2,
-  Compass,
+  Container,
+  Cpu,
+  Database,
+  FileText,
   Landmark,
-  Layers,
+  Layout,
+  Lock,
+  Network,
   Play,
   Search,
+  Server,
   Shapes,
+  Workflow,
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.jsx';
 import {
-  BEGINNER_LEARNING_PATH,
-  FEATURED_TUTORIALS,
+  DEVELOPER_RESOURCES,
+  FEATURED_ARTICLES,
   HUB_CATEGORIES,
-  HUB_STATS,
+  KNOWLEDGE_AREAS,
+  LEARNING_ROADMAPS,
   buildGlobalSearchIndex,
 } from '../../data/hubCategories.js';
 import { CategoryCard } from './CategoryCard.jsx';
 import { FeaturedTutorialCard } from './FeaturedTutorialCard.jsx';
 import { HeroVisual } from './HeroVisual.jsx';
+import { LearningPathCard } from './LearningPathCard.jsx';
+import { RouteLink } from '../RouteLink.jsx';
 
-const STAT_ICON_MAP = {
-  layers: Layers,
+const AREA_ICON_MAP = {
   code: Code2,
-  shapes: Shapes,
-  compass: Compass,
+  layout: Layout,
+  server: Server,
+  database: Database,
+  landmark: Landmark,
+  network: Network,
+  container: Container,
+  lock: Lock,
+  cpu: Cpu,
 };
 
-const ROADMAP_ICON_MAP = {
-  blocks: Blocks,
-  shield: Layers,
-  compass: Compass,
-  landmark: Landmark,
+const RESOURCE_ICON_MAP = {
+  workflow: Workflow,
+  shapes: Shapes,
+  filetext: FileText,
+  boxes: Boxes,
+  bookopen: BookOpen,
+  code: Code2,
 };
 
 export function HomePage() {
@@ -63,21 +80,9 @@ export function HomePage() {
     []
   );
 
-  const plannedCategories = useMemo(
-    () => HUB_CATEGORIES.filter((c) => c.status === 'planned').sort((a, b) => a.order - b.order),
-    []
-  );
-
-  const jumpToRoadmap = () => {
-    const el = document.getElementById('learning-journey');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
   return (
     <div className="landing-page">
-      {/* Band 1: Split Hero */}
+      {/* Section 1: Hero */}
       <section className="landing-hero">
         <div className="landing-hero-copy">
           <p className="landing-hero-badge">{t.hubHeroBadge}</p>
@@ -85,24 +90,16 @@ export function HomePage() {
           <p className="hub-hero-subtitle">{t.hubHeroSubtitle}</p>
 
           <div className="landing-cta-row">
-            <button
-              type="button"
-              className="hub-btn-primary"
-              onClick={() => navigateToTarget({ partId: 'part-01' })}
-            >
+            <a href="#knowledge-areas" className="hub-btn-primary">
               <Play size={15} strokeWidth={1.75} aria-hidden="true" />
               <span>{t.hubStartCta}</span>
               <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
-            </button>
+            </a>
 
-            <button
-              type="button"
-              className="hub-btn-secondary"
-              onClick={jumpToRoadmap}
-            >
+            <a href="#learning-paths" className="hub-btn-secondary">
               <BookOpen size={15} strokeWidth={1.75} aria-hidden="true" />
               <span>{t.hubViewPathCta}</span>
-            </button>
+            </a>
           </div>
 
           <ul className="landing-trust-list">
@@ -124,25 +121,8 @@ export function HomePage() {
         <HeroVisual />
       </section>
 
-      {/* Band 2: Grounded Stats Strip */}
-      <section className="landing-stats-bar" aria-label="Curriculum overview">
-        {HUB_STATS.map((stat) => {
-          const Icon = STAT_ICON_MAP[stat.icon] || Layers;
-          return (
-            <div key={stat.id} className="landing-stat-item">
-              <Icon size={20} strokeWidth={1.75} className="landing-stat-icon" aria-hidden="true" />
-              <div className="landing-stat-text">
-                <strong className="landing-stat-value tabular">{stat.value}</strong>
-                <span className="landing-stat-title">{stat.title[lang]}</span>
-                <span className="landing-stat-sub">{stat.sub[lang]}</span>
-              </div>
-            </div>
-          );
-        })}
-      </section>
-
-      {/* Band 3: Search & Live Progress */}
-      <section className="landing-utility-band" aria-label="Search and learning progress">
+      {/* Utility Band: Search & Saved Reading Progress */}
+      <section className="landing-utility-band" aria-label="Search and reading progress">
         <div className="landing-search-wrap">
           <label htmlFor="hub-global-search" className="sr-only">
             {t.hubSearchHeading}
@@ -216,34 +196,110 @@ export function HomePage() {
               style={{ transform: `scaleX(${overallProgress.percent / 100})` }}
             />
           </div>
-          <button
-            type="button"
-            className="landing-progress-action"
-            onClick={() => navigateToTarget({ partId: 'part-01' })}
-          >
+          <RouteLink target={{ partId: 'part-09' }} className="landing-progress-action">
             <span>{t.hubContinueBtn}</span>
             <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-          </button>
+          </RouteLink>
         </div>
       </section>
 
-      {/* Band 4: Core Learning Tracks */}
-      <section id="learning-tracks" className="landing-section">
+      {/* Section 2: Explore Knowledge Areas (9 Broad Engineering Domains) */}
+      <section id="knowledge-areas" className="landing-section">
+        <div className="landing-section-head">
+          <div>
+            <h2 className="landing-section-title">{t.hubAreasTitle}</h2>
+            <p className="landing-section-sub">{t.hubAreasSub}</p>
+          </div>
+          <a href="#popular-docs" className="landing-text-action">
+            <span>{t.hubViewAllTopics}</span>
+            <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
+          </a>
+        </div>
+
+        <div className="knowledge-grid">
+          {KNOWLEDGE_AREAS.map((area) => {
+            const Icon = AREA_ICON_MAP[area.icon] || Code2;
+            const isActive = area.status === 'active' && area.target;
+
+            if (isActive) {
+              return (
+                <RouteLink key={area.id} target={area.target} className="knowledge-card is-active">
+                  <div className="knowledge-card-top">
+                    <Icon size={20} strokeWidth={1.75} className="knowledge-icon" aria-hidden="true" />
+                  </div>
+                  <h3 className="knowledge-card-title">{area.title[lang]}</h3>
+                  <p className="knowledge-card-desc">{area.desc[lang]}</p>
+                  <span className="knowledge-card-cta">
+                    <span>{t.hubReadGuideBtn}</span>
+                    <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                </RouteLink>
+              );
+            }
+
+            return (
+              <div key={area.id} className="knowledge-card is-planned">
+                <div className="knowledge-card-top">
+                  <Icon size={20} strokeWidth={1.75} className="knowledge-icon is-muted" aria-hidden="true" />
+                  <span className="knowledge-planned-label">{t.hubPlannedLabel}</span>
+                </div>
+                <h3 className="knowledge-card-title">{area.title[lang]}</h3>
+                <p className="knowledge-card-desc">{area.desc[lang]}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Section 3 & 4: Featured Articles + Learning Paths Editorial Split */}
+      <section className="editorial-split">
+        <div id="featured-articles" className="editorial-col">
+          <div className="landing-section-head compact">
+            <div>
+              <h2 className="landing-section-title">{t.hubFeaturedHeading}</h2>
+              <p className="landing-section-sub">{t.hubFeaturedSub}</p>
+            </div>
+            <a href="#popular-docs" className="landing-text-action">
+              <span>{t.hubViewAllBtn}</span>
+              <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
+            </a>
+          </div>
+
+          <div className="articles-stack">
+            {FEATURED_ARTICLES.map((article) => (
+              <FeaturedTutorialCard key={article.id} tutorial={article} />
+            ))}
+          </div>
+        </div>
+
+        <div id="learning-paths" className="editorial-col">
+          <div className="landing-section-head compact">
+            <div>
+              <h2 className="landing-section-title">{t.hubPathsHeading}</h2>
+              <p className="landing-section-sub">{t.hubPathsSub}</p>
+            </div>
+            <RouteLink target={{ partId: 'part-09', hash: 'nest-part-12' }} className="landing-text-action">
+              <span>{t.hubViewAllPaths}</span>
+              <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
+            </RouteLink>
+          </div>
+
+          <div className="roadmaps-stack">
+            {LEARNING_ROADMAPS.map((roadmap) => (
+              <LearningPathCard key={roadmap.id} roadmap={roadmap} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Section 5: Popular Documentation Handbooks */}
+      <section id="popular-docs" className="landing-section">
         <div className="landing-section-head">
           <div>
             <p className="landing-section-kicker">{t.hubTracksKicker}</p>
             <h2 className="landing-section-title">{t.hubCategoriesHeading}</h2>
             <p className="landing-section-sub">{t.hubCategoriesSub}</p>
           </div>
-
-          <button
-            type="button"
-            className="landing-text-action"
-            onClick={() => navigateToTarget({ partId: 'part-01' })}
-          >
-            <span>{t.hubExploreAllTopics}</span>
-            <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
-          </button>
         </div>
 
         <div className="tracks-grid">
@@ -253,95 +309,37 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Band 5: Recommended Learning Roadmap */}
-      <section id="learning-journey" className="landing-section">
+      {/* Section 6: Developer Resources */}
+      <section id="developer-resources" className="landing-section">
         <div className="landing-section-head">
           <div>
-            <p className="landing-section-kicker">{t.hubRoadmapKicker}</p>
-            <h2 className="landing-section-title">{t.hubPathHeading}</h2>
+            <h2 className="landing-section-title">{t.hubResourcesHeading}</h2>
+            <p className="landing-section-sub">{t.hubResourcesSub}</p>
           </div>
-          <p className="landing-section-aside">{t.hubPathSub}</p>
         </div>
 
-        <ol className="roadmap-grid">
-          {BEGINNER_LEARNING_PATH.map((item, idx) => {
-            const Icon = ROADMAP_ICON_MAP[item.icon] || Blocks;
+        <div className="resources-grid">
+          {DEVELOPER_RESOURCES.map((res) => {
+            const Icon = RESOURCE_ICON_MAP[res.icon] || BookOpen;
             return (
-              <li key={item.stepNumber} className="roadmap-item">
-                <button
-                  type="button"
-                  className="roadmap-card"
-                  onClick={() => navigateToTarget(item.target)}
-                >
-                  <div className="roadmap-card-head">
-                    <span className="roadmap-step-pill tabular">{item.stepLabel[lang]}</span>
-                    <Icon size={18} strokeWidth={1.75} className="roadmap-icon" aria-hidden="true" />
-                  </div>
-                  <h3 className="roadmap-card-title">{item.title[lang]}</h3>
-                  <p className="roadmap-card-desc">{item.desc[lang]}</p>
-                </button>
-                {idx < BEGINNER_LEARNING_PATH.length - 1 && (
-                  <ArrowRight
-                    size={16}
-                    strokeWidth={1.75}
-                    className="roadmap-connector"
-                    aria-hidden="true"
-                  />
-                )}
-              </li>
+              <RouteLink key={res.id} target={res.target} className="resource-card">
+                <div className="resource-card-top">
+                  <Icon size={18} strokeWidth={1.75} className="knowledge-icon" aria-hidden="true" />
+                  <span className="resource-kind-pill">{res.kind[lang]}</span>
+                </div>
+                <h3 className="resource-card-title">{res.title[lang]}</h3>
+                <p className="resource-card-desc">{res.desc[lang]}</p>
+                <span className="knowledge-card-cta">
+                  <span>{t.hubOpenResourceBtn}</span>
+                  <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                </span>
+              </RouteLink>
             );
           })}
-        </ol>
-      </section>
-
-      {/* Band 6: Featured Tutorials + Upcoming Topics */}
-      <section id="featured-tutorials" className="landing-lower-split">
-        <div className="landing-featured-col">
-          <div className="landing-section-head compact">
-            <div>
-              <h2 className="landing-section-title">{t.hubFeaturedHeading}</h2>
-              <p className="landing-section-sub">{t.hubFeaturedSub}</p>
-            </div>
-            <button
-              type="button"
-              className="landing-text-action"
-              onClick={() => navigateToTarget({ partId: 'part-07' })}
-            >
-              <span>{t.hubViewAllBtn}</span>
-              <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
-            </button>
-          </div>
-
-          <div className="featured-grid">
-            {FEATURED_TUTORIALS.map((tutorial) => (
-              <FeaturedTutorialCard key={tutorial.id} tutorial={tutorial} />
-            ))}
-          </div>
-        </div>
-
-        <div className="landing-upcoming-col">
-          <div className="landing-section-head compact">
-            <div>
-              <h2 className="landing-section-title">{t.hubUpcomingHeading}</h2>
-              <p className="landing-section-sub">{t.hubUpcomingSub}</p>
-            </div>
-          </div>
-
-          <ul className="upcoming-list">
-            {plannedCategories.map((category) => (
-              <li key={category.id} className="upcoming-row">
-                <div className="upcoming-row-text">
-                  <h3 className="upcoming-row-title">{category.title[lang]}</h3>
-                  <p className="upcoming-row-desc">{category.description[lang]}</p>
-                </div>
-                <span className="upcoming-badge">{t.hubComingSoonBadge}</span>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
-      {/* Band 7: About Strip */}
+      {/* Section 7: About Strip */}
       <section id="about-hub" className="landing-about-section">
         <div className="landing-about-head">
           <h2 className="landing-section-title">{t.hubAboutHeading}</h2>

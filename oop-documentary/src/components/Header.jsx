@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { HUB_CATEGORIES } from '../data/hubCategories.js';
+import { RouteLink } from './RouteLink.jsx';
 
 export function Header({ progress }) {
   const {
@@ -140,7 +141,7 @@ export function Header({ progress }) {
             </button>
           )}
 
-          <button type="button" className="brand-btn" onClick={() => goHome(true)}>
+          <RouteLink target={{}} className="brand-btn" onClick={() => setMobileNavOpen(false)}>
             <div className="brand-icon" aria-hidden="true">
               <Code2 size={20} strokeWidth={1.75} />
             </div>
@@ -148,21 +149,17 @@ export function Header({ progress }) {
               <span className="brand-title">{t.brandTitle}</span>
               <span className="brand-subtitle">{t.brandSubtitle}</span>
             </div>
-          </button>
+          </RouteLink>
         </div>
 
         {isHome && (
           <nav className="hub-top-nav" aria-label="Primary">
-            <button
-              type="button"
-              className="hub-nav-link is-active"
-              onClick={() => goHome(true)}
-            >
+            <RouteLink target={{}} className="hub-nav-link is-active">
               <Home size={15} strokeWidth={1.75} aria-hidden="true" />
               <span>{t.navHome}</span>
-            </button>
+            </RouteLink>
 
-            <a href="#learning-journey" className="hub-nav-link">
+            <a href="#learning-paths" className="hub-nav-link">
               {t.navLearningPaths}
             </a>
 
@@ -186,23 +183,27 @@ export function Header({ progress }) {
               {topicsOpen && (
                 <div className="hub-dropdown-menu" role="menu" aria-label={t.navTopics}>
                   {activeCategories.map((category) => (
-                    <button
+                    <RouteLink
                       key={category.id}
-                      type="button"
+                      target={category.primaryTarget}
                       role="menuitem"
                       className="hub-dropdown-item"
-                      onClick={() => handleTrackClick(category.primaryTarget)}
+                      onClick={() => setTopicsOpen(false)}
                     >
                       <span className="hub-dropdown-item-text">
                         <strong>{category.title[lang]}</strong>
                         <small>{category.meta[lang]}</small>
                       </span>
                       <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-                    </button>
+                    </RouteLink>
                   ))}
                 </div>
               )}
             </div>
+
+            <a href="#featured-articles" className="hub-nav-link">
+              {t.navArticles}
+            </a>
 
             <a href="#about-hub" className="hub-nav-link">
               {t.navAbout}
@@ -224,15 +225,14 @@ export function Header({ progress }) {
             </button>
           ) : (
             <>
-              <button
-                type="button"
+              <RouteLink
+                target={{}}
                 className="icon-action-btn home-header-btn"
-                onClick={() => goHome(true)}
                 aria-label={t.homeBtn}
               >
                 <Home size={15} strokeWidth={1.75} />
                 <span className="theme-btn-label">{t.homeBtn}</span>
-              </button>
+              </RouteLink>
 
               <div className="progress-pill tabular" aria-live="polite">
                 <span>
@@ -296,18 +296,25 @@ export function Header({ progress }) {
               {t.navHome}
             </button>
             <a
-              href="#learning-journey"
+              href="#learning-paths"
               className="hub-mobile-nav-link"
               onClick={() => setMobileNavOpen(false)}
             >
               {t.navLearningPaths}
             </a>
             <a
-              href="#featured-tutorials"
+              href="#featured-articles"
               className="hub-mobile-nav-link"
               onClick={() => setMobileNavOpen(false)}
             >
-              {t.hubFeaturedHeading}
+              {t.navArticles}
+            </a>
+            <a
+              href="#developer-resources"
+              className="hub-mobile-nav-link"
+              onClick={() => setMobileNavOpen(false)}
+            >
+              {t.hubResourcesHeading}
             </a>
             <a
               href="#about-hub"
@@ -321,15 +328,15 @@ export function Header({ progress }) {
           <div className="hub-mobile-tracks">
             <span className="hub-mobile-tracks-label">{t.hubCategoriesHeading}</span>
             {activeCategories.map((category) => (
-              <button
+              <RouteLink
                 key={category.id}
-                type="button"
+                target={category.primaryTarget}
                 className="hub-mobile-track-btn"
-                onClick={() => handleTrackClick(category.primaryTarget)}
+                onClick={() => setMobileNavOpen(false)}
               >
                 <span>{category.title[lang]}</span>
                 <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
-              </button>
+              </RouteLink>
             ))}
           </div>
         </nav>

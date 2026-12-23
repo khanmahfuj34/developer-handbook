@@ -1,234 +1,298 @@
 import { PARTS } from './documentaryData.js';
 import { ALL_DESIGN_PATTERNS } from './patterns/index.js';
 
-export const HUB_STATS = [
+export const KNOWLEDGE_AREAS = [
   {
-    id: 'tracks',
-    icon: 'layers',
-    value: '5',
-    title: { bn: 'মূল লার্নিং ট্র্যাক', en: 'Core Learning Tracks' },
-    sub: { bn: 'OOP থেকে NestJS Backend', en: 'OOP to NestJS Backend' },
-  },
-  {
-    id: 'topics',
+    id: 'programming',
     icon: 'code',
-    value: '74',
-    title: { bn: 'বিস্তারিত টপিক', en: 'In-depth Topics' },
-    sub: { bn: 'Part 01 থেকে Part 09', en: 'Parts 01 through 09' },
+    status: 'active',
+    title: { bn: 'Programming & CS', en: 'Programming & CS' },
+    desc: {
+      bn: 'Language fundamentals, OOP, problem solving ও core concepts।',
+      en: 'Languages, core abstractions, problem solving, and CS foundations.',
+    },
+    target: { partId: 'part-01' },
   },
   {
-    id: 'patterns',
-    icon: 'shapes',
-    value: '22',
-    title: { bn: 'ডিজাইন প্যাটার্ন', en: 'Design Patterns' },
-    sub: { bn: 'SVG UML ও কোডসহ', en: 'With SVG UML & code' },
+    id: 'frontend',
+    icon: 'layout',
+    status: 'planned',
+    title: { bn: 'Frontend Development', en: 'Frontend Development' },
+    desc: {
+      bn: 'React, semantic HTML, modern CSS, state ও web performance।',
+      en: 'React, semantic HTML, CSS architecture, state, and performance.',
+    },
+  },
+  {
+    id: 'backend',
+    icon: 'server',
+    status: 'active',
+    title: { bn: 'Backend Development', en: 'Backend Development' },
+    desc: {
+      bn: 'Node.js, NestJS, API design, middleware, DI ও request lifecycle।',
+      en: 'Node.js, NestJS, APIs, middleware, DI, and request lifecycle.',
+    },
+    target: { partId: 'part-09' },
+  },
+  {
+    id: 'database',
+    icon: 'database',
+    status: 'planned',
+    title: { bn: 'Database Engineering', en: 'Database Engineering' },
+    desc: {
+      bn: 'SQL, NoSQL, schema modeling, indexing ও transactions।',
+      en: 'SQL, NoSQL, schema modeling, indexing, and transactions.',
+    },
   },
   {
     id: 'architecture',
-    icon: 'compass',
-    value: '38',
-    title: { bn: 'ইন্টারভিউ Q&A', en: 'Interview Q&A' },
-    sub: { bn: 'Architecture ও NestJS', en: 'Architecture & NestJS' },
+    icon: 'landmark',
+    status: 'active',
+    title: { bn: 'Software Architecture', en: 'Software Architecture' },
+    desc: {
+      bn: 'Layered, MVC, Clean, Hexagonal, DDD ও maintainable design।',
+      en: 'Layered, MVC, Clean, Hexagonal, DDD, and SOLID design.',
+    },
+    target: { partId: 'part-08' },
+  },
+  {
+    id: 'system-design',
+    icon: 'network',
+    status: 'active',
+    title: { bn: 'System Design', en: 'System Design' },
+    desc: {
+      bn: 'Monolith vs Microservices, CQRS, events ও scalable systems।',
+      en: 'Monolith vs Microservices, CQRS, events, and scalability.',
+    },
+    target: { partId: 'part-08', hash: 'arch-part-b' },
+  },
+  {
+    id: 'devops',
+    icon: 'container',
+    status: 'planned',
+    title: { bn: 'DevOps & Cloud', en: 'DevOps & Cloud' },
+    desc: {
+      bn: 'Docker, CI/CD pipelines, deployments ও observability।',
+      en: 'Docker, CI/CD pipelines, deployments, and observability.',
+    },
+  },
+  {
+    id: 'cybersecurity',
+    icon: 'lock',
+    status: 'planned',
+    title: { bn: 'Cybersecurity', en: 'Cybersecurity' },
+    desc: {
+      bn: 'Web security, auth, input validation ও OWASP fundamentals।',
+      en: 'Web security, authentication, validation, and OWASP basics.',
+    },
+  },
+  {
+    id: 'ai',
+    icon: 'cpu',
+    status: 'active',
+    title: { bn: 'AI Engineering', en: 'AI Engineering' },
+    desc: {
+      bn: 'AI-era software engineering, code review ও design judgment।',
+      en: 'AI-era engineering, reviewing generated code, and core rigor.',
+    },
+    target: { partId: 'part-02' },
   },
 ];
 
-export const HUB_CATEGORIES = [
+export const FEATURED_ARTICLES = [
   {
-    id: 'oop-core',
-    status: 'active',
-    order: 1,
-    icon: 'blocks',
+    id: 'nestjs-architecture',
+    visual: 'backend',
+    coverLabel: { bn: 'NestJS', en: 'NestJS' },
+    coverSub: { bn: 'Architecture', en: 'Architecture' },
+    category: { bn: 'Backend', en: 'Backend' },
     title: {
-      bn: 'OOP Core Concepts',
-      en: 'OOP Core Concepts',
+      bn: 'NestJS Architecture: সম্পূর্ণ ডিপ ডাইভ',
+      en: 'NestJS Architecture: A Complete Deep Dive',
     },
-    description: {
-      bn: 'OOP কী, AI যুগে fundamentals কেন জরুরি, Class/Object, Four Pillars এবং relationships সহজ বাংলা ও English-এ শিখুন।',
-      en: 'Build a strong foundation across OOP basics, AI-era engineering, classes, the Four Pillars, and object relationships.',
+    excerpt: {
+      bn: 'Modules, providers, DI/IoC container এবং ১২ ধাপের request lifecycle সহজভাবে বুঝুন।',
+      en: 'Understand modules, providers, DI/IoC, and the 12-step request lifecycle clearly.',
     },
-    meta: {
-      bn: '5 পার্ট, 29 টপিক',
-      en: '5 Parts, 29 Topics',
+    duration: { bn: '৩৫ মিনিট', en: '35 min read' },
+    target: { partId: 'part-09' },
+  },
+  {
+    id: 'clean-architecture',
+    visual: 'rings',
+    coverLabel: { bn: 'Clean', en: 'Clean' },
+    coverSub: { bn: 'Architecture', en: 'Architecture' },
+    category: { bn: 'Architecture', en: 'Architecture' },
+    title: {
+      bn: 'Clean ও Hexagonal Architecture উদাহরণসহ',
+      en: 'Clean & Hexagonal Architecture Explained',
     },
-    level: {
-      bn: 'Beginner Friendly',
-      en: 'Beginner Friendly',
+    excerpt: {
+      bn: 'Layered, MVC, Clean, DDD এবং Monolith vs Microservices বাস্তব trade-off সহ তুলনা।',
+      en: 'Compare Layered, MVC, Clean, DDD, and Monolith vs Microservices trade-offs.',
     },
-    primaryTarget: { partId: 'part-01' },
-    topics: [
-      {
-        label: { bn: 'Part 01: Understanding OOP', en: 'Part 01: Understanding OOP' },
-        target: { partId: 'part-01' },
-      },
-      {
-        label: { bn: 'Part 02: OOP in the Age of AI', en: 'Part 02: OOP in the Age of AI' },
-        target: { partId: 'part-02' },
-      },
-      {
-        label: { bn: 'Part 03: Core Fundamentals', en: 'Part 03: Core Fundamentals' },
-        target: { partId: 'part-03' },
-      },
-      {
-        label: { bn: 'Part 04: The Four Pillars of OOP', en: 'Part 04: The Four Pillars of OOP' },
-        target: { partId: 'part-04' },
-      },
-      {
-        label: {
-          bn: 'Part 05: Relationships & Advanced Concepts',
-          en: 'Part 05: Relationships & Advanced Concepts',
-        },
-        target: { partId: 'part-05' },
-      },
-    ],
+    duration: { bn: '১৮ মিনিট', en: '18 min read' },
+    target: { partId: 'part-08', hash: 'arch-part-b' },
   },
   {
     id: 'solid-principles',
-    status: 'active',
-    order: 2,
-    icon: 'shield',
+    visual: 'layers',
+    coverLabel: { bn: 'SOLID', en: 'SOLID' },
+    coverSub: { bn: 'Principles', en: 'Principles' },
+    category: { bn: 'Software Design', en: 'Software Design' },
     title: {
-      bn: 'SOLID Principles',
-      en: 'SOLID Principles',
+      bn: 'SOLID Principles: বাস্তব উদাহরণসহ ব্যাখ্যা',
+      en: 'SOLID Principles Explained with Examples',
     },
-    description: {
-      bn: 'একটি ধারাবাহিক shopping-cart গল্পে SRP, OCP, LSP, ISP ও DIP, প্রতিটির JS, C ও PHP উদাহরণসহ শিখুন।',
-      en: 'Five key design principles for maintainable, flexible, and scalable code with JS, C, and PHP examples.',
+    excerpt: {
+      bn: 'একটি shopping-cart গল্পের মাধ্যমে SRP, OCP, LSP, ISP ও DIP কোডসহ শিখুন।',
+      en: 'Learn SRP, OCP, LSP, ISP, and DIP through one consistent JS, PHP, and C story.',
     },
-    meta: {
-      bn: 'Part 06, 5 Principle',
-      en: 'Part 06, 5 Principles',
-    },
-    level: {
-      bn: 'Practical Guide',
-      en: 'Practical Guide',
-    },
-    primaryTarget: { partId: 'part-06' },
-    topics: [
-      {
-        label: { bn: 'S: Single Responsibility (SRP)', en: 'S: Single Responsibility (SRP)' },
-        target: { partId: 'part-06', hash: 'p6-t1' },
-      },
-      {
-        label: { bn: 'O: Open/Closed (OCP)', en: 'O: Open/Closed (OCP)' },
-        target: { partId: 'part-06', hash: 'p6-t2' },
-      },
-      {
-        label: { bn: 'L: Liskov Substitution (LSP)', en: 'L: Liskov Substitution (LSP)' },
-        target: { partId: 'part-06', hash: 'p6-t3' },
-      },
-      {
-        label: { bn: 'I: Interface Segregation (ISP)', en: 'I: Interface Segregation (ISP)' },
-        target: { partId: 'part-06', hash: 'p6-t4' },
-      },
-      {
-        label: { bn: 'D: Dependency Inversion (DIP)', en: 'D: Dependency Inversion (DIP)' },
-        target: { partId: 'part-06', hash: 'p6-t5' },
-      },
-    ],
+    duration: { bn: '১৬ মিনিট', en: '16 min read' },
+    target: { partId: 'part-06' },
   },
   {
-    id: 'design-patterns',
-    status: 'active',
-    order: 3,
-    icon: 'compass',
+    id: 'design-patterns-guide',
+    visual: 'factory',
+    coverLabel: { bn: '22', en: '22' },
+    coverSub: { bn: 'Patterns', en: 'Patterns' },
+    category: { bn: 'Design Patterns', en: 'Design Patterns' },
     title: {
-      bn: 'Design Patterns',
-      en: 'Design Patterns',
+      bn: 'Factory Method ও ২২টি Classic Design Pattern',
+      en: 'Factory Method & 22 Classic Design Patterns',
     },
-    description: {
-      bn: 'Refactoring.Guru অনুসরণে ২২টি classic pattern, প্রতিটির dedicated page, custom SVG UML এবং Before/After কোড।',
-      en: 'All 22 classic solutions grounded in Refactoring.Guru with custom SVG UML diagrams and Before/After code.',
+    excerpt: {
+      bn: 'Custom SVG UML diagram, Before/After comparison এবং JS, PHP ও C কোডসহ catalog।',
+      en: 'Explore Creational, Structural, and Behavioral patterns with UML and real code.',
     },
-    meta: {
-      bn: 'Part 07, 22 Pattern',
-      en: 'Part 07, 22 Patterns',
-    },
-    level: {
-      bn: 'With SVG UML',
-      en: 'With SVG UML',
-    },
-    primaryTarget: { partId: 'part-07' },
-    topics: [
-      {
-        label: { bn: 'Creational Patterns (5)', en: 'Creational Patterns (5)' },
-        target: { partId: 'part-07', hash: 'cat-creational' },
-      },
-      {
-        label: { bn: 'Structural Patterns (7)', en: 'Structural Patterns (7)' },
-        target: { partId: 'part-07', hash: 'cat-structural' },
-      },
-      {
-        label: { bn: 'Behavioral Patterns (10)', en: 'Behavioral Patterns (10)' },
-        target: { partId: 'part-07', hash: 'cat-behavioral' },
-      },
-      {
-        label: { bn: 'Factory Method (Detail Page)', en: 'Factory Method (Detail Page)' },
-        target: { partId: 'part-07', patternSlug: 'factory-method' },
-      },
-      {
-        label: { bn: 'Observer (Detail Page)', en: 'Observer (Detail Page)' },
-        target: { partId: 'part-07', patternSlug: 'observer' },
-      },
-    ],
+    duration: { bn: '১৪ মিনিট', en: '14 min read' },
+    target: { partId: 'part-07', patternSlug: 'factory-method' },
   },
-  {
-    id: 'software-architecture',
-    status: 'active',
-    order: 4,
-    icon: 'landmark',
-    title: {
-      bn: 'Software Architecture',
-      en: 'Software Architecture',
-    },
-    description: {
-      bn: 'Layered, MVC, Clean, Hexagonal, Monolith vs Microservices, DDD, 18টি Interview Q&A ও capstone গাইড।',
-      en: 'Design robust systems across Layered, MVC, Clean, Hexagonal, DDD, 18 interview Q&A, and a capstone project.',
-    },
-    meta: {
-      bn: 'Part 08, 18 Q&A',
-      en: 'Part 08, 18 Q&A',
-    },
-    level: {
-      bn: 'System Design',
-      en: 'System Design',
-    },
-    primaryTarget: { partId: 'part-08' },
-    topics: [
-      {
-        label: { bn: 'Advanced OOP (Coupling, Cohesion, DI)', en: 'Advanced OOP (Coupling, Cohesion, DI)' },
-        target: { partId: 'part-08', hash: 'arch-part-a' },
-      },
-      {
-        label: { bn: 'Layered, MVC, Clean & Hexagonal', en: 'Layered, MVC, Clean & Hexagonal' },
-        target: { partId: 'part-08', hash: 'arch-part-b' },
-      },
-      {
-        label: { bn: 'Top 18 Interview Questions', en: 'Top 18 Interview Questions' },
-        target: { partId: 'part-08', hash: 'arch-interview' },
-      },
-      {
-        label: { bn: '4-Week Practical Roadmap', en: '4-Week Practical Roadmap' },
-        target: { partId: 'part-08', hash: 'arch-roadmap' },
-      },
-      {
-        label: { bn: 'Mini E-commerce Capstone', en: 'Mini E-commerce Capstone' },
-        target: { partId: 'part-08', hash: 'arch-capstone' },
-      },
-    ],
-  },
+];
 
+export const FEATURED_TUTORIALS = FEATURED_ARTICLES;
+
+export const LEARNING_ROADMAPS = [
+  {
+    id: 'backend-roadmap',
+    icon: 'server',
+    level: { bn: 'Beginner থেকে Advanced', en: 'Beginner to Advanced' },
+    title: { bn: 'Backend Engineering Roadmap', en: 'Backend Engineering Roadmap' },
+    desc: {
+      bn: 'Core fundamentals থেকে production-ready NestJS backend ও system design পর্যন্ত গোছানো ধাপ।',
+      en: 'A structured path from programming fundamentals to NestJS backends and system architecture.',
+    },
+    steps: [
+      { bn: 'Fundamentals', en: 'Fundamentals' },
+      { bn: 'OOP ও SOLID', en: 'OOP & SOLID' },
+      { bn: 'NestJS', en: 'NestJS' },
+      { bn: 'Architecture', en: 'Architecture' },
+      { bn: 'Capstone', en: 'Capstone' },
+    ],
+    target: { partId: 'part-09', hash: 'nest-part-12' },
+  },
+  {
+    id: 'design-roadmap',
+    icon: 'compass',
+    level: { bn: 'Structured Track', en: 'Structured Track' },
+    title: { bn: 'Software Design & Architecture Path', en: 'Software Design & Architecture Path' },
+    desc: {
+      bn: 'Maintainable codebase তৈরি করতে core OOP, SOLID principles, ২২টি pattern এবং DDD একসাথে শিখুন।',
+      en: 'Master clean abstractions across Core OOP, SOLID, 22 Design Patterns, and Clean Architecture.',
+    },
+    steps: [
+      { bn: 'Core OOP', en: 'Core OOP' },
+      { bn: 'SOLID', en: 'SOLID' },
+      { bn: 'Patterns', en: 'Patterns' },
+      { bn: 'Clean & DDD', en: 'Clean & DDD' },
+    ],
+    target: { partId: 'part-01' },
+  },
+];
+
+export const DEVELOPER_RESOURCES = [
+  {
+    id: 'nestjs-lifecycle-sheet',
+    icon: 'workflow',
+    kind: { bn: 'Cheatsheet', en: 'Cheatsheet' },
+    title: { bn: 'NestJS ১২-ধাপের Request Lifecycle', en: 'NestJS 12-Step Request Lifecycle' },
+    desc: {
+      bn: 'Middleware থেকে Guard, Interceptor, Pipe, Service, Repository ও Response পর্যন্ত flow।',
+      en: 'Visual execution order from Middleware through Guards, Pipes, Services, and Filters.',
+    },
+    target: { partId: 'part-09', hash: 'nest-part-3' },
+  },
+  {
+    id: 'patterns-uml-ref',
+    icon: 'shapes',
+    kind: { bn: 'Reference', en: 'Reference' },
+    title: { bn: '২২টি Design Patterns UML Reference', en: '22 Design Patterns UML Reference' },
+    desc: {
+      bn: 'Creational, Structural ও Behavioral pattern-এর custom SVG UML ও Before/After কোড।',
+      en: 'Browse all 22 classic patterns with custom SVG UML diagrams and comparisons.',
+    },
+    target: { partId: 'part-07' },
+  },
+  {
+    id: 'interview-bank',
+    icon: 'filetext',
+    kind: { bn: 'Interview Bank', en: 'Interview Bank' },
+    title: { bn: '৩৮টি Backend ও Architecture Q&A', en: '38 Backend & Architecture Q&A' },
+    desc: {
+      bn: 'NestJS (২০টি) ও Software Architecture (১৮টি) beginner থেকে advanced প্রশ্নোত্তর।',
+      en: 'Searchable interview Q&A covering NestJS (20) and Software Architecture (18).',
+    },
+    target: { partId: 'part-09', hash: 'nest-part-11' },
+  },
+  {
+    id: 'ecommerce-capstone',
+    icon: 'boxes',
+    kind: { bn: 'Blueprint', en: 'Blueprint' },
+    title: { bn: 'E-Commerce Backend Capstone', en: 'E-Commerce Backend Capstone' },
+    desc: {
+      bn: '১০টি module, ১৫টি required feature checklist ও recommended backend tech stack।',
+      en: 'Production-oriented blueprint with 10 modules, 15 features, and stack breakdown.',
+    },
+    target: { partId: 'part-09', hash: 'nest-part-12' },
+  },
+  {
+    id: 'arch-glossary',
+    icon: 'bookopen',
+    kind: { bn: 'Glossary', en: 'Glossary' },
+    title: { bn: 'Software Architecture Glossary', en: 'Software Architecture Glossary' },
+    desc: {
+      bn: 'Coupling, Cohesion, DI, IoC, Ports & Adapters এবং DDD সম্পর্কিত মূল পরিভাষা।',
+      en: 'Quick definitions for Coupling, Cohesion, DI, IoC, Ports & Adapters, and DDD.',
+    },
+    target: { partId: 'part-08', hash: 'arch-glossary' },
+  },
+  {
+    id: 'multilang-oop-ref',
+    icon: 'code',
+    kind: { bn: 'Code Guide', en: 'Code Guide' },
+    title: { bn: 'JS, PHP ও C Multi-Language Reference', en: 'JS, PHP & C Multi-Language Reference' },
+    desc: {
+      bn: 'একই Four Pillars ধারণা JavaScript, PHP 8+ এবং C ভাষায় পাশাপাশি তুলনা করুন।',
+      en: 'Compare Encapsulation, Abstraction, Inheritance, and Polymorphism across 3 languages.',
+    },
+    target: { partId: 'part-04' },
+  },
+];
+
+// Active documentation handbooks (ordered to lead with broad engineering tracks)
+export const HUB_CATEGORIES = [
   {
     id: 'nestjs-architecture',
     status: 'active',
-    order: 5,
+    order: 1,
     icon: 'server',
     title: {
       bn: 'NestJS Architecture',
       en: 'NestJS Architecture',
     },
     description: {
-      bn: 'TypeScript backend architecture, folder structure, request lifecycle, DI/IoC, CQRS, Clean Architecture ও 20টি interview Q&A।',
-      en: 'Complete TypeScript backend guide covering modular folders, request lifecycle, DI/IoC, CQRS, and 20 interview Q&A.',
+      bn: 'TypeScript backend architecture, folder structure, request lifecycle, DI/IoC, CQRS ও ২০টি interview Q&A।',
+      en: 'Modular folders, 12-step request lifecycle, DI/IoC, CQRS, Clean Architecture, and 20 Q&A.',
     },
     meta: {
       bn: 'Part 09, 13 পার্ট',
@@ -254,215 +318,153 @@ export const HUB_CATEGORIES = [
       },
     ],
   },
-
-  // Scalable expansion tracks: flip status to 'active' and add primaryTarget when ready
   {
-    id: 'database',
-    status: 'planned',
-    order: 6,
-    icon: 'database',
-    title: { bn: 'Database Engineering', en: 'Database Engineering' },
-    description: {
-      bn: 'Schema design, SQL indexing, normalization, transactions ও query tuning গাইড।',
-      en: 'Schema design, SQL indexing, normalization, transactions, and query tuning.',
-    },
-    meta: { bn: 'শীঘ্রই আসছে', en: 'Coming Soon' },
-    topics: [
-      { label: { bn: 'SQL Basics & Joins', en: 'SQL Basics & Joins' } },
-      { label: { bn: 'Indexing & Transactions', en: 'Indexing & Transactions' } },
-      { label: { bn: 'NoSQL Trade-offs', en: 'NoSQL Trade-offs' } },
-    ],
-  },
-  {
-    id: 'backend',
-    status: 'planned',
-    order: 6,
-    icon: 'server',
-    title: { bn: 'Backend Engineering', en: 'Backend Engineering' },
-    description: {
-      bn: 'REST APIs, authentication, caching, background queues এবং observability module।',
-      en: 'REST APIs, authentication, caching, background queues, and observability.',
-    },
-    meta: { bn: 'শীঘ্রই আসছে', en: 'Coming Soon' },
-    topics: [
-      { label: { bn: 'REST API Design', en: 'REST API Design' } },
-      { label: { bn: 'Auth & Sessions', en: 'Auth & Sessions' } },
-      { label: { bn: 'Queues & Caching', en: 'Queues & Caching' } },
-    ],
-  },
-  {
-    id: 'frontend',
-    status: 'planned',
-    order: 7,
-    icon: 'layout',
-    title: { bn: 'Frontend Engineering', en: 'Frontend Engineering' },
-    description: {
-      bn: 'Semantic HTML, CSS layout, React state architecture, accessibility ও web performance।',
-      en: 'Semantic HTML, CSS layout, React state architecture, accessibility, and performance.',
-    },
-    meta: { bn: 'শীঘ্রই আসছে', en: 'Coming Soon' },
-    topics: [
-      { label: { bn: 'Component Architecture', en: 'Component Architecture' } },
-      { label: { bn: 'Accessibility Floor', en: 'Accessibility Floor' } },
-      { label: { bn: 'Rendering Performance', en: 'Rendering Performance' } },
-    ],
-  },
-  {
-    id: 'devops',
-    status: 'planned',
-    order: 8,
-    icon: 'container',
-    title: { bn: 'DevOps & Deployment', en: 'DevOps & Deployment' },
-    description: {
-      bn: 'Git workflows, CI/CD pipelines, Docker containers ও monitoring গাইড।',
-      en: 'Git workflows, CI/CD pipelines, Docker containers, and monitoring.',
-    },
-    meta: { bn: 'শীঘ্রই আসছে', en: 'Coming Soon' },
-    topics: [
-      { label: { bn: 'CI/CD Pipelines', en: 'CI/CD Pipelines' } },
-      { label: { bn: 'Docker Fundamentals', en: 'Docker Fundamentals' } },
-      { label: { bn: 'Monitoring & Logs', en: 'Monitoring & Logs' } },
-    ],
-  },
-  {
-    id: 'ai',
-    status: 'planned',
-    order: 9,
-    icon: 'cpu',
-    title: { bn: 'AI Engineering', en: 'AI Engineering' },
-    description: {
-      bn: 'AI-assisted coding review, prompt context design, RAG basics ও evaluation workflow।',
-      en: 'Reviewing AI-generated code, structured prompting, RAG basics, and evaluations.',
-    },
-    meta: { bn: 'শীঘ্রই আসছে', en: 'Coming Soon' },
-    topics: [
-      { label: { bn: 'AI Code Review Checklists', en: 'AI Code Review Checklists' } },
-      { label: { bn: 'Prompt & Context Design', en: 'Prompt & Context Design' } },
-      { label: { bn: 'Evaluation Workflows', en: 'Evaluation Workflows' } },
-    ],
-  },
-  {
-    id: 'cybersecurity',
-    status: 'planned',
-    order: 10,
-    icon: 'lock',
-    title: { bn: 'Cybersecurity Basics', en: 'Cybersecurity Basics' },
-    description: {
-      bn: 'OWASP Top 10, input validation, secret handling এবং secure deployment checklist।',
-      en: 'OWASP fundamentals, input validation, secret hygiene, and safe deployment.',
-    },
-    meta: { bn: 'শীঘ্রই আসছে', en: 'Coming Soon' },
-    topics: [
-      { label: { bn: 'Input Validation & Injection', en: 'Input Validation & Injection' } },
-      { label: { bn: 'Auth & Access Control', en: 'Auth & Access Control' } },
-      { label: { bn: 'Secrets & Config Safety', en: 'Secrets & Config Safety' } },
-    ],
-  },
-];
-
-export const BEGINNER_LEARNING_PATH = [
-  {
-    stepNumber: 1,
-    stepLabel: { bn: 'ধাপ ১', en: 'Step 1' },
-    icon: 'blocks',
-    title: { bn: 'OOP Basics', en: 'OOP Basics' },
-    desc: {
-      bn: 'Part 01 থেকে 05 দিয়ে মূল ধারণা ও Four Pillars বুঝুন।',
-      en: 'Understand the core concepts and Four Pillars across Parts 01 to 05.',
-    },
-    target: { partId: 'part-01' },
-  },
-  {
-    stepNumber: 2,
-    stepLabel: { bn: 'ধাপ ২', en: 'Step 2' },
-    icon: 'shield',
-    title: { bn: 'SOLID Principles', en: 'SOLID Principles' },
-    desc: {
-      bn: 'Part 06-এ shopping-cart গল্পে clean ও maintainable code লিখুন।',
-      en: 'Write clean and maintainable code through the Part 06 shopping-cart guide.',
-    },
-    target: { partId: 'part-06' },
-  },
-  {
-    stepNumber: 3,
-    stepLabel: { bn: 'ধাপ ৩', en: 'Step 3' },
-    icon: 'compass',
-    title: { bn: 'Design Patterns', en: 'Design Patterns' },
-    desc: {
-      bn: 'Part 07-এ ২২টি reusable pattern UML ও কোডসহ শিখুন।',
-      en: 'Learn all 22 reusable solution patterns with UML and code in Part 07.',
-    },
-    target: { partId: 'part-07' },
-  },
-  {
-    stepNumber: 4,
-    stepLabel: { bn: 'ধাপ ৪', en: 'Step 4' },
+    id: 'software-architecture',
+    status: 'active',
+    order: 2,
     icon: 'landmark',
-    title: { bn: 'Software Architecture', en: 'Software Architecture' },
-    desc: {
-      bn: 'Part 08-এ scalable system design, 18 Q&A ও capstone শেষ করুন।',
-      en: 'Design scalable systems with 18 interview Q&A and a capstone in Part 08.',
-    },
-    target: { partId: 'part-08' },
-  },
-];
-
-export const FEATURED_TUTORIALS = [
-  {
-    id: 'what-is-oop',
-    visual: 'blocks',
     title: {
-      bn: 'OOP কী? একটি সম্পূর্ণ সূচনা',
-      en: 'What is OOP? A Complete Introduction',
+      bn: 'Software Architecture',
+      en: 'Software Architecture',
     },
-    tags: [
-      { bn: 'OOP', en: 'OOP' },
-      { bn: 'Beginner', en: 'Beginner' },
-    ],
-    duration: { bn: '১২ মিনিট', en: '12 min' },
-    target: { partId: 'part-01', hash: 'p1-t1' },
-  },
-  {
-    id: 'nestjs-lifecycle',
-    visual: 'layers',
-    title: {
-      bn: 'NestJS Architecture ও Request Lifecycle গাইড',
-      en: 'NestJS Architecture & Request Lifecycle',
+    description: {
+      bn: 'Layered, MVC, Clean, Hexagonal, Monolith vs Microservices, DDD, ১৮টি Interview Q&A ও capstone গাইড।',
+      en: 'Layered, MVC, Clean, Hexagonal, DDD, 18 interview Q&A, a 4-week roadmap, and capstone.',
     },
-    tags: [
-      { bn: 'NestJS', en: 'NestJS' },
-      { bn: 'Backend', en: 'Backend' },
+    meta: {
+      bn: 'Part 08, 18 Q&A',
+      en: 'Part 08, 18 Q&A',
+    },
+    level: {
+      bn: 'System Design',
+      en: 'System Design',
+    },
+    primaryTarget: { partId: 'part-08' },
+    topics: [
+      {
+        label: { bn: 'Advanced OOP (Coupling, DI)', en: 'Advanced OOP (Coupling, DI)' },
+        target: { partId: 'part-08', hash: 'arch-part-a' },
+      },
+      {
+        label: { bn: 'Layered, MVC, Clean & DDD', en: 'Layered, MVC, Clean & DDD' },
+        target: { partId: 'part-08', hash: 'arch-part-b' },
+      },
+      {
+        label: { bn: 'Top 18 Interview Questions', en: 'Top 18 Interview Questions' },
+        target: { partId: 'part-08', hash: 'arch-interview' },
+      },
     ],
-    duration: { bn: '৩৫ মিনিট', en: '35 min' },
-    target: { partId: 'part-09', hash: 'nest-part-3' },
   },
   {
-    id: 'factory-method',
-    visual: 'factory',
+    id: 'design-patterns',
+    status: 'active',
+    order: 3,
+    icon: 'compass',
     title: {
-      bn: 'Factory Method Pattern: UML ও কোডসহ',
-      en: 'Factory Method Pattern with UML & Code',
+      bn: 'Design Patterns',
+      en: 'Design Patterns',
     },
-    tags: [
-      { bn: 'Pattern', en: 'Pattern' },
-      { bn: 'UML + Code', en: 'UML + Code' },
+    description: {
+      bn: 'Refactoring.Guru অনুসরণে ২২টি classic pattern, প্রতিটির SVG UML diagram ও Before/After কোড।',
+      en: 'All 22 classic patterns with custom SVG UML diagrams, flow visuals, and Before/After code.',
+    },
+    meta: {
+      bn: 'Part 07, 22 Pattern',
+      en: 'Part 07, 22 Patterns',
+    },
+    level: {
+      bn: 'With SVG UML',
+      en: 'With SVG UML',
+    },
+    primaryTarget: { partId: 'part-07' },
+    topics: [
+      {
+        label: { bn: 'Creational Patterns (5)', en: 'Creational Patterns (5)' },
+        target: { partId: 'part-07', hash: 'cat-creational' },
+      },
+      {
+        label: { bn: 'Structural Patterns (7)', en: 'Structural Patterns (7)' },
+        target: { partId: 'part-07', hash: 'cat-structural' },
+      },
+      {
+        label: { bn: 'Behavioral Patterns (10)', en: 'Behavioral Patterns (10)' },
+        target: { partId: 'part-07', hash: 'cat-behavioral' },
+      },
     ],
-    duration: { bn: '১৪ মিনিট', en: '14 min' },
-    target: { partId: 'part-07', patternSlug: 'factory-method' },
   },
   {
-    id: 'clean-architecture',
-    visual: 'rings',
+    id: 'solid-principles',
+    status: 'active',
+    order: 4,
+    icon: 'shield',
     title: {
-      bn: 'Clean ও Hexagonal Architecture উদাহরণসহ',
-      en: 'Clean Architecture Explained with Examples',
+      bn: 'SOLID Principles',
+      en: 'SOLID Principles',
     },
-    tags: [
-      { bn: 'Architecture', en: 'Architecture' },
-      { bn: 'Intermediate', en: 'Intermediate' },
+    description: {
+      bn: 'একটি ধারাবাহিক shopping-cart গল্পে SRP, OCP, LSP, ISP ও DIP, প্রতিটির JS, C ও PHP উদাহরণসহ।',
+      en: 'Five maintainability principles taught through one story with JS, PHP, and C examples.',
+    },
+    meta: {
+      bn: 'Part 06, 5 Principle',
+      en: 'Part 06, 5 Principles',
+    },
+    level: {
+      bn: 'Practical Guide',
+      en: 'Practical Guide',
+    },
+    primaryTarget: { partId: 'part-06' },
+    topics: [
+      {
+        label: { bn: 'S: Single Responsibility (SRP)', en: 'S: Single Responsibility (SRP)' },
+        target: { partId: 'part-06', hash: 'p6-t1' },
+      },
+      {
+        label: { bn: 'O: Open/Closed (OCP)', en: 'O: Open/Closed (OCP)' },
+        target: { partId: 'part-06', hash: 'p6-t2' },
+      },
+      {
+        label: { bn: 'D: Dependency Inversion (DIP)', en: 'D: Dependency Inversion (DIP)' },
+        target: { partId: 'part-06', hash: 'p6-t5' },
+      },
     ],
-    duration: { bn: '১৮ মিনিট', en: '18 min' },
-    target: { partId: 'part-08', hash: 'arch-part-b' },
+  },
+  {
+    id: 'oop-core',
+    status: 'active',
+    order: 5,
+    icon: 'blocks',
+    title: {
+      bn: 'OOP Core Concepts',
+      en: 'OOP Core Concepts',
+    },
+    description: {
+      bn: 'OOP fundamentals, AI যুগে core rigor, Class/Object, Four Pillars এবং object relationships।',
+      en: 'Core programming foundations covering classes, the Four Pillars, and object relationships.',
+    },
+    meta: {
+      bn: '5 পার্ট, 29 টপিক',
+      en: '5 Parts, 29 Topics',
+    },
+    level: {
+      bn: 'Foundations',
+      en: 'Foundations',
+    },
+    primaryTarget: { partId: 'part-01' },
+    topics: [
+      {
+        label: { bn: 'Part 01: Understanding OOP', en: 'Part 01: Understanding OOP' },
+        target: { partId: 'part-01' },
+      },
+      {
+        label: { bn: 'Part 04: The Four Pillars', en: 'Part 04: The Four Pillars' },
+        target: { partId: 'part-04' },
+      },
+      {
+        label: { bn: 'Part 05: Relationships & Coupling', en: 'Part 05: Relationships & Coupling' },
+        target: { partId: 'part-05' },
+      },
+    ],
   },
 ];
 

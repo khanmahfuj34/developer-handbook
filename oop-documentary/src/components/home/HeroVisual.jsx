@@ -1,135 +1,118 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { useApp } from '../../context/AppContext.jsx';
+import { highlightCode } from '../../utils/syntaxHighlight.jsx';
+import { RouteLink } from '../RouteLink.jsx';
 
-const CODE_SAMPLES = {
-  js: {
-    label: 'JavaScript',
-    code: `class BankAccount {
-  #balance = 0;
+const WORKBENCH_FILES = [
+  {
+    id: 'nestjs',
+    filename: 'main.ts',
+    language: 'typescript',
+    domain: { bn: 'Backend Engineering', en: 'Backend Engineering' },
+    cta: { bn: 'NestJS গাইড খুলুন', en: 'Read NestJS Guide' },
+    target: { partId: 'part-09' },
+    code: `import { NestFactory } from '@nestjs/core';
+import { ValidationPipe } from '@nestjs/common';
+import { AppModule } from './app.module';
 
-  deposit(amount) {
-    if (amount > 0) this.#balance += amount;
-  }
-
-  getBalance() {
-    return this.#balance;
-  }
-}`,
-  },
-  php: {
-    label: 'PHP 8+',
-    code: `final class BankAccount {
-  private float $balance = 0;
-
-  public function deposit(float $amount): void {
-    if ($amount > 0) $this->balance += $amount;
-  }
-
-  public function getBalance(): float {
-    return $this->balance;
-  }
-}`,
-  },
-  c: {
-    label: 'C (Struct)',
-    code: `typedef struct {
-  double balance;
-} BankAccount;
-
-void account_deposit(BankAccount *acc, double amount) {
-  if (amount > 0) acc->balance += amount;
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+  await app.listen(3000);
 }
 
-double account_balance(const BankAccount *acc) {
-  return acc->balance;
+bootstrap();`,
+  },
+  {
+    id: 'architecture',
+    filename: 'create-order.use-case.ts',
+    language: 'typescript',
+    domain: { bn: 'Clean Architecture', en: 'Clean Architecture' },
+    cta: { bn: 'Architecture গাইড খুলুন', en: 'Read Architecture Guide' },
+    target: { partId: 'part-08', hash: 'arch-part-b' },
+    code: `export class CreateOrderUseCase {
+  constructor(
+    private readonly orders: OrderRepository,
+    private readonly payments: PaymentGateway,
+  ) {}
+
+  async execute(input: CreateOrderDto) {
+    const order = Order.create(input);
+    await this.payments.charge(order.total);
+    return this.orders.save(order);
+  }
 }`,
   },
-};
+  {
+    id: 'patterns',
+    filename: 'payment.strategy.js',
+    language: 'javascript',
+    domain: { bn: 'Design Patterns', en: 'Design Patterns' },
+    cta: { bn: '২২টি Pattern দেখুন', en: 'Browse 22 Patterns' },
+    target: { partId: 'part-07', patternSlug: 'strategy' },
+    code: `class CheckoutService {
+  constructor(strategy) {
+    this.strategy = strategy;
+  }
+
+  pay(amount) {
+    return this.strategy.process(amount);
+  }
+}
+
+const checkout = new CheckoutService(new CardStrategy());`,
+  },
+];
 
 export function HeroVisual() {
   const { lang } = useApp();
-  const [activeLang, setActiveLang] = useState('js');
+  const [activeId, setActiveId] = useState('nestjs');
 
-  const diagramLabel =
-    lang === 'bn'
-      ? 'OOP Core থেকে SOLID, Design Patterns এবং Software Architecture পর্যন্ত ৪ স্তরের শেখার ডায়াগ্রাম'
-      : 'Four-layer architecture progression diagram from OOP Core to SOLID Principles, Design Patterns, and Software Architecture';
+  const activeFile = WORKBENCH_FILES.find((f) => f.id === activeId) || WORKBENCH_FILES[0];
+  const highlightedLines = useMemo(
+    () => highlightCode(activeFile.code, activeFile.language),
+    [activeFile]
+  );
 
   return (
-    <div className="hero-workbench">
-      <div className="hero-diagram-pane">
-        <div className="hero-diagram-bar">
-          <span className="hero-diagram-caption">
-            {lang === 'bn' ? 'আর্কিটেকচার অগ্রগতি' : 'Architecture Progression'}
-          </span>
-          <span className="hero-diagram-meta tabular">Parts 01 to 08</span>
-        </div>
-
-        <svg
-          viewBox="0 0 420 184"
-          className="hero-stack-svg"
-          role="img"
-          aria-label={diagramLabel}
-        >
-          {/* Connection rails */}
-          <line x1="210" y1="40" x2="210" y2="148" className="hv-rail" />
-
-          {/* Layer 4: Software Architecture */}
-          <rect x="28" y="14" width="364" height="32" rx="6" className="hv-layer hv-layer-accent" />
-          <text x="46" y="34" className="hv-text-strong">
-            04  Software Architecture
-          </text>
-          <text x="374" y="34" textAnchor="end" className="hv-text-meta">
-            Clean, Hexagonal, DDD
-          </text>
-
-          {/* Layer 3: Design Patterns */}
-          <rect x="44" y="56" width="332" height="32" rx="6" className="hv-layer" />
-          <text x="62" y="76" className="hv-text-main">
-            03  Design Patterns
-          </text>
-          <text x="358" y="76" textAnchor="end" className="hv-text-muted">
-            22 Classic Patterns
-          </text>
-
-          {/* Layer 2: SOLID Principles */}
-          <rect x="60" y="98" width="300" height="32" rx="6" className="hv-layer" />
-          <text x="78" y="118" className="hv-text-main">
-            02  SOLID Principles
-          </text>
-          <text x="342" y="118" textAnchor="end" className="hv-text-muted">
-            SRP, OCP, LSP, ISP, DIP
-          </text>
-
-          {/* Layer 1: OOP Core Concepts */}
-          <rect x="76" y="140" width="268" height="32" rx="6" className="hv-layer" />
-          <text x="94" y="160" className="hv-text-main">
-            01  OOP Core Concepts
-          </text>
-          <text x="326" y="160" textAnchor="end" className="hv-text-muted">
-            4 Pillars &amp; Relations
-          </text>
-        </svg>
+    <div className="hero-editor" aria-label={lang === 'bn' ? 'কোড প্রিভিউ' : 'Engineering code preview'}>
+      <div className="hero-editor-tabs" role="tablist" aria-label="Sample source files">
+        {WORKBENCH_FILES.map((file) => (
+          <button
+            key={file.id}
+            type="button"
+            role="tab"
+            aria-selected={activeId === file.id}
+            className={`hero-editor-tab ${activeId === file.id ? 'is-active' : ''}`}
+            onClick={() => setActiveId(file.id)}
+          >
+            {file.filename}
+          </button>
+        ))}
       </div>
 
-      <div className="hero-code-pane">
-        <div className="hero-code-tabs" role="tablist" aria-label="Code language preview">
-          {Object.entries(CODE_SAMPLES).map(([key, sample]) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={activeLang === key}
-              className={`hero-code-tab ${activeLang === key ? 'is-active' : ''}`}
-              onClick={() => setActiveLang(key)}
-            >
-              {sample.label}
-            </button>
-          ))}
-        </div>
-        <pre className="hero-code-pre">
-          <code>{CODE_SAMPLES[activeLang].code}</code>
+      <div className="hero-editor-body">
+        <pre className="code-pre">
+          <code>
+            {highlightedLines.map((lineNodes, idx) => (
+              <div key={idx} className="code-line">
+                <span className="line-num" aria-hidden="true">
+                  {idx + 1}
+                </span>
+                <span className="line-content">{lineNodes}</span>
+              </div>
+            ))}
+          </code>
         </pre>
+      </div>
+
+      <div className="hero-editor-footer">
+        <span className="hero-editor-domain">{activeFile.domain[lang]}</span>
+        <RouteLink target={activeFile.target} className="hero-editor-link">
+          <span>{activeFile.cta[lang]}</span>
+          <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
+        </RouteLink>
       </div>
     </div>
   );

@@ -4224,6 +4224,598 @@ pre,
   background: var(--accent-soft);
 }
 
+.guide-resource-link:hover,
+.guide-resource-link:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* SEO RouteLink Anchor Normalization & New Utility Components */
+a.article-card,
+a.knowledge-card,
+a.roadmap-track-card,
+a.resource-card,
+a.hero-editor-link,
+a.brand-btn,
+a.hub-btn-primary,
+a.hub-btn-secondary,
+a.part-card-btn,
+a.part-nav-card,
+a.track-topic-btn,
+a.track-open-btn,
+a.roadmap-card,
+a.featured-card,
+a.pattern-card,
+a.sidebar-home-btn,
+a.sidebar-pattern-btn,
+a.hub-dropdown-item,
+a.hub-mobile-track-btn,
+a.landing-text-action,
+a.landing-progress-action,
+a.icon-action-btn,
+a.filter-chip {
+  text-decoration: none;
+}
+
+.related-guides-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.related-guides-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.related-guides-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.related-guide-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.34rem 0.72rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+
+.related-guide-link:hover,
+.related-guide-link:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.not-found-section {
+  max-width: 720px;
+  margin: var(--space-6) auto;
+  padding: var(--space-6);
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.not-found-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-rule);
+  width: 100%;
+}
+
+/* ==========================================================================
+   Editorial Software Engineering Platform Landing Page Extensions
+   ========================================================================== */
+.hero-editor {
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-lg);
+  background: var(--bg-code);
+  overflow: hidden;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-editor-tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0.45rem var(--space-3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bg-code-header);
+  overflow-x: auto;
+}
+
+.hero-editor-tab {
+  padding: 0.28rem 0.68rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--tok-cm);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.hero-editor-tab:hover,
+.hero-editor-tab:focus-visible {
+  color: var(--tok-var);
+}
+
+.hero-editor-tab.is-active {
+  color: var(--tok-type);
+  background: rgba(45, 212, 191, 0.12);
+  border-color: rgba(45, 212, 191, 0.34);
+}
+
+.hero-editor-body {
+  padding: var(--space-4) 0;
+  overflow-x: auto;
+  min-height: 248px;
+  display: flex;
+  align-items: center;
+}
+
+.hero-editor-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0.58rem var(--space-4);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--bg-code-header);
+}
+
+.hero-editor-domain {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--tok-cm);
+}
+
+.hero-editor-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--tok-type);
+  transition: opacity 0.14s ease;
+}
+
+.hero-editor-link:hover,
+.hero-editor-link:focus-visible {
+  opacity: 0.82;
+}
+
+/* Section 2: Explore Knowledge Areas (3x3 Grid) */
+.knowledge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.knowledge-card {
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.knowledge-card.is-active:hover,
+.knowledge-card.is-active:focus-visible {
+  border-color: var(--accent);
+  background: var(--bg-surface-alt);
+}
+
+.knowledge-card.is-planned {
+  background: var(--bg-surface-alt);
+}
+
+.knowledge-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: 0.15rem;
+}
+
+.knowledge-icon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.knowledge-icon.is-muted {
+  color: var(--text-muted);
+}
+
+.knowledge-planned-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 0.12rem 0.5rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-rule);
+  background: var(--bg-surface);
+}
+
+.knowledge-card-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.knowledge-card-desc {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.56;
+  color: var(--text-secondary);
+  flex: 1;
+}
+
+.knowledge-card-cta {
+  margin-top: 0.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* Section 3 & 4: Featured Articles + Learning Paths Split */
+.editorial-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.editorial-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.articles-stack,
+.roadmaps-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.article-card {
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.article-card:hover,
+.article-card:focus-visible {
+  border-color: var(--accent);
+  background: var(--bg-surface-alt);
+}
+
+.article-card-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-alt);
+  text-align: center;
+}
+
+.article-cover-svg {
+  width: 56px;
+  height: 42px;
+  display: block;
+}
+
+.article-cover-label {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.article-cover-sub {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--accent);
+  line-height: 1.15;
+}
+
+.article-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.article-card-cat {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.article-card-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--text-primary);
+}
+
+.article-card-excerpt {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.54;
+  color: var(--text-secondary);
+}
+
+.article-card-meta {
+  margin-top: auto;
+  padding-top: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* Learning Path Cards with Horizontal Step Nodes */
+.roadmap-track-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.roadmap-track-card:hover,
+.roadmap-track-card:focus-visible {
+  border-color: var(--accent);
+  background: var(--bg-surface-alt);
+}
+
+.roadmap-track-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.roadmap-track-icon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.roadmap-level-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.16rem 0.54rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.roadmap-track-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.roadmap-track-desc {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.56;
+  color: var(--text-secondary);
+}
+
+.roadmap-nodes {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid var(--border-rule);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.25rem;
+  position: relative;
+}
+
+.roadmap-nodes::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--space-3) + 6px);
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  background: var(--border-strong);
+  z-index: 0;
+}
+
+.roadmap-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.roadmap-node-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--accent);
+  background: var(--bg-surface);
+}
+
+.roadmap-node:first-child .roadmap-node-dot {
+  background: var(--accent);
+}
+
+.roadmap-node-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text-secondary);
+}
+
+.roadmap-track-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* Section 6: Developer Resources Grid */
+.resources-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.resource-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.resource-card:hover,
+.resource-card:focus-visible {
+  border-color: var(--accent);
+  background: var(--bg-surface-alt);
+}
+
+.resource-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.resource-kind-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 0.12rem 0.48rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-rule);
+  background: var(--bg-surface-alt);
+}
+
+.resource-card-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.32;
+  color: var(--text-primary);
+}
+
+.resource-card-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.54;
+  color: var(--text-secondary);
+  flex: 1;
+}
+
+@media (max-width: 1120px) {
+  .knowledge-grid,
+  .resources-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .editorial-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .knowledge-grid,
+  .resources-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .article-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .article-card-cover {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    text-align: left;
+  }
+  .roadmap-nodes {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .roadmap-nodes::before {
+    display: none;
+  }
+  .roadmap-node {
+    flex-direction: row;
+    text-align: left;
+  }
+}
+
 /* Extended CodeBlock Language Badges */
 .code-lang-pill.lang-typescript {
   background: rgba(56, 189, 248, 0.16);

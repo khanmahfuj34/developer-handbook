@@ -7,6 +7,7 @@ import { ReadingProgressBar } from './components/ReadingProgressBar.jsx';
 import { Header } from './components/Header.jsx';
 import { Sidebar } from './components/Sidebar.jsx';
 import { HomePage } from './components/home/HomePage.jsx';
+import { NotFoundView } from './components/NotFoundView.jsx';
 import { PartHero } from './components/PartHero.jsx';
 import { TopicSection } from './components/TopicSection.jsx';
 import { QuickRevision } from './components/QuickRevision.jsx';
@@ -21,8 +22,8 @@ import { ArchitectureView } from './components/architecture/ArchitectureView.jsx
 import { StructuredGuideView } from './components/guide/StructuredGuideView.jsx';
 
 function DocumentaryShell() {
-  const { isHome, sidebarCollapsed, activePart, activePartId, activePattern, activePatternSlug, t } = useApp();
-  const viewKey = isHome ? 'home' : `${activePartId}:${activePatternSlug || 'overview'}`;
+  const { isHome, isNotFound, sidebarCollapsed, activePart, activePartId, activePattern, activePatternSlug, t } = useApp();
+  const viewKey = isNotFound ? '404' : isHome ? 'home' : `${activePartId}:${activePatternSlug || 'overview'}`;
   const progress = useReadingProgress(viewKey);
 
   const [expandedTopics, setExpandedTopics] = useState(() => {
@@ -45,8 +46,18 @@ function DocumentaryShell() {
   }, [activePartId]);
 
   const sectionIds = useMemo(() => {
+    if (isNotFound) {
+      return [];
+    }
     if (isHome) {
-      return ['learning-tracks', 'learning-journey', 'featured-tutorials', 'about-hub'];
+      return [
+        'knowledge-areas',
+        'featured-articles',
+        'learning-paths',
+        'popular-docs',
+        'developer-resources',
+        'about-hub',
+      ];
     }
     if (activePart.isDesignPatternsCatalog) {
       if (activePattern) {
@@ -96,7 +107,7 @@ function DocumentaryShell() {
       ids.push('discussion-questions');
     }
     return ids;
-  }, [isHome, activePart, activePattern]);
+  }, [isNotFound, isHome, activePart, activePattern]);
 
   const activeSectionId = useActiveSection(sectionIds, viewKey);
 
@@ -142,11 +153,18 @@ function DocumentaryShell() {
       <ReadingProgressBar progress={progress} />
       <Header progress={progress} />
 
-      <div className={`app-shell ${isHome ? 'home-layout' : sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
-        {!isHome && <Sidebar activeSectionId={activeSectionId} onExpandTopic={handleExpandTopic} />}
+      <div className={`app-shell ${isHome || isNotFound ? 'home-layout' : sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+        {!isHome && !isNotFound && <Sidebar activeSectionId={activeSectionId} onExpandTopic={handleExpandTopic} />}
 
-        <main id="main-content" key={viewKey} className={`main-content ${isHome ? 'home-main' : ''}`}>
-          {isHome ? (
+        <main id="main-content" key={viewKey} className={`main-content ${isHome || isNotFound ? 'home-main' : ''}`}>
+          {isNotFound ? (
+            <>
+              <NotFoundView />
+              <footer className="site-footer">
+                <span>{t.footerText}</span>
+              </footer>
+            </>
+          ) : isHome ? (
             <>
               <HomePage />
               <footer className="site-footer">
@@ -225,7 +243,7 @@ function DocumentaryShell() {
           )}
         </main>
 
-        {!isHome && (
+        {!isHome && !isNotFound && (
           <TableOfContents activeSectionId={activeSectionId} onExpandTopic={handleExpandTopic} />
         )}
       </div>
@@ -233,9 +251,9 @@ function DocumentaryShell() {
   );
 }
 
-export default function App() {
+export default function App({ initialRoute = null } = {}) {
   return (
-    <AppProvider>
+    <AppProvider initialRoute={initialRoute}>
       <DocumentaryShell />
     </AppProvider>
   );

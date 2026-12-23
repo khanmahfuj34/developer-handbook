@@ -8,6 +8,7 @@ import {
   Server,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.jsx';
+import { RouteLink } from '../RouteLink.jsx';
 
 const ICON_MAP = {
   blocks: Blocks,
@@ -18,7 +19,7 @@ const ICON_MAP = {
 };
 
 export function CategoryCard({ category }) {
-  const { lang, navigateToTarget, t } = useApp();
+  const { lang, t } = useApp();
   const Icon = ICON_MAP[category.icon] || Blocks;
   const previewTopics = category.topics.slice(0, 3);
 
@@ -35,28 +36,23 @@ export function CategoryCard({ category }) {
       <ul className="track-topic-list">
         {previewTopics.map((topic, idx) => (
           <li key={idx}>
-            <button
-              type="button"
-              className="track-topic-btn"
-              onClick={() => navigateToTarget(topic.target)}
-            >
+            <RouteLink target={topic.target} className="track-topic-btn">
               <span>{topic.label[lang]}</span>
-            </button>
+            </RouteLink>
           </li>
         ))}
       </ul>
 
       <div className="track-card-footer">
         <span className="track-meta tabular">{category.meta[lang]}</span>
-        <button
-          type="button"
+        <RouteLink
+          target={category.primaryTarget}
           className="track-open-btn"
-          onClick={() => navigateToTarget(category.primaryTarget)}
           aria-label={`${t.hubOpenTrackBtn}: ${category.title[lang]}`}
         >
           <span>{t.hubOpenTrackBtn}</span>
           <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
-        </button>
+        </RouteLink>
       </div>
     </article>
   );

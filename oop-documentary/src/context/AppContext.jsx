@@ -1,7 +1,13 @@
-import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { PARTS } from '../data/documentaryData.js';
 import { PATTERN_BY_SLUG } from '../data/patterns/index.js';
 import { UI_STRINGS } from '../data/uiStrings.js';
+import {
+  getRoutePathForTarget,
+  getSeoForState,
+  resolveRouteFromLocation,
+} from '../data/seoRoutes.js';
+import { applyClientSeo } from '../utils/seoHead.js';
 
 const AppContext = createContext(null);
 
@@ -15,7 +21,8 @@ const STORAGE_KEYS = {
 
 function readStorage(key, fallback) {
   try {
-    const raw = localStorage.getItem(key);
+    if (typeof window === 'undefined') return fallback;
+    const raw = window.localStorage.getItem(key);
     return raw ? raw : fallback;
   } catch {
     return fallback;
@@ -24,81 +31,129 @@ function readStorage(key, fallback) {
 
 function readJsonStorage(key, fallback) {
   try {
-    const raw = localStorage.getItem(key);
+    if (typeof window === 'undefined') return fallback;
+    const raw = window.localStorage.getItem(key);
     return raw ? JSON.parse(raw) : fallback;
   } catch {
     return fallback;
   }
 }
 
-function getInitialPartId() {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const requested = params.get('part');
-    if (requested && PARTS.some((p) => p.id === requested)) {
-      return requested;
-    }
-  } catch {}
-  return null;
+function getBaseUrl() {
+  return import.meta.env?.BASE_URL || '/';
 }
 
-function getInitialPatternSlug() {
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const part = params.get('part');
-    const slug = params.get('pattern');
-    if (part === 'part-07' && slug && PATTERN_BY_SLUG[slug]) {
-      return slug;
-    }
-  } catch {}
-  return null;
+function getInitialRouteState(initialRoute) {
+  if (initialRoute) {
+    return {
+      isNotFound: Boolean(initialRoute.isNotFound),
+      partId: initialRoute.partId || null,
+      patternSlug: initialRoute.patternSlug || null,
+      needsCanonicalReplace: false,
+    };
+  }
+  if (typeof window !== 'undefined') {
+    return resolveRouteFromLocation(
+      window.location.pathname,
+      window.location.search,
+      getBaseUrl()
+    );
+  }
+  return {
+    isNotFound: false,
+    partId: null,
+    patternSlug: null,
+    needsCanonicalReplace: false,
+  };
 }
 
-export function AppProvider({ children }) {
-  const [lang, setLangState] = useState(() => {
-    const saved = readStorage(STORAGE_KEYS.lang, 'bn');
-    return saved === 'en' ? 'en' : 'bn';
-  });
+export function AppProvider({ children, initialRoute = null }) {
+  const initialResolved = useMemo(() => getInitialRouteState(initialRoute), [initialRoute]);
+  const hasHydratedRef = useRef(false);
 
-  const [theme, setThemeState] = useState(() => {
-    const saved = readStorage(STORAGE_KEYS.theme, 'dark');
-    return saved === 'light' ? 'light' : 'dark';
-  });
-
-  const [activePartId, setActivePartIdState] = useState(getInitialPartId);
-  const [activePatternSlug, setActivePatternSlugState] = useState(getInitialPatternSlug);
+  // Deterministic defaults for SSR + first client render to avoid hydration mismatch
+  const [lang, setLangState] = useState('bn');
+  const [theme, setThemeState] = useState('dark');
+  const [activePartId, setActivePartIdState] = useState(initialResolved.partId);
+  const [activePatternSlug, setActivePatternSlugState] = useState(initialResolved.patternSlug);
+  const [isNotFound, setIsNotFound] = useState(initialResolved.isNotFound);
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
-    const saved = readStorage(STORAGE_KEYS.sidebarCollapsed, '0');
-    return saved === '1';
-  });
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [revisionChecks, setRevisionChecks] = useState({});
+  const [discussionNotes, setDiscussionNotes] = useState({});
 
-  const [revisionChecks, setRevisionChecks] = useState(() =>
-    readJsonStorage(STORAGE_KEYS.checks, {})
-  );
-  const [discussionNotes, setDiscussionNotes] = useState(() =>
-    readJsonStorage(STORAGE_KEYS.notes, {})
-  );
+  // Hydrate persisted user preferences after mount
+  useEffect(() => {
+    const savedLang = readStorage(STORAGE_KEYS.lang, 'bn');
+    if (savedLang === 'en' || savedLang === 'bn') setLangState(savedLang);
+
+    const savedTheme = readStorage(STORAGE_KEYS.theme, 'dark');
+    if (savedTheme === 'light' || savedTheme === 'dark') setThemeState(savedTheme);
+
+    const savedCollapsed = readStorage(STORAGE_KEYS.sidebarCollapsed, '0');
+    setSidebarCollapsed(savedCollapsed === '1');
+
+    setRevisionChecks(readJsonStorage(STORAGE_KEYS.checks, {}));
+    setDiscussionNotes(readJsonStorage(STORAGE_KEYS.notes, {}));
+
+    // Upgrade legacy query URLs (?part=part-09) to clean canonical paths
+    if (initialResolved.needsCanonicalReplace && typeof window !== 'undefined') {
+      const nextUrl = getRoutePathForTarget(
+        {
+          partId: initialResolved.partId,
+          patternSlug: initialResolved.patternSlug,
+          hash: window.location.hash,
+        },
+        getBaseUrl()
+      );
+      try {
+        window.history.replaceState(
+          { partId: initialResolved.partId, pattern: initialResolved.patternSlug },
+          '',
+          nextUrl
+        );
+      } catch {}
+    }
+
+    hasHydratedRef.current = true;
+  }, [initialResolved]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    if (!hasHydratedRef.current) return;
     try {
-      localStorage.setItem(STORAGE_KEYS.theme, theme);
+      window.localStorage.setItem(STORAGE_KEYS.theme, theme);
     } catch {}
   }, [theme]);
 
   useEffect(() => {
     document.documentElement.setAttribute('lang', lang);
+    if (!hasHydratedRef.current) return;
     try {
-      localStorage.setItem(STORAGE_KEYS.lang, lang);
+      window.localStorage.setItem(STORAGE_KEYS.lang, lang);
     } catch {}
   }, [lang]);
 
   useEffect(() => {
+    const seo = getSeoForState({
+      isNotFound,
+      partId: activePartId,
+      patternSlug: activePatternSlug,
+    });
+    applyClientSeo(seo);
+  }, [isNotFound, activePartId, activePatternSlug]);
+
+  useEffect(() => {
     const onPopState = () => {
-      setActivePartIdState(getInitialPartId());
-      setActivePatternSlugState(getInitialPatternSlug());
+      const next = resolveRouteFromLocation(
+        window.location.pathname,
+        window.location.search,
+        getBaseUrl()
+      );
+      setIsNotFound(next.isNotFound);
+      setActivePartIdState(next.partId);
+      setActivePatternSlugState(next.patternSlug);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -116,73 +171,65 @@ export function AppProvider({ children }) {
     setSidebarCollapsed((prev) => {
       const next = !prev;
       try {
-        localStorage.setItem(STORAGE_KEYS.sidebarCollapsed, next ? '1' : '0');
+        window.localStorage.setItem(STORAGE_KEYS.sidebarCollapsed, next ? '1' : '0');
       } catch {}
       return next;
     });
   }, []);
 
   const goHome = useCallback((scrollToTop = true) => {
+    setIsNotFound(false);
     setActivePartIdState(null);
     setActivePatternSlugState(null);
     setMobileMenuOpen(false);
     try {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('part');
-      url.searchParams.delete('pattern');
-      url.hash = '';
-      window.history.pushState({ partId: null, pattern: null }, '', url);
+      const nextUrl = getRoutePathForTarget({}, getBaseUrl());
+      window.history.pushState({ partId: null, pattern: null }, '', nextUrl);
     } catch {}
-    if (scrollToTop) {
+    if (scrollToTop && typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
 
   const selectPart = useCallback((partId, scrollToTop = true) => {
+    setIsNotFound(false);
     setActivePartIdState(partId);
     setActivePatternSlugState(null);
     setMobileMenuOpen(false);
     try {
-      const url = new URL(window.location.href);
-      url.searchParams.set('part', partId);
-      url.searchParams.delete('pattern');
-      url.hash = '';
-      window.history.pushState({ partId, pattern: null }, '', url);
+      const nextUrl = getRoutePathForTarget({ partId }, getBaseUrl());
+      window.history.pushState({ partId, pattern: null }, '', nextUrl);
     } catch {}
-    if (scrollToTop) {
+    if (scrollToTop && typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
 
   const selectPattern = useCallback((slug, scrollToTop = true) => {
     if (!PATTERN_BY_SLUG[slug]) return;
+    setIsNotFound(false);
     setActivePartIdState('part-07');
     setActivePatternSlugState(slug);
     setMobileMenuOpen(false);
     try {
-      const url = new URL(window.location.href);
-      url.searchParams.set('part', 'part-07');
-      url.searchParams.set('pattern', slug);
-      url.hash = '';
-      window.history.pushState({ partId: 'part-07', pattern: slug }, '', url);
+      const nextUrl = getRoutePathForTarget({ partId: 'part-07', patternSlug: slug }, getBaseUrl());
+      window.history.pushState({ partId: 'part-07', pattern: slug }, '', nextUrl);
     } catch {}
-    if (scrollToTop) {
+    if (scrollToTop && typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
 
   const clearPattern = useCallback((scrollToTop = true) => {
+    setIsNotFound(false);
     setActivePartIdState('part-07');
     setActivePatternSlugState(null);
     setMobileMenuOpen(false);
     try {
-      const url = new URL(window.location.href);
-      url.searchParams.set('part', 'part-07');
-      url.searchParams.delete('pattern');
-      url.hash = '';
-      window.history.pushState({ partId: 'part-07', pattern: null }, '', url);
+      const nextUrl = getRoutePathForTarget({ partId: 'part-07' }, getBaseUrl());
+      window.history.pushState({ partId: 'part-07', pattern: null }, '', nextUrl);
     } catch {}
-    if (scrollToTop) {
+    if (scrollToTop && typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
@@ -193,23 +240,18 @@ export function AppProvider({ children }) {
       return;
     }
     const { partId, patternSlug = null, hash = '' } = target;
+    const validPattern = patternSlug && PATTERN_BY_SLUG[patternSlug] ? patternSlug : null;
+    setIsNotFound(false);
     setActivePartIdState(partId);
-    setActivePatternSlugState(patternSlug && PATTERN_BY_SLUG[patternSlug] ? patternSlug : null);
+    setActivePatternSlugState(validPattern);
     setMobileMenuOpen(false);
 
     try {
-      const url = new URL(window.location.href);
-      url.searchParams.set('part', partId);
-      if (patternSlug && PATTERN_BY_SLUG[patternSlug]) {
-        url.searchParams.set('pattern', patternSlug);
-      } else {
-        url.searchParams.delete('pattern');
-      }
-      url.hash = hash ? `#${hash}` : '';
-      window.history.pushState({ partId, pattern: patternSlug }, '', url);
+      const nextUrl = getRoutePathForTarget({ partId, patternSlug: validPattern, hash }, getBaseUrl());
+      window.history.pushState({ partId, pattern: validPattern }, '', nextUrl);
     } catch {}
 
-    if (hash) {
+    if (hash && typeof window !== 'undefined') {
       requestAnimationFrame(() => {
         setTimeout(() => {
           const el = document.getElementById(hash);
@@ -220,7 +262,7 @@ export function AppProvider({ children }) {
           }
         }, 120);
       });
-    } else {
+    } else if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, [goHome]);
@@ -229,7 +271,7 @@ export function AppProvider({ children }) {
     setRevisionChecks((prev) => {
       const next = { ...prev, [key]: !prev[key] };
       try {
-        localStorage.setItem(STORAGE_KEYS.checks, JSON.stringify(next));
+        window.localStorage.setItem(STORAGE_KEYS.checks, JSON.stringify(next));
       } catch {}
       return next;
     });
@@ -244,7 +286,7 @@ export function AppProvider({ children }) {
         }
       });
       try {
-        localStorage.setItem(STORAGE_KEYS.checks, JSON.stringify(next));
+        window.localStorage.setItem(STORAGE_KEYS.checks, JSON.stringify(next));
       } catch {}
       return next;
     });
@@ -254,17 +296,17 @@ export function AppProvider({ children }) {
     setDiscussionNotes((prev) => {
       const next = { ...prev, [key]: value };
       try {
-        localStorage.setItem(STORAGE_KEYS.notes, JSON.stringify(next));
+        window.localStorage.setItem(STORAGE_KEYS.notes, JSON.stringify(next));
       } catch {}
       return next;
     });
   }, []);
 
-  const isHome = activePartId === null;
+  const isHome = !isNotFound && activePartId === null;
 
   const activePart = useMemo(
-    () => (activePartId ? PARTS.find((p) => p.id === activePartId) || PARTS[0] : null),
-    [activePartId]
+    () => (!isNotFound && activePartId ? PARTS.find((p) => p.id === activePartId) || PARTS[0] : null),
+    [isNotFound, activePartId]
   );
 
   const activePartIndex = useMemo(
@@ -277,7 +319,6 @@ export function AppProvider({ children }) {
     [activePatternSlug]
   );
 
-  // Real checklist progress strictly from user's saved localStorage checks
   const overallProgress = useMemo(() => {
     const keys = [];
     for (const part of PARTS) {
@@ -312,6 +353,7 @@ export function AppProvider({ children }) {
       toggleTheme,
       parts: PARTS,
       isHome,
+      isNotFound,
       activePart,
       activePartId,
       activePartIndex,
@@ -342,6 +384,7 @@ export function AppProvider({ children }) {
       theme,
       toggleTheme,
       isHome,
+      isNotFound,
       activePart,
       activePartId,
       activePartIndex,

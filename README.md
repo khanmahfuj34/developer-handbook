@@ -43,8 +43,10 @@ The React + Vite app lives inside `oop-documentary/` rather than the repository 
 | **Build output directory** | `dist` |
 | **Environment variable** | `NODE_VERSION` = `20` (also pinned in `oop-documentary/.nvmrc`) |
 
-### SPA Routing & Assets
+### Prerendering, SEO & Routing
 
-- Cloudflare Pages automatically enables SPA fallback (serving `/index.html` with `200 OK` for unmatched routes) when no top-level `404.html` exists in `dist/`. No `_redirects` file is needed (adding `/* /index.html 200` on Cloudflare Pages triggers an infinite-loop warning).
+- `npm run build` runs Vite client build, SSR build (`src/entry-server.jsx`), and `scripts/prerender.mjs` to generate static HTML for all **32 public routes** (Homepage, Parts 01–09, and all 22 Design Pattern pages), plus `dist/404.html` (`noindex, follow`), `dist/sitemap.xml`, and `dist/robots.txt`.
+- Legacy query URLs (such as `?part=part-09` and `?part=part-07&pattern=singleton`) remain supported and upgrade in-place to clean canonical paths via `history.replaceState`.
 - `vite.config.js` outputs root-relative `/assets/...` paths for Cloudflare Pages and switches to `/developer-handbook/` automatically when `GITHUB_ACTIONS` is set.
+- Run `npm run verify:seo` inside `oop-documentary/` after building to validate metadata, canonicals, JSON-LD, sitemap, robots.txt, assets, and HTTP responses.
 - No runtime environment variables are required.

@@ -1,0 +1,23 @@
+import React from 'react';
+import { renderToString } from 'react-dom/server';
+import App from './App.jsx';
+import { getSeoForState, resolveRouteFromLocation } from './data/seoRoutes.js';
+import { buildHeadMarkup } from './utils/seoHead.js';
+
+export function renderRoute(routePath, baseUrl = '/') {
+  const resolved = resolveRouteFromLocation(routePath, '', baseUrl);
+  const seo = getSeoForState(resolved);
+  const appHtml = renderToString(
+    <React.StrictMode>
+      <App
+        initialRoute={{
+          isNotFound: resolved.isNotFound,
+          partId: resolved.partId,
+          patternSlug: resolved.patternSlug,
+        }}
+      />
+    </React.StrictMode>
+  );
+  const headHtml = buildHeadMarkup(seo);
+  return { appHtml, headHtml, seo };
+}

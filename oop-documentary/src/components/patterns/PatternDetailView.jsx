@@ -17,6 +17,7 @@ import { ALL_DESIGN_PATTERNS, DESIGN_PATTERN_CATEGORIES, PATTERN_BY_SLUG } from 
 import { CodeBlock } from '../CodeBlock.jsx';
 import { PatternUmlDiagram } from './PatternUmlDiagram.jsx';
 import { PatternFlowVisual } from './PatternFlowVisual.jsx';
+import { RouteLink } from '../RouteLink.jsx';
 
 function renderInlineCode(text) {
   const parts = String(text || '').split(/(`[^`]+`)/g);
@@ -53,10 +54,10 @@ export function PatternDetailView({ pattern }) {
   return (
     <article className="pattern-detail">
       <div className="pattern-detail-topbar">
-        <button type="button" className="icon-action-btn" onClick={() => clearPattern(true)}>
+        <RouteLink target={{ partId: 'part-07' }} className="icon-action-btn">
           <ArrowLeft size={14} />
           <span>{t.backToCatalogBtn}</span>
-        </button>
+        </RouteLink>
 
         <div className="hero-badges">
           <span className="hero-part-pill">{category ? category.shortLabel[lang] : pattern.category}</span>
@@ -280,14 +281,13 @@ export function PatternDetailView({ pattern }) {
               const rel = PATTERN_BY_SLUG[slug];
               if (!rel) return null;
               return (
-                <button
+                <RouteLink
                   key={slug}
-                  type="button"
+                  target={{ partId: 'part-07', patternSlug: slug }}
                   className="filter-chip"
-                  onClick={() => selectPattern(slug, true)}
                 >
                   {rel.name[lang]}
-                </button>
+                </RouteLink>
               );
             })}
           </div>
@@ -296,55 +296,51 @@ export function PatternDetailView({ pattern }) {
 
       <nav className="part-nav-grid" aria-label="Pattern navigation">
         {prevPattern ? (
-          <button
-            type="button"
+          <RouteLink
+            target={{ partId: 'part-07', patternSlug: prevPattern.slug }}
             className="part-nav-card"
-            onClick={() => selectPattern(prevPattern.slug, true)}
           >
             <span className="part-nav-label">
               <ArrowLeft size={14} />
               {t.prevPattern}
             </span>
             <span className="part-nav-title">{prevPattern.name[lang]}</span>
-          </button>
+          </RouteLink>
         ) : (
-          <button
-            type="button"
+          <RouteLink
+            target={{ partId: 'part-07' }}
             className="part-nav-card"
-            onClick={() => clearPattern(true)}
           >
             <span className="part-nav-label">
               <ArrowLeft size={14} />
               {t.backToCatalogBtn}
             </span>
             <span className="part-nav-title">{t.tocCatalogOverview}</span>
-          </button>
+          </RouteLink>
         )}
 
         {nextPattern ? (
-          <button
-            type="button"
+          <RouteLink
+            target={{ partId: 'part-07', patternSlug: nextPattern.slug }}
             className="part-nav-card next"
-            onClick={() => selectPattern(nextPattern.slug, true)}
           >
             <span className="part-nav-label">
               {t.nextPattern}
               <ArrowRight size={14} />
             </span>
             <span className="part-nav-title">{nextPattern.name[lang]}</span>
-          </button>
+          </RouteLink>
         ) : (
-          <button
-            type="button"
+          <RouteLink
+            target={{ partId: 'part-07' }}
             className="part-nav-card next"
-            onClick={() => clearPattern(true)}
           >
             <span className="part-nav-label">
               {t.backToCatalogBtn}
               <ArrowRight size={14} />
             </span>
             <span className="part-nav-title">{t.tocCatalogOverview}</span>
-          </button>
+          </RouteLink>
         )}
       </nav>
     </article>

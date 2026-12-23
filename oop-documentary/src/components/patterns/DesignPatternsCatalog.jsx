@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, ExternalLink, Layers, Search, X } from 'lucide-react';
 import { useApp } from '../../context/AppContext.jsx';
+import { RouteLink } from '../RouteLink.jsx';
 
 export function DesignPatternsCatalog() {
   const { lang, activePart, selectPattern, t } = useApp();
@@ -140,11 +141,10 @@ export function DesignPatternsCatalog() {
 
             <div className="patterns-grid">
               {cat.patterns.map((pattern) => (
-                <button
+                <RouteLink
                   key={pattern.slug}
-                  type="button"
+                  target={{ partId: 'part-07', patternSlug: pattern.slug }}
                   className="pattern-card"
-                  onClick={() => selectPattern(pattern.slug, true)}
                 >
                   <div className="pattern-card-top">
                     <span className="pattern-num tabular">
@@ -158,7 +158,7 @@ export function DesignPatternsCatalog() {
                     {t.openPatternBtn}
                     <ArrowRight size={14} />
                   </span>
-                </button>
+                </RouteLink>
               ))}
             </div>
           </section>

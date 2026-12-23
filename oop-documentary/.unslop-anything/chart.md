@@ -5,18 +5,18 @@ Platforms: web (desktop, tablet, mobile)
 Visits: on
 
 ## Top tasks
-1. Land on the full-width `dev-knowledge-hub` educational homepage (`/`, no left sidebar) and jump into Core Learning Tracks, Recommended Roadmap, Featured Tutorials, or global search (`Ctrl+K`)
-2. Read bilingual (বাংলা / English) tutorial chapters (`?part=part-01` .. `part-08`) with the tutorial Sidebar + TOC and dedicated 22 Design Pattern pages (`?part=part-07&pattern=<slug>`) with custom SVG UML & architecture diagrams
-3. Compare JS/PHP/C snippets, check off Quick Revision/Roadmap/Capstone items, and reveal Self-check answer keys
+1. Explore **Dev Knowledge Hub** as a broad Software Engineering Knowledge Platform (`/`) across Knowledge Areas, Featured Articles, Learning Paths, Popular Documentation, Developer Resources, and global search (`Ctrl+K`)
+2. Read bilingual (বাংলা / English) prerendered handbooks (`/oop-foundation/` .. `/nestjs-architecture/`) and 22 Design Pattern pages (`/design-patterns/<slug>/`) with collapsible tutorial Sidebar, TOC, and custom SVG UML & architecture diagrams
+3. Compare TypeScript/NestJS/JS/PHP/C snippets, check off Quick Revision/Roadmap/Capstone items, and reveal Self-check answer keys
 
 ## Users and context
-Developers and students studying OOP, SOLID, Design Patterns, and Software Architecture at a desk or reviewing on a phone. They switch languages between বাংলা and English, toggle dark/light surfaces, search topics, and track saved progress.
+Developers and students learning programming, backend engineering, software architecture, design patterns, and NestJS in Bengali and English across desktop, tablet, and mobile.
 
 ## Brand
 - Color: Archival teal-ink accent (`#0F766E` light / `#2DD4BF` dark) on warm paper (`#FAF8F4`) / studio charcoal (`#121315`) surfaces
 - Type: `Hind Siliguri` (Bengali UI & prose), `Plus Jakarta Sans` (English UI & prose), `JetBrains Mono` (code & tabular numbering)
-- Keep: Bilingual toggle (`বাংলা | English`), top navigation on homepage (`/`), tutorial sidebar & TOC on Part 01–08 pages, JS/C/PHP workbench, dark/light theme toggle
-- Style: editorial-workbench (modern educational landing page + archival monograph & quiet code workbench), 2026-12-23
+- Keep: Bilingual toggle (`বাংলা | English`), top navigation on homepage (`/`), collapsible tutorial sidebar & TOC on documentation pages, multi-language code workbench, dark/light theme toggle
+- Style: editorial-workbench (software engineering publication + archival monograph & quiet code workbench), 2026-12-23
 
 ## Accepted
 - Web fonts `Hind Siliguri` (Bengali legibility), `Plus Jakarta Sans`, and `JetBrains Mono`: required for crisp bilingual Bengali/English typography and code alignment (2026-12-23)

@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
+import { RouteLink } from './RouteLink.jsx';
 
 export function Sidebar({ activeSectionId, onExpandTopic }) {
   const {
@@ -130,15 +131,14 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
           </button>
         </div>
 
-        <button
-          type="button"
+        <RouteLink
+          target={{}}
           className={`sidebar-home-btn ${isHome ? 'active' : ''}`}
           aria-current={isHome ? 'page' : undefined}
-          onClick={() => goHome(true)}
         >
           <Home size={15} />
           <span>{t.homeBtn} — dev-knowledge-hub</span>
-        </button>
+        </RouteLink>
 
         <div className="search-box">
           <Search size={15} className="search-icon" />
@@ -178,11 +178,10 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
               ? `${part.sections.length} ${t.guideSectionsSuffix}`
               : `${part.topics.length} ${t.topicsCountSuffix}`;
             return (
-              <button
+              <RouteLink
                 key={part.id}
-                type="button"
+                target={{ partId: part.id }}
                 className={`part-card-btn accent-${part.accent} ${isActive ? 'active' : ''}`}
-                onClick={() => selectPart(part.id, true)}
                 aria-current={isActive ? 'true' : undefined}
               >
                 <div className="part-card-top">
@@ -192,7 +191,7 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
                 <div className="part-card-title">
                   {part.title[lang].replace(/^PART\s+\d+\s+—\s*/, '')}
                 </div>
-              </button>
+              </RouteLink>
             );
           })}
         </nav>
@@ -228,14 +227,13 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
           </div>
         ) : activePart.isDesignPatternsCatalog ? (
           <div className="sidebar-topics-list">
-            <button
-              type="button"
+            <RouteLink
+              target={{ partId: 'part-07' }}
               className={`sidebar-pattern-btn ${!activePatternSlug ? 'active' : ''}`}
-              onClick={() => clearPattern(true)}
             >
               <Layers size={14} style={{ flexShrink: 0 }} />
               <span>{t.allPatternsFilter}</span>
-            </button>
+            </RouteLink>
 
             {groupedPatterns.length === 0 ? (
               <div className="empty-search">{t.noSearchResults}</div>
@@ -246,17 +244,16 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
                     {group.shortLabel[lang]} ({group.items.length})
                   </div>
                   {group.items.map((pat) => (
-                    <button
+                    <RouteLink
                       key={pat.slug}
-                      type="button"
+                      target={{ partId: 'part-07', patternSlug: pat.slug }}
                       className={`sidebar-pattern-btn ${activePatternSlug === pat.slug ? 'active' : ''}`}
-                      onClick={() => selectPattern(pat.slug, true)}
                     >
                       <span className="sidebar-topic-num">
                         {String(pat.number).padStart(2, '0')}
                       </span>
                       <span>{pat.name[lang]}</span>
-                    </button>
+                    </RouteLink>
                   ))}
                 </div>
               ))
