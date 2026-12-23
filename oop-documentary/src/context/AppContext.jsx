@@ -72,8 +72,8 @@ export function AppProvider({ children, initialRoute = null }) {
   const hasHydratedRef = useRef(false);
 
   // Deterministic defaults for SSR + first client render to avoid hydration mismatch
-  const [lang, setLangState] = useState('bn');
-  const [theme, setThemeState] = useState('dark');
+  const [lang, setLangState] = useState('en');
+  const [theme, setThemeState] = useState('light');
   const [activePartId, setActivePartIdState] = useState(initialResolved.partId);
   const [activePatternSlug, setActivePatternSlugState] = useState(initialResolved.patternSlug);
   const [isNotFound, setIsNotFound] = useState(initialResolved.isNotFound);
@@ -85,10 +85,10 @@ export function AppProvider({ children, initialRoute = null }) {
 
   // Hydrate persisted user preferences after mount
   useEffect(() => {
-    const savedLang = readStorage(STORAGE_KEYS.lang, 'bn');
+    const savedLang = readStorage(STORAGE_KEYS.lang, 'en');
     if (savedLang === 'en' || savedLang === 'bn') setLangState(savedLang);
 
-    const savedTheme = readStorage(STORAGE_KEYS.theme, 'dark');
+    const savedTheme = readStorage(STORAGE_KEYS.theme, 'light');
     if (savedTheme === 'light' || savedTheme === 'dark') setThemeState(savedTheme);
 
     const savedCollapsed = readStorage(STORAGE_KEYS.sidebarCollapsed, '0');

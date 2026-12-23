@@ -9,7 +9,7 @@ const WORKBENCH_FILES = [
     id: 'nestjs',
     filename: 'main.ts',
     language: 'typescript',
-    domain: { bn: 'Backend Engineering', en: 'Backend Engineering' },
+    domain: { bn: 'ব্যাকএন্ড ইঞ্জিনিয়ারিং', en: 'Backend Engineering' },
     cta: { bn: 'NestJS গাইড খুলুন', en: 'Read NestJS Guide' },
     target: { partId: 'part-09' },
     code: `import { NestFactory } from '@nestjs/core';
@@ -18,7 +18,9 @@ import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+  app.useGlobalPipes(
+    new ValidationPipe({ whitelist: true }),
+  );
   await app.listen(3000);
 }
 
@@ -28,7 +30,7 @@ bootstrap();`,
     id: 'architecture',
     filename: 'create-order.use-case.ts',
     language: 'typescript',
-    domain: { bn: 'Clean Architecture', en: 'Clean Architecture' },
+    domain: { bn: 'ক্লিন আর্কিটেকচার', en: 'Clean Architecture' },
     cta: { bn: 'Architecture গাইড খুলুন', en: 'Read Architecture Guide' },
     target: { partId: 'part-08', hash: 'arch-part-b' },
     code: `export class CreateOrderUseCase {
@@ -48,7 +50,7 @@ bootstrap();`,
     id: 'patterns',
     filename: 'payment.strategy.js',
     language: 'javascript',
-    domain: { bn: 'Design Patterns', en: 'Design Patterns' },
+    domain: { bn: 'ডিজাইন প্যাটার্নস', en: 'Design Patterns' },
     cta: { bn: '২২টি Pattern দেখুন', en: 'Browse 22 Patterns' },
     target: { partId: 'part-07', patternSlug: 'strategy' },
     code: `class CheckoutService {

@@ -6,9 +6,9 @@ export const KNOWLEDGE_AREAS = [
     id: 'programming',
     icon: 'code',
     status: 'active',
-    title: { bn: 'Programming & CS', en: 'Programming & CS' },
+    title: { bn: 'প্রোগ্রামিং ও সিএস', en: 'Programming & CS' },
     desc: {
-      bn: 'Language fundamentals, OOP, problem solving ও core concepts।',
+      bn: 'ল্যাঙ্গুয়েজ ফান্ডামেন্টালস, OOP, সমস্যা সমাধান ও মূল ধারণা।',
       en: 'Languages, core abstractions, problem solving, and CS foundations.',
     },
     target: { partId: 'part-01' },
@@ -17,9 +17,9 @@ export const KNOWLEDGE_AREAS = [
     id: 'frontend',
     icon: 'layout',
     status: 'planned',
-    title: { bn: 'Frontend Development', en: 'Frontend Development' },
+    title: { bn: 'ফ্রন্টএন্ড ডেভেলপমেন্ট', en: 'Frontend Development' },
     desc: {
-      bn: 'React, semantic HTML, modern CSS, state ও web performance।',
+      bn: 'React, সেমান্টিক HTML, আধুনিক CSS, স্টেট ও ওয়েব পারফরম্যান্স।',
       en: 'React, semantic HTML, CSS architecture, state, and performance.',
     },
   },
@@ -27,9 +27,9 @@ export const KNOWLEDGE_AREAS = [
     id: 'backend',
     icon: 'server',
     status: 'active',
-    title: { bn: 'Backend Development', en: 'Backend Development' },
+    title: { bn: 'ব্যাকএন্ড ডেভেলপমেন্ট', en: 'Backend Development' },
     desc: {
-      bn: 'Node.js, NestJS, API design, middleware, DI ও request lifecycle।',
+      bn: 'Node.js, NestJS, API ডিজাইন, মিডলওয়্যার, DI ও রিকোয়েস্ট লাইফসাইকেল।',
       en: 'Node.js, NestJS, APIs, middleware, DI, and request lifecycle.',
     },
     target: { partId: 'part-09' },
@@ -38,9 +38,9 @@ export const KNOWLEDGE_AREAS = [
     id: 'database',
     icon: 'database',
     status: 'planned',
-    title: { bn: 'Database Engineering', en: 'Database Engineering' },
+    title: { bn: 'ডাটাবেস ইঞ্জিনিয়ারিং', en: 'Database Engineering' },
     desc: {
-      bn: 'SQL, NoSQL, schema modeling, indexing ও transactions।',
+      bn: 'SQL, NoSQL, স্কিমা মডেলিং, ইনডেক্সিং ও ট্রানজেকশন।',
       en: 'SQL, NoSQL, schema modeling, indexing, and transactions.',
     },
   },
@@ -48,9 +48,9 @@ export const KNOWLEDGE_AREAS = [
     id: 'architecture',
     icon: 'landmark',
     status: 'active',
-    title: { bn: 'Software Architecture', en: 'Software Architecture' },
+    title: { bn: 'সফটওয়্যার আর্কিটেকচার', en: 'Software Architecture' },
     desc: {
-      bn: 'Layered, MVC, Clean, Hexagonal, DDD ও maintainable design।',
+      bn: 'Layered, MVC, Clean, Hexagonal, DDD ও রক্ষণাবেক্ষণযোগ্য ডিজাইন।',
       en: 'Layered, MVC, Clean, Hexagonal, DDD, and SOLID design.',
     },
     target: { partId: 'part-08' },
@@ -59,9 +59,9 @@ export const KNOWLEDGE_AREAS = [
     id: 'system-design',
     icon: 'network',
     status: 'active',
-    title: { bn: 'System Design', en: 'System Design' },
+    title: { bn: 'সিস্টেম ডিজাইন', en: 'System Design' },
     desc: {
-      bn: 'Monolith vs Microservices, CQRS, events ও scalable systems।',
+      bn: 'Monolith বনাম Microservices, CQRS, ইভেন্ট ও স্কেলেবল সিস্টেম।',
       en: 'Monolith vs Microservices, CQRS, events, and scalability.',
     },
     target: { partId: 'part-08', hash: 'arch-part-b' },
@@ -70,9 +70,9 @@ export const KNOWLEDGE_AREAS = [
     id: 'devops',
     icon: 'container',
     status: 'planned',
-    title: { bn: 'DevOps & Cloud', en: 'DevOps & Cloud' },
+    title: { bn: 'ডেভঅপস ও ক্লাউড', en: 'DevOps & Cloud' },
     desc: {
-      bn: 'Docker, CI/CD pipelines, deployments ও observability।',
+      bn: 'Docker, CI/CD পাইপলাইন, ডিপ্লয়মেন্ট ও অবজারভেবিলিটি।',
       en: 'Docker, CI/CD pipelines, deployments, and observability.',
     },
   },
@@ -80,9 +80,9 @@ export const KNOWLEDGE_AREAS = [
     id: 'cybersecurity',
     icon: 'lock',
     status: 'planned',
-    title: { bn: 'Cybersecurity', en: 'Cybersecurity' },
+    title: { bn: 'সাইবার সিকিউরিটি', en: 'Cybersecurity' },
     desc: {
-      bn: 'Web security, auth, input validation ও OWASP fundamentals।',
+      bn: 'ওয়েব সিকিউরিটি, অথেনটিকেশন, ইনপুট ভ্যালিডেশন ও OWASP মূলনীতি।',
       en: 'Web security, authentication, validation, and OWASP basics.',
     },
   },
@@ -90,9 +90,9 @@ export const KNOWLEDGE_AREAS = [
     id: 'ai',
     icon: 'cpu',
     status: 'active',
-    title: { bn: 'AI Engineering', en: 'AI Engineering' },
+    title: { bn: 'এআই ইঞ্জিনিয়ারিং', en: 'AI Engineering' },
     desc: {
-      bn: 'AI-era software engineering, code review ও design judgment।',
+      bn: 'AI যুগের সফটওয়্যার ইঞ্জিনিয়ারিং, কোড রিভিউ ও ডিজাইন জাজমেন্ট।',
       en: 'AI-era engineering, reviewing generated code, and core rigor.',
     },
     target: { partId: 'part-02' },
@@ -104,8 +104,8 @@ export const FEATURED_ARTICLES = [
     id: 'nestjs-architecture',
     visual: 'backend',
     coverLabel: { bn: 'NestJS', en: 'NestJS' },
-    coverSub: { bn: 'Architecture', en: 'Architecture' },
-    category: { bn: 'Backend', en: 'Backend' },
+    coverSub: { bn: 'আর্কিটেকচার', en: 'Architecture' },
+    category: { bn: 'ব্যাকএন্ড', en: 'Backend' },
     title: {
       bn: 'NestJS Architecture: সম্পূর্ণ ডিপ ডাইভ',
       en: 'NestJS Architecture: A Complete Deep Dive',
@@ -121,8 +121,8 @@ export const FEATURED_ARTICLES = [
     id: 'clean-architecture',
     visual: 'rings',
     coverLabel: { bn: 'Clean', en: 'Clean' },
-    coverSub: { bn: 'Architecture', en: 'Architecture' },
-    category: { bn: 'Architecture', en: 'Architecture' },
+    coverSub: { bn: 'আর্কিটেকচার', en: 'Architecture' },
+    category: { bn: 'আর্কিটেকচার', en: 'Architecture' },
     title: {
       bn: 'Clean ও Hexagonal Architecture উদাহরণসহ',
       en: 'Clean & Hexagonal Architecture Explained',
@@ -138,8 +138,8 @@ export const FEATURED_ARTICLES = [
     id: 'solid-principles',
     visual: 'layers',
     coverLabel: { bn: 'SOLID', en: 'SOLID' },
-    coverSub: { bn: 'Principles', en: 'Principles' },
-    category: { bn: 'Software Design', en: 'Software Design' },
+    coverSub: { bn: 'নীতিমালা', en: 'Principles' },
+    category: { bn: 'সফটওয়্যার ডিজাইন', en: 'Software Design' },
     title: {
       bn: 'SOLID Principles: বাস্তব উদাহরণসহ ব্যাখ্যা',
       en: 'SOLID Principles Explained with Examples',
@@ -154,9 +154,9 @@ export const FEATURED_ARTICLES = [
   {
     id: 'design-patterns-guide',
     visual: 'factory',
-    coverLabel: { bn: '22', en: '22' },
-    coverSub: { bn: 'Patterns', en: 'Patterns' },
-    category: { bn: 'Design Patterns', en: 'Design Patterns' },
+    coverLabel: { bn: '২২', en: '22' },
+    coverSub: { bn: 'প্যাটার্নস', en: 'Patterns' },
+    category: { bn: 'ডিজাইন প্যাটার্নস', en: 'Design Patterns' },
     title: {
       bn: 'Factory Method ও ২২টি Classic Design Pattern',
       en: 'Factory Method & 22 Classic Design Patterns',
@@ -176,35 +176,35 @@ export const LEARNING_ROADMAPS = [
   {
     id: 'backend-roadmap',
     icon: 'server',
-    level: { bn: 'Beginner থেকে Advanced', en: 'Beginner to Advanced' },
-    title: { bn: 'Backend Engineering Roadmap', en: 'Backend Engineering Roadmap' },
+    level: { bn: 'শুরু থেকে অ্যাডভান্সড', en: 'Beginner to Advanced' },
+    title: { bn: 'ব্যাকএন্ড ইঞ্জিনিয়ারিং রোডম্যাপ', en: 'Backend Engineering Roadmap' },
     desc: {
-      bn: 'Core fundamentals থেকে production-ready NestJS backend ও system design পর্যন্ত গোছানো ধাপ।',
+      bn: 'মৌলিক ধারণা থেকে প্রোডাকশন-রেডি NestJS ব্যাকএন্ড ও সিস্টেম ডিজাইন পর্যন্ত গোছানো ধাপ।',
       en: 'A structured path from programming fundamentals to NestJS backends and system architecture.',
     },
     steps: [
-      { bn: 'Fundamentals', en: 'Fundamentals' },
+      { bn: 'মূল ভিত্তি', en: 'Fundamentals' },
       { bn: 'OOP ও SOLID', en: 'OOP & SOLID' },
       { bn: 'NestJS', en: 'NestJS' },
-      { bn: 'Architecture', en: 'Architecture' },
-      { bn: 'Capstone', en: 'Capstone' },
+      { bn: 'আর্কিটেকচার', en: 'Architecture' },
+      { bn: 'প্রজেক্ট', en: 'Capstone' },
     ],
     target: { partId: 'part-09', hash: 'nest-part-12' },
   },
   {
     id: 'design-roadmap',
     icon: 'compass',
-    level: { bn: 'Structured Track', en: 'Structured Track' },
-    title: { bn: 'Software Design & Architecture Path', en: 'Software Design & Architecture Path' },
+    level: { bn: 'সাজানো ট্র্যাক', en: 'Structured Track' },
+    title: { bn: 'সফটওয়্যার ডিজাইন ও আর্কিটেকচার পাথ', en: 'Software Design & Architecture Path' },
     desc: {
-      bn: 'Maintainable codebase তৈরি করতে core OOP, SOLID principles, ২২টি pattern এবং DDD একসাথে শিখুন।',
+      bn: 'রক্ষণাবেক্ষণযোগ্য কোডবেস তৈরি করতে core OOP, SOLID নীতিমালা, ২২টি প্যাটার্ন এবং DDD একসাথে শিখুন।',
       en: 'Master clean abstractions across Core OOP, SOLID, 22 Design Patterns, and Clean Architecture.',
     },
     steps: [
-      { bn: 'Core OOP', en: 'Core OOP' },
+      { bn: 'মূল OOP', en: 'Core OOP' },
       { bn: 'SOLID', en: 'SOLID' },
-      { bn: 'Patterns', en: 'Patterns' },
-      { bn: 'Clean & DDD', en: 'Clean & DDD' },
+      { bn: 'প্যাটার্নস', en: 'Patterns' },
+      { bn: 'Clean ও DDD', en: 'Clean & DDD' },
     ],
     target: { partId: 'part-01' },
   },
@@ -214,8 +214,8 @@ export const DEVELOPER_RESOURCES = [
   {
     id: 'nestjs-lifecycle-sheet',
     icon: 'workflow',
-    kind: { bn: 'Cheatsheet', en: 'Cheatsheet' },
-    title: { bn: 'NestJS ১২-ধাপের Request Lifecycle', en: 'NestJS 12-Step Request Lifecycle' },
+    kind: { bn: 'চিটশিট', en: 'Cheatsheet' },
+    title: { bn: 'NestJS ১২-ধাপের রিকোয়েস্ট লাইফসাইকেল', en: 'NestJS 12-Step Request Lifecycle' },
     desc: {
       bn: 'Middleware থেকে Guard, Interceptor, Pipe, Service, Repository ও Response পর্যন্ত flow।',
       en: 'Visual execution order from Middleware through Guards, Pipes, Services, and Filters.',
@@ -225,8 +225,8 @@ export const DEVELOPER_RESOURCES = [
   {
     id: 'patterns-uml-ref',
     icon: 'shapes',
-    kind: { bn: 'Reference', en: 'Reference' },
-    title: { bn: '২২টি Design Patterns UML Reference', en: '22 Design Patterns UML Reference' },
+    kind: { bn: 'রেফারেন্স', en: 'Reference' },
+    title: { bn: '২২টি ডিজাইন প্যাটার্ন UML রেফারেন্স', en: '22 Design Patterns UML Reference' },
     desc: {
       bn: 'Creational, Structural ও Behavioral pattern-এর custom SVG UML ও Before/After কোড।',
       en: 'Browse all 22 classic patterns with custom SVG UML diagrams and comparisons.',
@@ -236,8 +236,8 @@ export const DEVELOPER_RESOURCES = [
   {
     id: 'interview-bank',
     icon: 'filetext',
-    kind: { bn: 'Interview Bank', en: 'Interview Bank' },
-    title: { bn: '৩৮টি Backend ও Architecture Q&A', en: '38 Backend & Architecture Q&A' },
+    kind: { bn: 'ইন্টারভিউ ব্যাংক', en: 'Interview Bank' },
+    title: { bn: '৩৮টি ব্যাকএন্ড ও আর্কিটেকচার প্রশ্নোত্তর', en: '38 Backend & Architecture Q&A' },
     desc: {
       bn: 'NestJS (২০টি) ও Software Architecture (১৮টি) beginner থেকে advanced প্রশ্নোত্তর।',
       en: 'Searchable interview Q&A covering NestJS (20) and Software Architecture (18).',
@@ -247,8 +247,8 @@ export const DEVELOPER_RESOURCES = [
   {
     id: 'ecommerce-capstone',
     icon: 'boxes',
-    kind: { bn: 'Blueprint', en: 'Blueprint' },
-    title: { bn: 'E-Commerce Backend Capstone', en: 'E-Commerce Backend Capstone' },
+    kind: { bn: 'প্রজেক্ট ব্লুপ্রিন্ট', en: 'Blueprint' },
+    title: { bn: 'ই-কমার্স ব্যাকএন্ড ক্যাপস্টোন প্রজেক্ট', en: 'E-Commerce Backend Capstone' },
     desc: {
       bn: '১০টি module, ১৫টি required feature checklist ও recommended backend tech stack।',
       en: 'Production-oriented blueprint with 10 modules, 15 features, and stack breakdown.',
@@ -258,8 +258,8 @@ export const DEVELOPER_RESOURCES = [
   {
     id: 'arch-glossary',
     icon: 'bookopen',
-    kind: { bn: 'Glossary', en: 'Glossary' },
-    title: { bn: 'Software Architecture Glossary', en: 'Software Architecture Glossary' },
+    kind: { bn: 'গ্লসারি', en: 'Glossary' },
+    title: { bn: 'সফটওয়্যার আর্কিটেকচার গ্লসারি', en: 'Software Architecture Glossary' },
     desc: {
       bn: 'Coupling, Cohesion, DI, IoC, Ports & Adapters এবং DDD সম্পর্কিত মূল পরিভাষা।',
       en: 'Quick definitions for Coupling, Cohesion, DI, IoC, Ports & Adapters, and DDD.',
@@ -269,8 +269,8 @@ export const DEVELOPER_RESOURCES = [
   {
     id: 'multilang-oop-ref',
     icon: 'code',
-    kind: { bn: 'Code Guide', en: 'Code Guide' },
-    title: { bn: 'JS, PHP ও C Multi-Language Reference', en: 'JS, PHP & C Multi-Language Reference' },
+    kind: { bn: 'কোড গাইড', en: 'Code Guide' },
+    title: { bn: 'JS, PHP ও C মাল্টি-ল্যাঙ্গুয়েজ রেফারেন্স', en: 'JS, PHP & C Multi-Language Reference' },
     desc: {
       bn: 'একই Four Pillars ধারণা JavaScript, PHP 8+ এবং C ভাষায় পাশাপাশি তুলনা করুন।',
       en: 'Compare Encapsulation, Abstraction, Inheritance, and Polymorphism across 3 languages.',
@@ -299,7 +299,7 @@ export const HUB_CATEGORIES = [
       en: 'Part 09, 13 Parts',
     },
     level: {
-      bn: 'Backend Track',
+      bn: 'ব্যাকএন্ড ট্র্যাক',
       en: 'Backend Track',
     },
     primaryTarget: { partId: 'part-09' },
@@ -336,7 +336,7 @@ export const HUB_CATEGORIES = [
       en: 'Part 08, 18 Q&A',
     },
     level: {
-      bn: 'System Design',
+      bn: 'সিস্টেম ডিজাইন',
       en: 'System Design',
     },
     primaryTarget: { partId: 'part-08' },
@@ -373,7 +373,7 @@ export const HUB_CATEGORIES = [
       en: 'Part 07, 22 Patterns',
     },
     level: {
-      bn: 'With SVG UML',
+      bn: 'SVG UML সহ',
       en: 'With SVG UML',
     },
     primaryTarget: { partId: 'part-07' },
@@ -410,7 +410,7 @@ export const HUB_CATEGORIES = [
       en: 'Part 06, 5 Principles',
     },
     level: {
-      bn: 'Practical Guide',
+      bn: 'ব্যবহারিক গাইড',
       en: 'Practical Guide',
     },
     primaryTarget: { partId: 'part-06' },
@@ -447,7 +447,7 @@ export const HUB_CATEGORIES = [
       en: '5 Parts, 29 Topics',
     },
     level: {
-      bn: 'Foundations',
+      bn: 'মৌলিক ভিত্তি',
       en: 'Foundations',
     },
     primaryTarget: { partId: 'part-01' },
