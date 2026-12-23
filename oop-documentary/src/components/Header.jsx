@@ -1,9 +1,21 @@
 import React from 'react';
-import { Code2, Menu, Moon, Sun } from 'lucide-react';
+import { Code2, Home, Menu, Moon, Sun } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 
 export function Header({ progress }) {
-  const { lang, setLang, theme, toggleTheme, setMobileMenuOpen, selectPart, parts, t } = useApp();
+  const {
+    lang,
+    setLang,
+    theme,
+    toggleTheme,
+    setMobileMenuOpen,
+    goHome,
+    isHome,
+    overallProgress,
+    t,
+  } = useApp();
+
+  const displayedPct = isHome ? overallProgress.percent : progress;
 
   return (
     <header className="site-header">
@@ -18,11 +30,7 @@ export function Header({ progress }) {
             <Menu size={20} />
           </button>
 
-          <button
-            type="button"
-            className="brand-btn"
-            onClick={() => selectPart(parts[0].id, true)}
-          >
+          <button type="button" className="brand-btn" onClick={() => goHome(true)}>
             <div className="brand-icon" aria-hidden="true">
               <Code2 size={20} />
             </div>
@@ -34,9 +42,21 @@ export function Header({ progress }) {
         </div>
 
         <div className="header-right">
+          {!isHome && (
+            <button
+              type="button"
+              className="icon-action-btn home-header-btn"
+              onClick={() => goHome(true)}
+              aria-label={t.homeBtn}
+            >
+              <Home size={15} />
+              <span className="theme-btn-label">{t.homeBtn}</span>
+            </button>
+          )}
+
           <div className="progress-pill tabular" aria-live="polite">
             <span>
-              {t.progressLabel}: {progress}%
+              {t.progressLabel}: {displayedPct}%
             </span>
           </div>
 

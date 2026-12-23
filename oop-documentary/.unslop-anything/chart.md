@@ -5,9 +5,9 @@ Platforms: web (desktop, tablet, mobile)
 Visits: on
 
 ## Top tasks
-1. Read bilingual (বাংলা / English) OOP Documentary topics across Part 01 through Part 06 (`?part=part-01` .. `part-06`)
-2. Browse Part 07 Design Patterns catalog (22 patterns) and dedicated detail pages (`?part=part-07&pattern=<slug>`) with custom SVG UML diagrams and flow visuals
-3. Study Part 08 Advanced OOP & Software Architecture (`?part=part-08`) with SVG diagrams, 18 Interview Q&A, 4-Week Roadmap, Capstone checklist, Conclusion, and Glossary; compare JS/PHP/C snippets
+1. Start on the `dev-knowledge-hub` Homepage (`/`) and follow the 4-step path across OOP Core Concepts, Software Architecture, SOLID Principles, and Design Patterns
+2. Read bilingual (বাংলা / English) tutorial chapters (`?part=part-01` .. `part-08`) and dedicated 22 Design Pattern pages (`?part=part-07&pattern=<slug>`) with custom SVG UML & architecture diagrams
+3. Compare JS/PHP/C snippets, search globally from the Hub, check off Quick Revision/Roadmap/Capstone items, and reveal Self-check answer keys
 
 ## Users and context
 Developers and students studying OOP fundamentals at a desk or reviewing on a phone between coding sessions. They switch languages between বাংলা and English, toggle light/dark reading surfaces, search topics, and jump via the Table of Contents.

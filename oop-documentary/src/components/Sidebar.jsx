@@ -3,7 +3,9 @@ import {
   BookOpen,
   CheckCircle2,
   CheckSquare,
+  Compass,
   GitCompare,
+  Home,
   Layers,
   MessageSquare,
   Search,
@@ -15,9 +17,11 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
   const {
     lang,
     parts,
+    isHome,
     activePart,
     activePartId,
     activePatternSlug,
+    goHome,
     selectPart,
     selectPattern,
     clearPattern,
@@ -31,7 +35,9 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const filteredTopics = useMemo(() => {
-    if (activePart.isDesignPatternsCatalog) return [];
+    if (!activePart || activePart.isDesignPatternsCatalog || activePart.isArchitectureGuide) {
+      return [];
+    }
     if (!normalizedQuery) return activePart.topics;
     return activePart.topics.filter((topic) => {
       const haystack = [
@@ -51,7 +57,7 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
   }, [activePart, normalizedQuery]);
 
   const groupedPatterns = useMemo(() => {
-    if (!activePart.isDesignPatternsCatalog) return [];
+    if (!activePart || !activePart.isDesignPatternsCatalog) return [];
     return activePart.categories
       .map((cat) => {
         const items = activePart.patterns.filter((pat) => {
@@ -66,6 +72,13 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
       })
       .filter((group) => group.items.length > 0);
   }, [activePart, normalizedQuery]);
+
+  const filteredParts = useMemo(() => {
+    if (!isHome || !normalizedQuery) return parts;
+    return parts.filter((part) =>
+      `${part.partCode} ${part.title.en} ${part.title.bn}`.toLowerCase().includes(normalizedQuery)
+    );
+  }, [parts, isHome, normalizedQuery]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -110,6 +123,16 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
           </button>
         </div>
 
+        <button
+          type="button"
+          className={`sidebar-home-btn ${isHome ? 'active' : ''}`}
+          aria-current={isHome ? 'page' : undefined}
+          onClick={() => goHome(true)}
+        >
+          <Home size={15} />
+          <span>{t.homeBtn} — dev-knowledge-hub</span>
+        </button>
+
         <div className="search-box">
           <Search size={15} className="search-icon" />
           <input
@@ -120,7 +143,7 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={
-              activePart.isDesignPatternsCatalog ? t.patternSearchPlaceholder : t.searchPlaceholder
+              activePart?.isDesignPatternsCatalog ? t.patternSearchPlaceholder : t.searchPlaceholder
             }
             aria-label={t.searchPlaceholder}
           />
@@ -138,7 +161,7 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
 
         <div className="sidebar-section-label">{t.sidebarPartsLabel}</div>
         <nav className="parts-nav" aria-label="Parts">
-          {parts.map((part) => {
+          {(isHome ? filteredParts : parts).map((part) => {
             const isActive = part.id === activePartId;
             const countLabel = part.isDesignPatternsCatalog
               ? `${part.patterns.length} ${t.patternsCountSuffix}`
@@ -167,7 +190,34 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
 
         <div className="sidebar-divider" />
 
-        {activePart.isDesignPatternsCatalog ? (
+        {isHome ? (
+          <div className="sidebar-topics-list">
+            <a
+              href="#hub-path"
+              className="sidebar-topic-link"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <Compass size={14} style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>{t.tocHubPath}</span>
+            </a>
+            <a
+              href="#hub-categories"
+              className="sidebar-topic-link"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <Layers size={14} style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>{t.tocHubCategories}</span>
+            </a>
+            <a
+              href="#hub-upcoming"
+              className="sidebar-topic-link"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <BookOpen size={14} style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>{t.tocHubUpcoming}</span>
+            </a>
+          </div>
+        ) : activePart.isDesignPatternsCatalog ? (
           <div className="sidebar-topics-list">
             <button
               type="button"

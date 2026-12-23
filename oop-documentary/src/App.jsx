@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
 import { AppProvider, useApp } from './context/AppContext.jsx';
 import { useReadingProgress } from './hooks/useReadingProgress.js';
 import { useActiveSection } from './hooks/useActiveSection.js';
 import { ReadingProgressBar } from './components/ReadingProgressBar.jsx';
 import { Header } from './components/Header.jsx';
 import { Sidebar } from './components/Sidebar.jsx';
+import { HomePage } from './components/home/HomePage.jsx';
 import { PartHero } from './components/PartHero.jsx';
 import { TopicSection } from './components/TopicSection.jsx';
 import { QuickRevision } from './components/QuickRevision.jsx';
@@ -18,19 +20,22 @@ import { PatternDetailView } from './components/patterns/PatternDetailView.jsx';
 import { ArchitectureView } from './components/architecture/ArchitectureView.jsx';
 
 function DocumentaryShell() {
-  const { activePart, activePartId, activePattern, activePatternSlug, t } = useApp();
-  const viewKey = `${activePartId}:${activePatternSlug || 'overview'}`;
+  const { isHome, activePart, activePartId, activePattern, activePatternSlug, t } = useApp();
+  const viewKey = isHome ? 'home' : `${activePartId}:${activePatternSlug || 'overview'}`;
   const progress = useReadingProgress(viewKey);
 
   const [expandedTopics, setExpandedTopics] = useState(() => {
     const init = {};
-    activePart.topics.forEach((topic) => {
-      init[topic.id] = true;
-    });
+    if (activePart?.topics) {
+      activePart.topics.forEach((topic) => {
+        init[topic.id] = true;
+      });
+    }
     return init;
   });
 
   useEffect(() => {
+    if (!activePart?.topics) return;
     const next = {};
     activePart.topics.forEach((topic) => {
       next[topic.id] = true;
@@ -39,6 +44,9 @@ function DocumentaryShell() {
   }, [activePartId]);
 
   const sectionIds = useMemo(() => {
+    if (isHome) {
+      return ['hub-path', 'hub-categories', 'hub-upcoming'];
+    }
     if (activePart.isDesignPatternsCatalog) {
       if (activePattern) {
         return [
@@ -57,7 +65,6 @@ function DocumentaryShell() {
       }
       return ['catalog-overview', 'cat-creational', 'cat-structural', 'cat-behavioral'];
     }
-
     if (activePart.isArchitectureGuide) {
       return [
         'arch-outcomes',
@@ -85,7 +92,7 @@ function DocumentaryShell() {
       ids.push('discussion-questions');
     }
     return ids;
-  }, [activePart, activePattern]);
+  }, [isHome, activePart, activePattern]);
 
   const activeSectionId = useActiveSection(sectionIds, viewKey);
 
@@ -98,24 +105,29 @@ function DocumentaryShell() {
   }, []);
 
   const handleExpandAll = useCallback(() => {
+    if (!activePart?.topics) return;
     const next = {};
     activePart.topics.forEach((topic) => {
       next[topic.id] = true;
     });
     setExpandedTopics(next);
-  }, [activePart.topics]);
+  }, [activePart]);
 
   const handleCollapseAll = useCallback(() => {
+    if (!activePart?.topics) return;
     const next = {};
     activePart.topics.forEach((topic) => {
       next[topic.id] = false;
     });
     setExpandedTopics(next);
-  }, [activePart.topics]);
+  }, [activePart]);
 
   const allExpanded = useMemo(
-    () => activePart.topics.every((topic) => expandedTopics[topic.id] !== false),
-    [activePart.topics, expandedTopics]
+    () =>
+      activePart?.topics
+        ? activePart.topics.every((topic) => expandedTopics[topic.id] !== false)
+        : true,
+    [activePart, expandedTopics]
   );
 
   return (
@@ -126,14 +138,26 @@ function DocumentaryShell() {
       <ReadingProgressBar progress={progress} />
       <Header progress={progress} />
 
-      <div className="app-shell">
-        <Sidebar
-          activeSectionId={activeSectionId}
-          onExpandTopic={handleExpandTopic}
-        />
+      <div className={`app-shell ${isHome ? 'home-layout' : ''}`}>
+        <Sidebar activeSectionId={activeSectionId} onExpandTopic={handleExpandTopic} />
 
-        <main id="main-content" key={viewKey} className="main-content">
-          {activePart.isDesignPatternsCatalog ? (
+        <main id="main-content" key={viewKey} className={`main-content ${isHome ? 'home-main' : ''}`}>
+          {isHome ? (
+            <>
+              <HomePage />
+              <footer className="site-footer">
+                <span>{t.footerText}</span>
+                <button
+                  type="button"
+                  className="icon-action-btn"
+                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                >
+                  <ArrowUp size={14} />
+                  <span>{t.backToTop}</span>
+                </button>
+              </footer>
+            </>
+          ) : activePart.isDesignPatternsCatalog ? (
             <>
               <MobileTableOfContents
                 activeSectionId={activeSectionId}
@@ -188,10 +212,9 @@ function DocumentaryShell() {
           )}
         </main>
 
-        <TableOfContents
-          activeSectionId={activeSectionId}
-          onExpandTopic={handleExpandTopic}
-        />
+        {!isHome && (
+          <TableOfContents activeSectionId={activeSectionId} onExpandTopic={handleExpandTopic} />
+        )}
       </div>
     </>
   );

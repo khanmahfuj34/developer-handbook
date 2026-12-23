@@ -38,7 +38,7 @@ function getInitialPartId() {
       return requested;
     }
   } catch {}
-  return PARTS[0].id;
+  return null;
 }
 
 function getInitialPatternSlug() {
@@ -107,6 +107,22 @@ export function AppProvider({ children }) {
     setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
+  const goHome = useCallback((scrollToTop = true) => {
+    setActivePartIdState(null);
+    setActivePatternSlugState(null);
+    setMobileMenuOpen(false);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('part');
+      url.searchParams.delete('pattern');
+      url.hash = '';
+      window.history.pushState({ partId: null, pattern: null }, '', url);
+    } catch {}
+    if (scrollToTop) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
+
   const selectPart = useCallback((partId, scrollToTop = true) => {
     setActivePartIdState(partId);
     setActivePatternSlugState(null);
@@ -115,6 +131,7 @@ export function AppProvider({ children }) {
       const url = new URL(window.location.href);
       url.searchParams.set('part', partId);
       url.searchParams.delete('pattern');
+      url.hash = '';
       window.history.pushState({ partId, pattern: null }, '', url);
     } catch {}
     if (scrollToTop) {
@@ -131,6 +148,7 @@ export function AppProvider({ children }) {
       const url = new URL(window.location.href);
       url.searchParams.set('part', 'part-07');
       url.searchParams.set('pattern', slug);
+      url.hash = '';
       window.history.pushState({ partId: 'part-07', pattern: slug }, '', url);
     } catch {}
     if (scrollToTop) {
@@ -146,12 +164,51 @@ export function AppProvider({ children }) {
       const url = new URL(window.location.href);
       url.searchParams.set('part', 'part-07');
       url.searchParams.delete('pattern');
+      url.hash = '';
       window.history.pushState({ partId: 'part-07', pattern: null }, '', url);
     } catch {}
     if (scrollToTop) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
+
+  const navigateToTarget = useCallback((target) => {
+    if (!target || !target.partId) {
+      goHome(true);
+      return;
+    }
+    const { partId, patternSlug = null, hash = '' } = target;
+    setActivePartIdState(partId);
+    setActivePatternSlugState(patternSlug && PATTERN_BY_SLUG[patternSlug] ? patternSlug : null);
+    setMobileMenuOpen(false);
+
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('part', partId);
+      if (patternSlug && PATTERN_BY_SLUG[patternSlug]) {
+        url.searchParams.set('pattern', patternSlug);
+      } else {
+        url.searchParams.delete('pattern');
+      }
+      url.hash = hash ? `#${hash}` : '';
+      window.history.pushState({ partId, pattern: patternSlug }, '', url);
+    } catch {}
+
+    if (hash) {
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          const el = document.getElementById(hash);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }, 120);
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [goHome]);
 
   const toggleRevisionCheck = useCallback((key) => {
     setRevisionChecks((prev) => {
@@ -188,20 +245,42 @@ export function AppProvider({ children }) {
     });
   }, []);
 
+  const isHome = activePartId === null;
+
   const activePart = useMemo(
-    () => PARTS.find((p) => p.id === activePartId) || PARTS[0],
+    () => (activePartId ? PARTS.find((p) => p.id === activePartId) || PARTS[0] : null),
     [activePartId]
   );
 
   const activePartIndex = useMemo(
-    () => PARTS.findIndex((p) => p.id === activePart.id),
-    [activePart.id]
+    () => (activePart ? PARTS.findIndex((p) => p.id === activePart.id) : -1),
+    [activePart]
   );
 
   const activePattern = useMemo(
     () => (activePatternSlug ? PATTERN_BY_SLUG[activePatternSlug] || null : null),
     [activePatternSlug]
   );
+
+  // Real checklist progress strictly from user's saved localStorage checks
+  const overallProgress = useMemo(() => {
+    const keys = [];
+    for (const part of PARTS) {
+      if (part.quickRevision?.en) {
+        part.quickRevision.en.forEach((_, idx) => keys.push(`${part.id}-${idx}`));
+      }
+      if (part.partD?.weeks) {
+        part.partD.weeks.forEach((w) => keys.push(`part-08-week-${w.id}`));
+      }
+      if (part.capstone?.items?.en) {
+        part.capstone.items.en.forEach((_, idx) => keys.push(`part-08-cap-${idx}`));
+      }
+    }
+    const completedCount = keys.filter((k) => Boolean(revisionChecks[k])).length;
+    const totalCount = keys.length;
+    const percent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+    return { completedCount, totalCount, percent };
+  }, [revisionChecks]);
 
   const t = UI_STRINGS[lang];
 
@@ -212,14 +291,17 @@ export function AppProvider({ children }) {
       theme,
       toggleTheme,
       parts: PARTS,
+      isHome,
       activePart,
-      activePartId: activePart.id,
+      activePartId,
       activePartIndex,
       activePatternSlug,
       activePattern,
+      goHome,
       selectPart,
       selectPattern,
       clearPattern,
+      navigateToTarget,
       searchQuery,
       setSearchQuery,
       mobileMenuOpen,
@@ -229,6 +311,7 @@ export function AppProvider({ children }) {
       resetPartRevision,
       discussionNotes,
       updateDiscussionNote,
+      overallProgress,
       t,
     }),
     [
@@ -236,13 +319,17 @@ export function AppProvider({ children }) {
       setLang,
       theme,
       toggleTheme,
+      isHome,
       activePart,
+      activePartId,
       activePartIndex,
       activePatternSlug,
       activePattern,
+      goHome,
       selectPart,
       selectPattern,
       clearPattern,
+      navigateToTarget,
       searchQuery,
       mobileMenuOpen,
       revisionChecks,
@@ -250,6 +337,7 @@ export function AppProvider({ children }) {
       resetPartRevision,
       discussionNotes,
       updateDiscussionNote,
+      overallProgress,
       t,
     ]
   );
