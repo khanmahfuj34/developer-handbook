@@ -1,0 +1,315 @@
+import React, { useEffect, useMemo } from 'react';
+import {
+  BookOpen,
+  CheckCircle2,
+  CheckSquare,
+  GitCompare,
+  Layers,
+  MessageSquare,
+  Search,
+  X,
+} from 'lucide-react';
+import { useApp } from '../context/AppContext.jsx';
+
+export function Sidebar({ activeSectionId, onExpandTopic }) {
+  const {
+    lang,
+    parts,
+    activePart,
+    activePartId,
+    activePatternSlug,
+    selectPart,
+    selectPattern,
+    clearPattern,
+    searchQuery,
+    setSearchQuery,
+    mobileMenuOpen,
+    setMobileMenuOpen,
+    t,
+  } = useApp();
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredTopics = useMemo(() => {
+    if (activePart.isDesignPatternsCatalog) return [];
+    if (!normalizedQuery) return activePart.topics;
+    return activePart.topics.filter((topic) => {
+      const haystack = [
+        topic.titleBn,
+        topic.titleEn,
+        topic.explanation.bn,
+        topic.explanation.en,
+        topic.realWorldExample.bn,
+        topic.realWorldExample.en,
+        topic.takeaway.bn,
+        topic.takeaway.en,
+      ]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(normalizedQuery);
+    });
+  }, [activePart, normalizedQuery]);
+
+  const groupedPatterns = useMemo(() => {
+    if (!activePart.isDesignPatternsCatalog) return [];
+    return activePart.categories
+      .map((cat) => {
+        const items = activePart.patterns.filter((pat) => {
+          if (pat.category !== cat.id) return false;
+          if (!normalizedQuery) return true;
+          const haystack = [pat.name.en, pat.name.bn, pat.slug, pat.shortSummary.en, pat.shortSummary.bn]
+            .join(' ')
+            .toLowerCase();
+          return haystack.includes(normalizedQuery);
+        });
+        return { ...cat, items };
+      })
+      .filter((group) => group.items.length > 0);
+  }, [activePart, normalizedQuery]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen, setMobileMenuOpen]);
+
+  const handleTopicClick = (topicId) => {
+    setMobileMenuOpen(false);
+    if (onExpandTopic) {
+      onExpandTopic(topicId);
+    }
+  };
+
+  return (
+    <>
+      <div
+        className={`sidebar-backdrop ${mobileMenuOpen ? 'open' : ''}`}
+        onClick={() => setMobileMenuOpen(false)}
+        aria-hidden="true"
+      />
+
+      <aside
+        className={`sidebar-desktop ${mobileMenuOpen ? 'mobile-open' : ''}`}
+        aria-label="Documentary navigation"
+      >
+        <div className="sidebar-drawer-header">
+          <span className="brand-title">{t.brandTitle}</span>
+          <button
+            type="button"
+            className="mobile-menu-btn"
+            style={{ display: 'inline-flex' }}
+            onClick={() => setMobileMenuOpen(false)}
+            aria-label={t.closeMenu}
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="search-box">
+          <Search size={15} className="search-icon" />
+          <input
+            id="sidebar-topic-search"
+            name="topicSearch"
+            type="search"
+            className="search-input"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={
+              activePart.isDesignPatternsCatalog ? t.patternSearchPlaceholder : t.searchPlaceholder
+            }
+            aria-label={t.searchPlaceholder}
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              className="search-clear-btn"
+              onClick={() => setSearchQuery('')}
+              aria-label={t.clearSearch}
+            >
+              <X size={14} />
+            </button>
+          )}
+        </div>
+
+        <div className="sidebar-section-label">{t.sidebarPartsLabel}</div>
+        <nav className="parts-nav" aria-label="Parts">
+          {parts.map((part) => {
+            const isActive = part.id === activePartId;
+            const countLabel = part.isDesignPatternsCatalog
+              ? `${part.patterns.length} ${t.patternsCountSuffix}`
+              : part.isArchitectureGuide
+              ? t.archCountLabel
+              : `${part.topics.length} ${t.topicsCountSuffix}`;
+            return (
+              <button
+                key={part.id}
+                type="button"
+                className={`part-card-btn accent-${part.accent} ${isActive ? 'active' : ''}`}
+                onClick={() => selectPart(part.id, true)}
+                aria-current={isActive ? 'true' : undefined}
+              >
+                <div className="part-card-top">
+                  <span className="part-code-badge">{part.partCode}</span>
+                  <span className="part-count">{countLabel}</span>
+                </div>
+                <div className="part-card-title">
+                  {part.title[lang].replace(/^PART\s+\d+\s+—\s*/, '')}
+                </div>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar-divider" />
+
+        {activePart.isDesignPatternsCatalog ? (
+          <div className="sidebar-topics-list">
+            <button
+              type="button"
+              className={`sidebar-pattern-btn ${!activePatternSlug ? 'active' : ''}`}
+              onClick={() => clearPattern(true)}
+            >
+              <Layers size={14} style={{ flexShrink: 0 }} />
+              <span>{t.allPatternsFilter}</span>
+            </button>
+
+            {groupedPatterns.length === 0 ? (
+              <div className="empty-search">{t.noSearchResults}</div>
+            ) : (
+              groupedPatterns.map((group) => (
+                <div key={group.id} className="sidebar-cat-group">
+                  <div className="sidebar-cat-label">
+                    {group.shortLabel[lang]} ({group.items.length})
+                  </div>
+                  {group.items.map((pat) => (
+                    <button
+                      key={pat.slug}
+                      type="button"
+                      className={`sidebar-pattern-btn ${activePatternSlug === pat.slug ? 'active' : ''}`}
+                      onClick={() => selectPattern(pat.slug, true)}
+                    >
+                      <span className="sidebar-topic-num">
+                        {String(pat.number).padStart(2, '0')}
+                      </span>
+                      <span>{pat.name[lang]}</span>
+                    </button>
+                  ))}
+                </div>
+              ))
+            )}
+          </div>
+        ) : activePart.isArchitectureGuide ? (
+          <div className="sidebar-topics-list">
+            {[
+              { id: 'arch-outcomes', label: t.tocArchOutcomes },
+              { id: 'arch-part-a', label: t.tocArchPartA },
+              { id: 'arch-part-b', label: t.tocArchPartB },
+              { id: 'arch-interview', label: t.tocArchInterview },
+              { id: 'arch-roadmap', label: t.tocArchRoadmap },
+              { id: 'arch-capstone', label: t.tocArchCapstone },
+              { id: 'arch-conclusion', label: t.tocArchConclusion },
+              { id: 'arch-glossary', label: t.tocArchGlossary },
+            ].map((item, idx) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={`sidebar-topic-link ${activeSectionId === item.id ? 'active' : ''}`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <span className="sidebar-topic-num">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <>
+            <div className="sidebar-section-label">{t.sidebarTopicsLabel}</div>
+            <div className="sidebar-topics-list">
+              {filteredTopics.length === 0 ? (
+                <div className="empty-search">{t.noSearchResults}</div>
+              ) : (
+                filteredTopics.map((topic) => (
+                  <a
+                    key={topic.id}
+                    href={`#${topic.id}`}
+                    className={`sidebar-topic-link ${activeSectionId === topic.id ? 'active' : ''}`}
+                    onClick={() => handleTopicClick(topic.id)}
+                  >
+                    <span className="sidebar-topic-num">
+                      {String(topic.number).padStart(2, '0')}
+                    </span>
+                    <span>{lang === 'bn' ? topic.titleBn : topic.titleEn}</span>
+                  </a>
+                ))
+              )}
+            </div>
+
+            <div className="sidebar-divider" />
+
+            <div className="sidebar-topics-list">
+              <a
+                href="#outcomes"
+                className={`sidebar-topic-link ${activeSectionId === 'outcomes' ? 'active' : ''}`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <BookOpen size={14} style={{ flexShrink: 0, marginTop: 2 }} />
+                <span>{activePart.learningOutcomes ? t.tocOutcomes : t.tocOverview}</span>
+              </a>
+              {(activePart.comparisonSection || activePart.confusionsSection) && (
+                <a
+                  href="#reference-summary"
+                  className={`sidebar-topic-link ${
+                    activeSectionId === 'reference-summary' ? 'active' : ''
+                  }`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <GitCompare size={14} style={{ flexShrink: 0, marginTop: 2 }} />
+                  <span>{t.tocSummary}</span>
+                </a>
+              )}
+              {activePart.quickRevision && (
+                <a
+                  href="#quick-revision"
+                  className={`sidebar-topic-link ${activeSectionId === 'quick-revision' ? 'active' : ''}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <CheckSquare size={14} style={{ flexShrink: 0, marginTop: 2 }} />
+                  <span>{t.tocRevision}</span>
+                </a>
+              )}
+              {activePart.selfCheck && (
+                <a
+                  href="#self-check"
+                  className={`sidebar-topic-link ${activeSectionId === 'self-check' ? 'active' : ''}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <CheckCircle2 size={14} style={{ flexShrink: 0, marginTop: 2 }} />
+                  <span>{t.tocSelfCheck}</span>
+                </a>
+              )}
+              {activePart.discussionQuestions && (
+                <a
+                  href="#discussion-questions"
+                  className={`sidebar-topic-link ${
+                    activeSectionId === 'discussion-questions' ? 'active' : ''
+                  }`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <MessageSquare size={14} style={{ flexShrink: 0, marginTop: 2 }} />
+                  <span>{t.tocDiscussion}</span>
+                </a>
+              )}
+            </div>
+          </>
+        )}
+      </aside>
+    </>
+  );
+}

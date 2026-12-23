@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OOP, SOLID Principles &amp; Design Patterns — Complete Developer Guide</title>
+  <meta name="description" content="Complete Intermediate to Advanced Developer Guide covering Object-Oriented Programming (OOP), SOLID Principles, Software Design Patterns, Laravel Architecture, Common Mistakes, Interview Questions, and a Developer Checklist." />
+  <script src="./assets/tailwindcss.min.js"></script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('oop_guide_theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --sidebar: #ffffff;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --code-foreground: #0f172a;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --link: #0284c7;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      color-scheme: light;
+    }
+
+    html[data-theme="dark"] {
+      --background: #0b1120;
+      --content: #111827;
+      --card: #0f172a;
+      --sidebar: #0d1424;
+      --border: #1e293b;
+      --card-border: #1e293b;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --code-foreground: #e2e8f0;
+      --primary: #60a5fa;
+      --primary-foreground: #0b1120;
+      --link: #38bdf8;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    code, pre, .font-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    /* Reading progress bar */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: var(--primary);
+      z-index: 60;
+      transition: width 120ms linear;
+    }
+
+    /* Custom scrollbars for sidebar & code blocks */
+    .subtle-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .subtle-scroll::-webkit-scrollbar-track { background: transparent; }
+    .subtle-scroll::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
+      border-radius: 9999px;
+    }
+    .subtle-scroll::-webkit-scrollbar-thumb:hover {
+      background: color-mix(in srgb, var(--muted-foreground) 50%, transparent);
+    }
+
+    /* Code block styling adapted to light & dark themes */
+    .code-wrap {
+      background: color-mix(in srgb, var(--card) 75%, var(--foreground) 5%);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      overflow: hidden;
+    }
+    .code-header {
+      background: color-mix(in srgb, var(--card) 85%, var(--foreground) 8%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.75rem;
+    }
+    .code-wrap pre {
+      margin: 0;
+      padding: 1rem 1.1rem;
+      overflow-x: auto;
+      font-size: 0.825rem;
+      line-height: 1.6;
+      color: var(--foreground);
+      tab-size: 4;
+    }
+    .code-wrap code {
+      background: transparent;
+      padding: 0;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* Inline code */
+    .prose-inline code {
+      background: color-mix(in srgb, var(--foreground) 8%, transparent);
+      border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+      color: var(--code-foreground, var(--foreground));
+      padding: 0.12em 0.4em;
+      border-radius: 0.35rem;
+      font-size: 0.875em;
+    }
+
+    /* Lightweight theme-aware PHP syntax highlighting */
+    .tok-kw { color: var(--primary); font-weight: 600; }
+    .tok-str { color: var(--success); }
+    .tok-var { color: var(--link); }
+    .tok-cm { color: var(--muted-foreground); font-style: italic; }
+    .tok-num { color: var(--warning); }
+    .tok-type { color: color-mix(in srgb, var(--primary) 72%, var(--link) 28%); }
+    .tok-fn { color: var(--foreground); font-weight: 600; }
+
+    /* Semantic badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .badge-primary {
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
+    }
+    .badge-success {
+      background: color-mix(in srgb, var(--success) 14%, transparent);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 28%, transparent);
+    }
+    .badge-error {
+      background: color-mix(in srgb, var(--error) 14%, transparent);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 28%, transparent);
+    }
+    .badge-warning {
+      background: color-mix(in srgb, var(--warning) 15%, transparent);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent);
+    }
+    .badge-muted {
+      background: color-mix(in srgb, var(--foreground) 7%, transparent);
+      color: var(--muted-foreground);
+      border: 1px solid var(--border);
+    }
+
+    /* Sidebar active link */
+    .toc-link {
+      display: block;
+      padding: 0.35rem 0.65rem;
+      border-radius: 0.45rem;
+      font-size: 0.82rem;
+      color: var(--muted-foreground);
+      text-decoration: none;
+      transition: background 140ms ease, color 140ms ease;
+      line-height: 1.35;
+    }
+    .toc-link:hover {
+      background: color-mix(in srgb, var(--foreground) 6%, transparent);
+      color: var(--foreground);
+    }
+    .toc-link.active {
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .toc-sublink {
+      display: block;
+      padding: 0.24rem 0.65rem 0.24rem 1.35rem;
+      border-radius: 0.4rem;
+      font-size: 0.78rem;
+      color: var(--muted-foreground);
+      text-decoration: none;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .toc-sublink:hover {
+      color: var(--foreground);
+      background: color-mix(in srgb, var(--foreground) 4%, transparent);
+    }
+    .toc-sublink.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Table styling */
+    .doc-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background: var(--card);
+    }
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: left;
+    }
+    .doc-table thead th {
+      background: color-mix(in srgb, var(--foreground) 5%, var(--card));
+      color: var(--foreground);
+      font-weight: 600;
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .doc-table tbody td {
+      padding: 0.68rem 1rem;
+      border-bottom: 1px solid var(--border);
+      color: var(--foreground);
+      vertical-align: top;
+    }
+    .doc-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .doc-table tbody tr:hover td {
+      background: color-mix(in srgb, var(--foreground) 2.5%, transparent);
+    }
+
+    /* Section anchors offset for sticky header */
+    section[id], article[id], div[data-anchor] {
+      scroll-margin-top: 4.5rem;
+    }
+
+    /* Callout boxes */
+    .callout {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      background: color-mix(in srgb, var(--primary) 5%, var(--card));
+      border-radius: 0.65rem;
+      padding: 0.9rem 1.1rem;
+      font-size: 0.9rem;
+    }
+    .callout-warning {
+      border-left-color: var(--warning);
+      background: color-mix(in srgb, var(--warning) 6%, var(--card));
+    }
+    .callout-success {
+      border-left-color: var(--success);
+      background: color-mix(in srgb, var(--success) 6%, var(--card));
+    }
+
+    /* Print styles */
+    @media print {
+      #sidebar, #mobile-header, #progress-bar, #back-to-top, .copy-btn, .filter-controls, .no-print {
+        display: none !important;
+      }
+      main { margin-left: 0 !important; max-width: 100% !important; padding: 0 !important; }
+      .code-wrap, .doc-table-wrap, .callout { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div id="progress-bar" aria-hidden="true"></div>
+
+  <!-- Mobile Header -->
+  <header id="mobile-header" class="lg:hidden sticky top-0 z-40 flex items-center justify-between gap-3 px-4 py-3 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)]">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="menu-open-btn" type="button" aria-label="Open navigation" class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--content)] shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span class="font-semibold text-sm truncate">OOP, SOLID &amp; Design Patterns</span>
+    </div>
+    <button type="button" class="theme-toggle-btn text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] shrink-0">Dark</button>
+    <button id="print-btn-mobile" type="button" onclick="window.print()" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] shrink-0">Print</button>
+  </header>
+
+  <!-- Mobile Drawer Overlay -->
+  <div id="drawer-overlay" class="lg:hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px] hidden" aria-hidden="true"></div>
+
+  <div class="flex min-h-screen w-full max-w-[1440px] mx-auto">
+    <!-- Sidebar Table of Contents -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 lg:z-20 h-screen w-[290px] shrink-0 bg-[var(--sidebar,var(--card))] border-r border-[var(--border)] flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <div class="px-5 pt-5 pb-4 border-b border-[var(--border)]">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Developer Guide</div>
+            <div class="font-bold text-[15px] leading-snug mt-0.5 text-[var(--foreground)]">OOP, SOLID &amp; Design Patterns</div>
+          </div>
+          <button id="menu-close-btn" type="button" aria-label="Close navigation" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <!-- Search TOC -->
+        <div class="relative mt-3.5">
+          <svg class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="toc-search" type="search" placeholder="Filter sections..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder:text-[var(--placeholder,var(--muted-foreground))] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/40" />
+        </div>
+      </div>
+
+      <nav id="toc-nav" class="flex-1 overflow-y-auto subtle-scroll px-3 py-3 space-y-0.5" aria-label="Table of contents">
+        <a class="toc-link" href="#sec-1">1. Introduction to OOP</a>
+        <a class="toc-link" href="#sec-2">2. Four Fundamental Pillars</a>
+        <a class="toc-sublink" href="#sec-2-1">2.1 Encapsulation</a>
+        <a class="toc-sublink" href="#sec-2-2">2.2 Abstraction</a>
+        <a class="toc-sublink" href="#sec-2-3">2.3 Inheritance</a>
+        <a class="toc-sublink" href="#sec-2-4">2.4 Polymorphism</a>
+        <a class="toc-link" href="#sec-3">3. SOLID Principles</a>
+        <a class="toc-sublink" href="#sec-3-1">3.1 Single Responsibility (SRP)</a>
+        <a class="toc-sublink" href="#sec-3-2">3.2 Open/Closed (OCP)</a>
+        <a class="toc-sublink" href="#sec-3-3">3.3 Liskov Substitution (LSP)</a>
+        <a class="toc-sublink" href="#sec-3-4">3.4 Interface Segregation (ISP)</a>
+        <a class="toc-sublink" href="#sec-3-5">3.5 Dependency Inversion (DIP)</a>
+        <a class="toc-link" href="#sec-4">4. Software Design Patterns</a>
+        <a class="toc-link" href="#sec-5">5. Creational Patterns</a>
+        <a class="toc-sublink" href="#sec-5-1">5.1 Singleton</a>
+        <a class="toc-sublink" href="#sec-5-2">5.2 Factory Method</a>
+        <a class="toc-sublink" href="#sec-5-3">5.3 Abstract Factory</a>
+        <a class="toc-sublink" href="#sec-5-4">5.4 Builder</a>
+        <a class="toc-link" href="#sec-6">6. Structural Patterns</a>
+        <a class="toc-sublink" href="#sec-6-1">6.1 Adapter</a>
+        <a class="toc-sublink" href="#sec-6-2">6.2 Decorator</a>
+        <a class="toc-sublink" href="#sec-6-3">6.3 Facade</a>
+        <a class="toc-sublink" href="#sec-6-4">6.4 Proxy</a>
+        <a class="toc-link" href="#sec-7">7. Behavioral Patterns</a>
+        <a class="toc-sublink" href="#sec-7-1">7.1 Strategy</a>
+        <a class="toc-sublink" href="#sec-7-2">7.2 Observer</a>
+        <a class="toc-sublink" href="#sec-7-3">7.3 Command</a>
+        <a class="toc-sublink" href="#sec-7-4">7.4 Template Method</a>
+        <a class="toc-link" href="#sec-8">8. Additional Patterns</a>
+        <a class="toc-link" href="#sec-9">9. Concepts in Laravel</a>
+        <a class="toc-link" href="#sec-10">10. OOP vs SOLID vs Patterns</a>
+        <a class="toc-link" href="#sec-11">11. Mistakes &amp; Best Practices</a>
+        <a class="toc-link" href="#sec-12">12. Interview Questions</a>
+        <a class="toc-link" href="#sec-13">13. Learning Roadmap</a>
+        <a class="toc-link" href="#sec-14">14. Final Developer Checklist</a>
+        <a class="toc-link" href="#sec-conclusion">Conclusion</a>
+      </nav>
+
+      <div class="px-4 py-3 border-t border-[var(--border)] flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+        <span id="checklist-mini">Checklist: 0/10</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" class="theme-toggle-btn px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--card)] transition">Dark</button>
+          <button type="button" onclick="window.print()" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--card)] transition">Print</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Document Content -->
+    <main class="flex-1 min-w-0 px-5 sm:px-8 lg:px-12 py-8 lg:py-12 prose-inline">
+      <div class="max-w-4xl mx-auto space-y-14">
+
+        <!-- Hero Header -->
+        <header class="pb-10 border-b border-[var(--border)]">
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="badge badge-primary">PHP &amp; Laravel Focus</span>
+            <span class="badge badge-muted">Intermediate → Advanced</span>
+          </div>
+          <h1 class="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold tracking-tight leading-[1.15] text-[var(--foreground)]">
+            Object-Oriented Programming (OOP), SOLID Principles &amp; Design Patterns
+          </h1>
+          <p class="mt-4 text-base sm:text-lg text-[var(--muted-foreground)] max-w-2xl leading-relaxed">
+            Complete Intermediate to Advanced Developer Guide — organized with syntax-highlighted PHP examples, side-by-side refactoring comparisons, Laravel architecture mapping, interview questions, and an interactive checklist.
+          </p>
+
+          <!-- Quick Overview Strip -->
+          <div class="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <a href="#sec-2" class="group rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 hover:border-[var(--primary)]/50 transition">
+              <div class="text-2xl font-bold tabular-nums text-[var(--foreground)] group-hover:text-[var(--primary)] transition">4</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">OOP Pillars</div>
+            </a>
+            <a href="#sec-3" class="group rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 hover:border-[var(--primary)]/50 transition">
+              <div class="text-2xl font-bold tabular-nums text-[var(--foreground)] group-hover:text-[var(--primary)] transition">5</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">SOLID Principles</div>
+            </a>
+            <a href="#sec-4" class="group rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 hover:border-[var(--primary)]/50 transition">
+              <div class="text-2xl font-bold tabular-nums text-[var(--foreground)] group-hover:text-[var(--primary)] transition">22</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Design Patterns</div>
+            </a>
+            <a href="#sec-12" class="group rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 hover:border-[var(--primary)]/50 transition">
+              <div class="text-2xl font-bold tabular-nums text-[var(--foreground)] group-hover:text-[var(--primary)] transition">28</div>
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Interview Questions</div>
+            </a>
+          </div>
+        </header>
+
+        <!-- SECTION 1: Introduction to OOP -->
+        <section id="sec-1" class="space-y-6">
+          <div class="flex items-center gap-3">
+            <span class="badge badge-primary font-mono">01</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Introduction to Object-Oriented Programming (OOP)</h2>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 space-y-3">
+            <h3 class="text-lg font-semibold">What is OOP?</h3>
+            <p class="text-[var(--muted-foreground)]">
+              <strong class="text-[var(--foreground)]">Object-Oriented Programming (OOP)</strong> is a programming paradigm that organizes software around objects rather than only functions and procedures.
+            </p>
+            <p class="text-[var(--muted-foreground)]">An object represents a real-world or conceptual entity containing:</p>
+            <div class="grid sm:grid-cols-2 gap-3 pt-1">
+              <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3.5">
+                <div class="font-semibold text-sm text-[var(--foreground)]">Properties (Data / Attributes)</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">State stored inside the object instance.</div>
+              </div>
+              <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3.5">
+                <div class="font-semibold text-sm text-[var(--foreground)]">Methods (Behaviors / Functions)</div>
+                <div class="text-xs text-[var(--muted-foreground)] mt-0.5">Actions the object can perform on its data.</div>
+              </div>
+            </div>
+            <p class="text-sm text-[var(--muted-foreground)] pt-1">
+              OOP helps developers build software that is <strong class="text-[var(--foreground)]">reusable, maintainable, scalable</strong> and easier to manage.
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-lg font-semibold">Basic OOP Example (PHP)</h3>
+            <div class="code-wrap">
+              <div class="code-header">
+                <span class="font-mono font-semibold text-[var(--muted-foreground)]">PHP</span>
+                <button type="button" class="copy-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Copy</button>
+              </div>
+              <pre><code class="language-php">&lt;?php
+class User
+{
+    public string $name;
+    public string $email;
+
+    public function __construct(
+        string $name,
+        string $email
+    ) {
+        $this-&gt;name = $name;
+        $this-&gt;email = $email;
+    }
+
+    public function getProfile(): string
+    {
+        return "Name: {$this-&gt;name}, Email: {$this-&gt;email}";
+    }
+}
+
+$user = new User(
+    "Mahfuj",
+    "mahfuj@example.com"
+);
+
+echo $user-&gt;getProfile();</code></pre>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">
+            <h4 class="font-semibold text-sm uppercase tracking-wider text-[var(--muted-foreground)] mb-3">Understanding the Example</h4>
+            <ul class="grid sm:grid-cols-2 gap-2.5 text-sm">
+              <li class="flex gap-2"><code>class User</code><span class="text-[var(--muted-foreground)]">Defines a class.</span></li>
+              <li class="flex gap-2"><code>$name</code> &amp; <code>$email</code><span class="text-[var(--muted-foreground)]">Object properties.</span></li>
+              <li class="flex gap-2"><code>__construct()</code><span class="text-[var(--muted-foreground)]">Constructor.</span></li>
+              <li class="flex gap-2"><code>$this</code><span class="text-[var(--muted-foreground)]">Refers to the current object.</span></li>
+              <li class="flex gap-2"><code>getProfile()</code><span class="text-[var(--muted-foreground)]">Object method.</span></li>
+              <li class="flex gap-2"><code>new User()</code><span class="text-[var(--muted-foreground)]">Creates an object instance.</span></li>
+            </ul>
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-lg font-semibold">Class vs Object</h3>
+            <div class="doc-table-wrap">
+              <table class="doc-table">
+                <thead>
+                  <tr>
+                    <th>Class</th>
+                    <th>Object</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>Blueprint or template</td><td>Instance of a class</td></tr>
+                  <tr><td>Defines properties</td><td>Holds actual property values</td></tr>
+                  <tr><td>Defines methods</td><td>Executes methods</td></tr>
+                  <tr><td>Logical definition</td><td>Runtime entity</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="code-wrap">
+              <div class="code-header">
+                <span class="font-mono font-semibold text-[var(--muted-foreground)]">PHP — Example</span>
+                <button type="button" class="copy-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Copy</button>
+              </div>
+              <pre><code class="language-php">class Car
+{
+    public string $brand;
+
+    public function drive(): string
+    {
+        return "Car is driving";
+    }
+}
+
+$car1 = new Car();
+$car1-&gt;brand = "Toyota";
+
+$car2 = new Car();
+$car2-&gt;brand = "BMW";</code></pre>
+            </div>
+            <p class="text-sm text-[var(--muted-foreground)]">
+              Here, <code>Car</code> is the class, while <code>$car1</code> and <code>$car2</code> are separate objects.
+            </p>
+          </div>
+        </section>
+
+        <!-- SECTION 2: Four Fundamental Principles of OOP -->
+        <section id="sec-2" class="space-y-10 pt-4 border-t border-[var(--border)]">
+          <div class="space-y-3">
+            <div class="flex items-center gap-3">
+              <span class="badge badge-primary font-mono">02</span>
+              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Four Fundamental Principles of OOP</h2>
+            </div>
+            <p class="text-[var(--muted-foreground)]">The four pillars of OOP are:</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <a href="#sec-2-1" class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-sm font-semibold hover:border-[var(--primary)]/50 transition">1. Encapsulation</a>
+              <a href="#sec-2-2" class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-sm font-semibold hover:border-[var(--primary)]/50 transition">2. Abstraction</a>
+              <a href="#sec-2-3" class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-sm font-semibold hover:border-[var(--primary)]/50 transition">3. Inheritance</a>
+              <a href="#sec-2-4" class="rounded-lg border border-[var(--border)] bg-[var(--card)] px-4 py-3 text-sm font-semibold hover:border-[var(--primary)]/50 transition">4. Polymorphism</a>
+            </div>
+          </div>
+
+          <!-- 2.1 Encapsulation -->
+          <article id="sec-2-1" class="space-y-4">
+            <h3 class="text-xl font-bold">2.1 Encapsulation</h3>
+            <p class="text-[var(--muted-foreground)]">
+              Encapsulation is the concept of bundling data and methods inside a class while restricting direct access to internal data. It protects an object’s internal state from unauthorized or invalid modifications.
+            </p>
+
+            <h4 class="text-base font-semibold pt-1">Access Modifiers</h4>
+            <p class="text-sm text-[var(--muted-foreground)]">PHP provides three main access modifiers:</p>
+            <div class="doc-table-wrap">
+              <table class="doc-table">
+                <thead>
+                  <tr>
+                    <th>Modifier</th>
+                    <th>Same Class</th>
+                    <th>Child Class</th>
+                    <th>Outside Class</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>public</code></td>
+                    <td><span class="badge badge-success">Yes</span></td>
+                    <td><span class="badge badge-success">Yes</span></td>
+                    <td><span class="badge badge-success">Yes</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>protected</code></td>
+                    <td><span class="badge badge-success">Yes</span></td>
+                    <td><span class="badge badge-success">Yes</span></td>
+                    <td><span class="badge badge-error">No</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>private</code></td>
+                    <td><span class="badge badge-success">Yes</span></td>
+                    <td><span class="badge badge-error">No</span></td>
+                    <td><span class="badge badge-error">No</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="code-wrap">
+              <div class="code-header">
+                <span class="font-mono font-semibold text-[var(--muted-foreground)]">PHP — BankAccount</span>
+                <button type="button" class="copy-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Copy</button>
+              </div>
+              <pre><code class="language-php">class BankAccount
+{
+    private float $balance = 0;
+
+    public function deposit(float $amount): void
+    {
+        if ($amount &lt;= 0) {
+            throw new InvalidArgumentException(
+                "Invalid amount"
+            );
+        }
+        $this-&gt;balance += $amount;
+    }
+
+    public function withdraw(float $amount): void
+    {
+        if ($amount &lt;= 0 || $amount &gt; $this-&gt;balance) {
+            throw new InvalidArgumentException(
+                "Invalid withdrawal"
+            );
+        }
+        $this-&gt;balance -= $amount;
+    }
+
+    public function getBalance(): float
+    {
+        return $this-&gt;balance;
+    }
+}
+
+// Usage:
+$account = new BankAccount();
+$account-&gt;deposit(5000);
+$account-&gt;withdraw(1000);
+echo $account-&gt;getBalance();</code></pre>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+                <h4 class="font-semibold text-sm mb-2">Why Encapsulation?</h4>
+                <ul class="text-sm text-[var(--muted-foreground)] space-y-1.5 list-disc list-inside">
+                  <li>Protects sensitive data.</li>
+                  <li>Prevents invalid state modifications.</li>
+                  <li>Controls access to internal properties.</li>
+                  <li>Makes code easier to maintain.</li>
+                  <li>Allows validation before changing data.</li>
+                </ul>
+              </div>
+              <div class="callout flex flex-col justify-center">
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)] mb-1">Real-world Example</div>
+                <p class="text-sm text-[var(--foreground)]">A banking application should not allow users to directly modify their account balance. They must use validated deposit or withdrawal operations.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2.2 Abstraction -->
+          <article id="sec-2-2" class="space-y-4 pt-6 border-t border-[var(--border)]">
+            <h3 class="text-xl font-bold">2.2 Abstraction</h3>
+            <p class="text-[var(--muted-foreground)]">
+              Abstraction means hiding implementation complexity and exposing only the essential functionality. It focuses on <strong class="text-[var(--foreground)]">WHAT</strong> an object does rather than <strong class="text-[var(--foreground)]">HOW</strong> it does it. In PHP, abstraction can be implemented using <strong class="text-[var(--foreground)]">Abstract Classes</strong> and <strong class="text-[var(--foreground)]">Interfaces</strong>.
+            </p>
+
+            <div class="grid lg:grid-cols-2 gap-4">
+              <div class="space-y-2 min-w-0">
+                <h4 class="text-sm font-semibold">Abstract Class Example</h4>
+                <div class="code-wrap h-full">
+                  <div class="code-header">
+                    <span class="font-mono font-semibold text-[var(--muted-foreground)]">PHP — Abstract Class</span>
+                    <button type="button" class="copy-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Copy</button>
+                  </div>
+                  <pre><code class="language-php">abstract class Payment
+{
+    abstract public function pay(float $amount): bool;
+
+    public function generateReceipt(): string
+    {
+        return "Receipt generated";
+    }
+}
+
+class BkashPayment extends Payment
+{
+    public function pay(float $amount): bool
+    {
+        echo "Payment through Bkash: {$amount}";
+        return true;
+    }
+}
+
+class CardPayment extends Payment
+{
+    public function pay(float $amount): bool
+    {
+        echo "Payment through Card: {$amount}";
+        return true;
+    }
+}
+
+// Usage:
+$payment = new BkashPayment();
+$payment-&gt;pay(1500);</code></pre>
+                </div>
+              </div>
+
+              <div class="space-y-2 min-w-0">
+                <h4 class="text-sm font-semibold">Interface Example</h4>
+                <div class="code-wrap h-full">
+                  <div class="code-header">
+                    <span class="font-mono font-semibold text-[var(--muted-foreground)]">PHP — Interface</span>
+                    <button type="button" class="copy-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Copy</button>
+                  </div>
+                  <pre><code class="language-php">interface Notification
+{
+    public function send(string $message): void;
+}
+
+class EmailNotification implements Notification
+{
+    public function send(string $message): void
+    {
+        echo "Sending Email: {$message}";
+    }
+}
+
+class SMSNotification implements Notification
+{
+    public function send(string $message): void
+    {
+        echo "Sending SMS: {$message}";
+    }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2">
+              <h4 class="text-base font-semibold">Abstract Class vs Interface</h4>
+              <div class="doc-table-wrap">
+                <table class="doc-table">
+                  <thead>
+                    <tr>
+                      <th>Abstract Class</th>
+                      <th>Interface</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Can contain implemented methods</td><td>Can define method contracts</td></tr>
+                    <tr><td>Can contain instance properties</td><td>Cannot contain ordinary instance properties</td></tr>
+                    <tr><td>Supports constructors</td><td>Cannot define constructors as interface contracts</td></tr>
+                    <tr><td>A class can extend one class</td><td>A class can implement multiple interfaces</td></tr>
+                    <tr><td>Useful for shared base behavior</td><td>Useful for defining capabilities/contracts</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="callout">
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--primary)] mb-1">Real-world Example</div>
+              <p class="text-sm">A payment gateway exposes a <code>pay()</code> operation. The application does not need to know the internal processing mechanism of each payment provider.</p>
+            </div>
+          </article>
+
+          <!-- 2.3 Inheritance -->
+          <article id="sec-2-3" class="space-y-4 pt-6 border-t border-[var(--border)]">
+            <h3 class="text-xl font-bold">2.3 Inheritance</h3>
+            <p class="text-[var(--muted-foreground)]">
+              Inheritance allows one class to acquire accessible properties and methods from another class. It promotes code reuse and creates an <strong class="text-[var(--foreground)]">“is-a”</strong> relationship.
+            </p>
+
+            <div class="code-wrap">
+              <div class="code-header">
+                <span class="font-mono font-semibold text-[var(--muted-foreground)]">PHP — Inheritance</span>
+                <button type="button" class="copy-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Copy</button>
+              </div>
+              <pre><code class="language-php">class User
+{
+    protected string $name;
+
+    public function __construct(string $name)
+    {
+        $this-&gt;name = $name;
+    }
+
+    public function getName(): string
+    {
+        return $this-&gt;name;
+    }
+}
+
+class Admin extends User
+{
+    public function manageUsers(): string
+    {
+        return "{$this-&gt;name} can manage users";
+    }
+}
+
+// Usage:
+$admin = new Admin("Mahfuj");
+echo $admin-&gt;getName();
+echo $admin-&gt;manageUsers();</code></pre>
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+                <h4 class="font-semibold text-sm mb-2">Types of Inheritance</h4>
+                <ol class="text-sm text-[var(--muted-foreground)] space-y-1 list-decimal list-inside">
+                  <li>Single Inheritance</li>
+                  <li>Multilevel Inheritance</li>
+                  <li>Hierarchical Inheritance</li>
+                </ol>
+                <p class="text-xs text-[var(--muted-foreground)] mt-3">
+                  PHP does not support multiple class inheritance directly. However, multiple interfaces and traits can provide related capabilities.
+                </p>
+              </div>
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+                <h4 class="font-semibold text-sm mb-2">When to Use Inheritance?</h4>
+                <ul class="text-sm text-[var(--muted-foreground)] space-y-1.5 list-disc list-inside">
+                  <li>There is a genuine <strong>IS-A</strong> relationship.</li>
+                  <li>Child classes can correctly substitute the parent class.</li>
+                  <li>Shared behavior belongs naturally in the parent.</li>
+                </ul>
+                <p class="text-xs text-[var(--muted-foreground)] mt-3">
+                  Avoid inheritance when you only want to reuse a few methods. <strong class="text-[var(--foreground)]">Prefer composition</strong> in that situation.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2.4 Polymorphism -->
+          <article id="sec-2-4" class="space-y-4 pt-6 border-t border-[var(--border)]">
+            <h3 class="text-xl font-bold">2.4 Polymorphism</h3>
+            <p class="text-[var(--muted-foreground)]">
+              Polymorphism means <strong class="text-[var(--foreground)]">“many forms”</strong>. It allows different objects to respond to the same method call in different ways.
+            </p>
+
+            <div class="code-wrap">
+              <div class="code-header">
+                <span class="font-mono font-semibold text-[var(--muted-foreground)]">PHP — Polymorphism</span>
+                <button type="button" class="copy-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Copy</button>
+              </div>
+              <pre><code class="language-php">interface PaymentMethod
+{
+    public function process(float $amount): string;
+}
+
+class Bkash implements PaymentMethod
+{
+    public function process(float $amount): string
+    {
+        return "Bkash payment: {$amount}";
+    }
+}
+
+class Nagad implements PaymentMethod
+{
+    public function process(float $amount): string
+    {
+        return "Nagad payment: {$amount}";
+    }
+}
+
+class PaymentProcessor
+{
+    public function execute(
+        PaymentMethod $payment,
+        float $amount
+    ): string {
+        return $payment-&gt;process($amount);
+    }
+}
+
+// Usage:
+$processor = new PaymentProcessor();
+echo $processor-&gt;execute(new Bkash(), 1000);
+echo $processor-&gt;execute(new Nagad(), 2000);</code></pre>
+            </div>
+            <p class="text-sm text-[var(--muted-foreground)]">
+              The same <code>execute()</code> method works with different payment implementations.
+            </p>
+
+            <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4">
+              <h4 class="font-semibold text-sm mb-2">Types of Polymorphism</h4>
+              <ul class="text-sm text-[var(--muted-foreground)] space-y-1.5 list-disc list-inside">
+                <li><strong class="text-[var(--foreground)]">Compile-time polymorphism:</strong> commonly associated with method overloading and operator overloading.</li>
+                <li><strong class="text-[var(--foreground)]">Runtime polymorphism:</strong> method overriding and dynamic dispatch.</li>
+              </ul>
+              <p class="text-xs text-[var(--muted-foreground)] mt-2.5">
+                PHP primarily demonstrates runtime polymorphism through inheritance and interfaces.
+              </p>
+            </div>
+          </article>
+        </section>
+
+        <!-- SECTION 3: SOLID Principles -->
+        <section id="sec-3" class="space-y-10 pt-4 border-t border-[var(--border)]">
+          <div class="space-y-4">
+            <div class="flex items-center gap-3">
+              <span class="badge badge-primary font-mono">03</span>
+              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">SOLID Principles</h2>
+            </div>
+            <p class="text-[var(--muted-foreground)]">
+              SOLID is a collection of five object-oriented design principles introduced to help developers create maintainable, flexible and extensible software.
+            </p>
+
+            <div class="doc-table-wrap">
+              <table class="doc-table">
+                <thead>
+                  <tr>
+                    <th class="w-16">Letter</th>
+                    <th>Principle</th>
+                    <th>Main Idea</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="inline-flex w-7 h-7 items-center justify-center rounded-md bg-[var(--primary)]/15 text-[var(--primary)] font-bold font-mono">S</span></td>
+                    <td class="font-semibold">Single Responsibility</td>
+                    <td>One responsibility per class</td>
+                  </tr>
+                  <tr>
+                    <td><span class="inline-flex w-7 h-7 items-center justify-center rounded-md bg-[var(--primary)]/15 text-[var(--primary)] font-bold font-mono">O</span></td>
+                    <td class="font-semibold">Open/Closed</td>
+                    <td>Open for extension, closed for modification</td>
+                  </tr>
+                  <tr>
+                    <td><span class="inline-flex w-7 h-7 items-center justify-center rounded-md bg-[var(--primary)]/15 text-[var(--primary)] font-bold font-mono">L</span></td>
+                    <td class="font-semibold">Liskov Substitution</td>
+                    <td>Child types should replace parent types safely</td>
+                  </tr>
+                  <tr>
+                    <td><span class="inline-flex w-7 h-7 items-center justify-center rounded-md bg-[var(--primary)]/15 text-[var(--primary)] font-bold font-mono">I</span></td>
+                    <td class="font-semibold">Interface Segregation</td>
+                    <td>Prefer small, focused interfaces</td>
+                  </tr>
+                  <tr>
+                    <td><span class="inline-flex w-7 h-7 items-center justify-center rounded-md bg-[var(--primary)]/15 text-[var(--primary)] font-bold font-mono">D</span></td>
+                    <td class="font-semibold">Dependency Inversion</td>
+                    <td>Depend on abstractions, not concrete implementations</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 3.1 SRP -->
+          <article id="sec-3-1" class="space-y-4">
+            <h3 class="text-xl font-bold">3.1 Single Responsibility Principle (SRP)</h3>
+            <p class="text-[var(--muted-foreground)]">A class should have only one responsibility and one reason to change.</p>
+
+            <div class="grid lg:grid-cols-2 gap-4">
+              <div class="space-y-2 min-w-0">
+                <div class="flex items-center gap-2"><span class="badge badge-error">Bad Example</span></div>
+                <div class="code-wrap">
+                  <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+                  <pre><code class="language-php">class UserService
+{
+    public function createUser(array $data): void
+    {
+        // Save user to database
+    }
+
+    public function sendEmail(): void
+    {
+        // Send email
+    }
+
+    public function generatePDF(): void
+    {
+        // Generate PDF
+    }
+}</code></pre>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)]"><strong>Problem:</strong> Handles user creation, email sending and PDF generation. Multiple unrelated changes can affect the same class.</p>
+              </div>
+
+              <div class="space-y-2 min-w-0">
+                <div class="flex items-center gap-2"><span class="badge badge-success">Better Example</span></div>
+                <div class="code-wrap">
+                  <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+                  <pre><code class="language-php">class UserRepository
+{
+    public function create(array $data): void
+    {
+        // Save user
+    }
+}
+
+class EmailService
+{
+    public function send(): void
+    {
+        // Send email
+    }
+}
+
+class PDFGenerator
+{
+    public function generate(): void
+    {
+        // Generate PDF
+    }
+}</code></pre>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)]">Each class now has a focused responsibility.</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="badge badge-muted">Easier testing</span>
+              <span class="badge badge-muted">Lower coupling</span>
+              <span class="badge badge-muted">Easier debugging</span>
+              <span class="badge badge-muted">Better code organization</span>
+            </div>
+            <div class="callout">
+              <strong>Remember:</strong> One class should have one reason to change, not necessarily one method.
+            </div>
+          </article>
+
+          <!-- 3.2 OCP -->
+          <article id="sec-3-2" class="space-y-4 pt-6 border-t border-[var(--border)]">
+            <h3 class="text-xl font-bold">3.2 Open/Closed Principle (OCP)</h3>
+            <p class="text-[var(--muted-foreground)]">
+              Software entities should be open for extension but closed for modification. You should be able to introduce new behavior without repeatedly changing stable existing code.
+            </p>
+
+            <div class="grid lg:grid-cols-2 gap-4">
+              <div class="space-y-2 min-w-0">
+                <div class="flex items-center gap-2"><span class="badge badge-error">Bad Example</span></div>
+                <div class="code-wrap">
+                  <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+                  <pre><code class="language-php">class DiscountCalculator
+{
+    public function calculate(
+        string $type,
+        float $amount
+    ): float {
+        if ($type === 'regular') {
+            return $amount * 0.05;
+        }
+        if ($type === 'premium') {
+            return $amount * 0.10;
+        }
+        return 0;
+    }
+}</code></pre>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)]"><strong>Problem:</strong> Every time a new discount type is introduced, the existing class must be modified.</p>
+              </div>
+
+              <div class="space-y-2 min-w-0">
+                <div class="flex items-center gap-2"><span class="badge badge-success">Better Example</span></div>
+                <div class="code-wrap">
+                  <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+                  <pre><code class="language-php">interface DiscountStrategy
+{
+    public function calculate(float $amount): float;
+}
+
+class RegularDiscount implements DiscountStrategy
+{
+    public function calculate(float $amount): float
+    {
+        return $amount * 0.05;
+    }
+}
+
+class PremiumDiscount implements DiscountStrategy
+{
+    public function calculate(float $amount): float
+    {
+        return $amount * 0.10;
+    }
+}
+
+class VIPDiscount implements DiscountStrategy
+{
+    public function calculate(float $amount): float
+    {
+        return $amount * 0.20;
+    }
+}
+
+class DiscountCalculator
+{
+    public function calculate(
+        DiscountStrategy $strategy,
+        float $amount
+    ): float {
+        return $strategy-&gt;calculate($amount);
+    }
+}</code></pre>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)]">Now new discount strategies can be added without modifying the calculator.</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="badge badge-muted">Extensible architecture</span>
+              <span class="badge badge-muted">Reduced regression risk</span>
+              <span class="badge badge-muted">Better maintainability</span>
+              <span class="badge badge-muted">Supports plugin-like systems</span>
+            </div>
+          </article>
+
+          <!-- 3.3 LSP -->
+          <article id="sec-3-3" class="space-y-4 pt-6 border-t border-[var(--border)]">
+            <h3 class="text-xl font-bold">3.3 Liskov Substitution Principle (LSP)</h3>
+            <p class="text-[var(--muted-foreground)]">
+              Objects of a parent type should be replaceable with objects of its child types without breaking the correctness of the program. In simple words: if class <code>B</code> extends class <code>A</code>, <code>B</code> should behave in a way that respects the expectations established by <code>A</code>.
+            </p>
+
+            <div class="grid lg:grid-cols-2 gap-4">
+              <div class="space-y-2 min-w-0">
+                <div class="flex items-center gap-2"><span class="badge badge-error">Bad Example</span></div>
+                <div class="code-wrap">
+                  <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+                  <pre><code class="language-php">class Bird
+{
+    public function fly(): string
+    {
+        return "Flying";
+    }
+}
+
+class Penguin extends Bird
+{
+    public function fly(): string
+    {
+        throw new Exception("Penguins cannot fly");
+    }
+}</code></pre>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)]"><strong>Problem:</strong> The parent class promises flying behavior, but <code>Penguin</code> cannot fulfill that promise.</p>
+              </div>
+
+              <div class="space-y-2 min-w-0">
+                <div class="flex items-center gap-2"><span class="badge badge-success">Better Example</span></div>
+                <div class="code-wrap">
+                  <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+                  <pre><code class="language-php">interface Bird
+{
+    public function eat(): string;
+}
+
+interface FlyingBird extends Bird
+{
+    public function fly(): string;
+}
+
+class Eagle implements FlyingBird
+{
+    public function eat(): string
+    {
+        return "Eagle is eating";
+    }
+
+    public function fly(): string
+    {
+        return "Eagle is flying";
+    }
+}
+
+class Penguin implements Bird
+{
+    public function eat(): string
+    {
+        return "Penguin is eating";
+    }
+}</code></pre>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)]">Now a <code>Penguin</code> is not forced to implement flying behavior.</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="badge badge-muted">Reliable inheritance</span>
+              <span class="badge badge-muted">Correct polymorphic behavior</span>
+              <span class="badge badge-muted">Fewer unexpected runtime errors</span>
+              <span class="badge badge-muted">Better abstraction design</span>
+            </div>
+          </article>
+
+          <!-- 3.4 ISP -->
+          <article id="sec-3-4" class="space-y-4 pt-6 border-t border-[var(--border)]">
+            <h3 class="text-xl font-bold">3.4 Interface Segregation Principle (ISP)</h3>
+            <p class="text-[var(--muted-foreground)]">
+              Clients should not be forced to depend on methods they do not use. Instead of one large interface, create multiple smaller and focused interfaces.
+            </p>
+
+            <div class="grid lg:grid-cols-2 gap-4">
+              <div class="space-y-2 min-w-0">
+                <div class="flex items-center gap-2"><span class="badge badge-error">Bad Example</span></div>
+                <div class="code-wrap">
+                  <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+                  <pre><code class="language-php">interface Worker
+{
+    public function work(): void;
+    public function eat(): void;
+    public function sleep(): void;
+}
+
+class Robot implements Worker
+{
+    public function work(): void {}
+    public function eat(): void {}
+    public function sleep(): void {}
+}</code></pre>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)]"><strong>Problem:</strong> A robot does not need to eat or sleep, but the interface forces it to implement those methods.</p>
+              </div>
+
+              <div class="space-y-2 min-w-0">
+                <div class="flex items-center gap-2"><span class="badge badge-success">Better Example</span></div>
+                <div class="code-wrap">
+                  <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+                  <pre><code class="language-php">interface Workable
+{
+    public function work(): void;
+}
+
+interface Eatable
+{
+    public function eat(): void;
+}
+
+interface Sleepable
+{
+    public function sleep(): void;
+}
+
+class Human implements Workable, Eatable, Sleepable
+{
+    public function work(): void {}
+    public function eat(): void {}
+    public function sleep(): void {}
+}
+
+class Robot implements Workable
+{
+    public function work(): void {}
+}</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="badge badge-muted">Smaller interfaces</span>
+              <span class="badge badge-muted">Less unnecessary implementation</span>
+              <span class="badge badge-muted">Better flexibility</span>
+              <span class="badge badge-muted">Easier testing and maintenance</span>
+            </div>
+          </article>
+
+          <!-- 3.5 DIP -->
+          <article id="sec-3-5" class="space-y-4 pt-6 border-t border-[var(--border)]">
+            <h3 class="text-xl font-bold">3.5 Dependency Inversion Principle (DIP)</h3>
+            <p class="text-[var(--muted-foreground)]">
+              High-level modules should not depend on low-level modules. Both should depend on abstractions. Abstractions should not depend on details. Details should depend on abstractions.
+            </p>
+
+            <div class="grid lg:grid-cols-2 gap-4">
+              <div class="space-y-2 min-w-0">
+                <div class="flex items-center gap-2"><span class="badge badge-error">Bad Example</span></div>
+                <div class="code-wrap">
+                  <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+                  <pre><code class="language-php">class MySQLDatabase
+{
+    public function save(): void
+    {
+        echo "Saving to MySQL";
+    }
+}
+
+class UserService
+{
+    private MySQLDatabase $database;
+
+    public function __construct()
+    {
+        $this-&gt;database = new MySQLDatabase();
+    }
+}</code></pre>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)]"><strong>Problem:</strong> <code>UserService</code> is tightly coupled to MySQL. Changing the database requires modifying the service.</p>
+              </div>
+
+              <div class="space-y-2 min-w-0">
+                <div class="flex items-center gap-2"><span class="badge badge-success">Better Example</span></div>
+                <div class="code-wrap">
+                  <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+                  <pre><code class="language-php">interface DatabaseInterface
+{
+    public function save(): void;
+}
+
+class MySQLDatabase implements DatabaseInterface
+{
+    public function save(): void
+    {
+        echo "Saving to MySQL";
+    }
+}
+
+class MongoDatabase implements DatabaseInterface
+{
+    public function save(): void
+    {
+        echo "Saving to MongoDB";
+    }
+}
+
+class UserService
+{
+    public function __construct(
+        private DatabaseInterface $database
+    ) {}
+
+    public function createUser(): void
+    {
+        $this-&gt;database-&gt;save();
+    }
+}
+
+// Usage:
+$database = new MySQLDatabase();
+$userService = new UserService($database);
+$userService-&gt;createUser();</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2">
+              <h4 class="text-base font-semibold">Dependency Inversion vs Dependency Injection</h4>
+              <p class="text-sm text-[var(--muted-foreground)]">These two concepts are related but different.</p>
+              <div class="doc-table-wrap">
+                <table class="doc-table">
+                  <thead>
+                    <tr>
+                      <th>Dependency Inversion</th>
+                      <th>Dependency Injection</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Design principle</td><td>Implementation technique</td></tr>
+                    <tr><td>Defines dependency direction</td><td>Supplies dependencies externally</td></tr>
+                    <tr><td>Encourages abstraction</td><td>Helps achieve loose coupling</td></tr>
+                    <tr><td>Architectural concept</td><td>Practical programming mechanism</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- SECTION 4: Software Design Patterns -->
+        <section id="sec-4" class="space-y-4 pt-4 border-t border-[var(--border)]">
+          <div class="flex items-center gap-3">
+            <span class="badge badge-primary font-mono">04</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Software Design Patterns</h2>
+          </div>
+          <p class="text-[var(--muted-foreground)]">
+            A <strong class="text-[var(--foreground)]">Design Pattern</strong> is a reusable, proven solution to a commonly occurring software design problem. Design patterns are not complete code or libraries—they are templates for structuring software.
+          </p>
+          <div class="grid sm:grid-cols-3 gap-4 pt-1">
+            <a href="#sec-5" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 hover:border-[var(--primary)]/50 transition">
+              <span class="badge badge-primary mb-2">Creational</span>
+              <p class="text-sm text-[var(--muted-foreground)]">Object creation</p>
+            </a>
+            <a href="#sec-6" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 hover:border-[var(--success)]/50 transition">
+              <span class="badge badge-success mb-2">Structural</span>
+              <p class="text-sm text-[var(--muted-foreground)]">Object and class composition</p>
+            </a>
+            <a href="#sec-7" class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 hover:border-[var(--warning)]/50 transition">
+              <span class="badge badge-warning mb-2">Behavioral</span>
+              <p class="text-sm text-[var(--muted-foreground)]">Communication and responsibility between objects</p>
+            </a>
+          </div>
+        </section>
+
+        <!-- SECTION 5: Creational Design Patterns -->
+        <section id="sec-5" class="space-y-8 pt-4 border-t border-[var(--border)]">
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="badge badge-primary font-mono">05</span>
+              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Creational Design Patterns</h2>
+            </div>
+            <p class="text-[var(--muted-foreground)] mt-2">Creational patterns focus on how objects are created.</p>
+          </div>
+
+          <article id="sec-5-1" class="space-y-3">
+            <h3 class="text-xl font-bold">5.1 Singleton Pattern</h3>
+            <p class="text-[var(--muted-foreground)]">Ensures that a class has only one instance and provides a global access point to that instance.</p>
+            <div class="code-wrap">
+              <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP — Singleton</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+              <pre><code class="language-php">class DatabaseConnection
+{
+    private static ?DatabaseConnection $instance = null;
+
+    private function __construct() {}
+
+    public static function getInstance(): DatabaseConnection
+    {
+        if (self::$instance === null) {
+            self::$instance = new DatabaseConnection();
+        }
+        return self::$instance;
+    }
+}
+
+// Usage:
+$db1 = DatabaseConnection::getInstance();
+$db2 = DatabaseConnection::getInstance();
+var_dump($db1 === $db2); // true</code></pre>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="badge badge-muted">Application-wide configuration</span>
+              <span class="badge badge-muted">Certain shared resources</span>
+              <span class="badge badge-muted">Legacy database connection management</span>
+            </div>
+            <div class="callout callout-warning">
+              <strong>Caution:</strong> Singleton introduces global state and can make testing difficult. Prefer dependency injection in modern applications.
+            </div>
+          </article>
+
+          <article id="sec-5-2" class="space-y-3 pt-5 border-t border-[var(--border)]">
+            <h3 class="text-xl font-bold">5.2 Factory Method Pattern</h3>
+            <p class="text-[var(--muted-foreground)]">Defines an interface for creating objects while allowing subclasses or dedicated creators to decide which concrete object to instantiate.</p>
+            <div class="code-wrap">
+              <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP — Factory Method</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+              <pre><code class="language-php">interface Payment
+{
+    public function pay(float $amount): string;
+}
+
+class Bkash implements Payment
+{
+    public function pay(float $amount): string
+    {
+        return "Paid {$amount} using Bkash";
+    }
+}
+
+class Nagad implements Payment
+{
+    public function pay(float $amount): string
+    {
+        return "Paid {$amount} using Nagad";
+    }
+}
+
+class PaymentFactory
+{
+    public static function create(string $type): Payment
+    {
+        return match ($type) {
+            'bkash' =&gt; new Bkash(),
+            'nagad' =&gt; new Nagad(),
+            default =&gt; throw new InvalidArgumentException(
+                'Unsupported payment'
+            ),
+        };
+    }
+}
+
+// Usage:
+$payment = PaymentFactory::create('bkash');
+echo $payment-&gt;pay(1000);</code></pre>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="badge badge-muted">Payment providers</span>
+              <span class="badge badge-muted">Notification providers</span>
+              <span class="badge badge-muted">Different file exporters</span>
+            </div>
+          </article>
+
+          <article id="sec-5-3" class="space-y-3 pt-5 border-t border-[var(--border)]">
+            <h3 class="text-xl font-bold">5.3 Abstract Factory Pattern</h3>
+            <p class="text-[var(--muted-foreground)]">Creates families of related objects without exposing their concrete classes. Useful when several related objects must work together consistently.</p>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">
+                <div class="text-sm font-semibold mb-3">Light Theme Factory</div>
+                <div class="flex flex-col gap-2 text-xs">
+                  <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 font-mono">→ Light Button</div>
+                  <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 font-mono">→ Light Input</div>
+                </div>
+              </div>
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">
+                <div class="text-sm font-semibold mb-3">Dark Theme Factory</div>
+                <div class="flex flex-col gap-2 text-xs">
+                  <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 font-mono">→ Dark Button</div>
+                  <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 font-mono">→ Dark Input</div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article id="sec-5-4" class="space-y-3 pt-5 border-t border-[var(--border)]">
+            <h3 class="text-xl font-bold">5.4 Builder Pattern</h3>
+            <p class="text-[var(--muted-foreground)]">Separates the construction of a complex object from its final representation.</p>
+            <div class="code-wrap">
+              <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP — Builder</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+              <pre><code class="language-php">class User
+{
+    public function __construct(
+        public string $name,
+        public string $email,
+        public ?string $phone = null,
+        public ?string $address = null
+    ) {}
+}
+
+class UserBuilder
+{
+    private string $name;
+    private string $email;
+    private ?string $phone = null;
+    private ?string $address = null;
+
+    public function setName(string $name): self
+    {
+        $this-&gt;name = $name;
+        return $this;
+    }
+
+    public function setEmail(string $email): self
+    {
+        $this-&gt;email = $email;
+        return $this;
+    }
+
+    public function setPhone(string $phone): self
+    {
+        $this-&gt;phone = $phone;
+        return $this;
+    }
+
+    public function build(): User
+    {
+        return new User(
+            $this-&gt;name,
+            $this-&gt;email,
+            $this-&gt;phone,
+            $this-&gt;address
+        );
+    }
+}
+
+// Usage:
+$user = (new UserBuilder())
+    -&gt;setName("Mahfuj")
+    -&gt;setEmail("mahfuj@example.com")
+    -&gt;setPhone("01700000000")
+    -&gt;build();</code></pre>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="badge badge-muted">Complex configuration objects</span>
+              <span class="badge badge-muted">Report generation</span>
+              <span class="badge badge-muted">API request construction</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- SECTION 6: Structural Design Patterns -->
+        <section id="sec-6" class="space-y-8 pt-4 border-t border-[var(--border)]">
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="badge badge-success font-mono">06</span>
+              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Structural Design Patterns</h2>
+            </div>
+            <p class="text-[var(--muted-foreground)] mt-2">Structural patterns explain how classes and objects can be combined into larger structures.</p>
+          </div>
+
+          <article id="sec-6-1" class="space-y-3">
+            <h3 class="text-xl font-bold">6.1 Adapter Pattern</h3>
+            <p class="text-[var(--muted-foreground)]">Allows incompatible interfaces to work together by converting one interface into another expected by the client.</p>
+            <div class="code-wrap">
+              <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP — Adapter</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+              <pre><code class="language-php">interface PaymentGateway
+{
+    public function pay(float $amount): string;
+}
+
+class ThirdPartyPayment
+{
+    public function makePayment(float $value): string
+    {
+        return "Third party payment: {$value}";
+    }
+}
+
+class PaymentAdapter implements PaymentGateway
+{
+    public function __construct(
+        private ThirdPartyPayment $gateway
+    ) {}
+
+    public function pay(float $amount): string
+    {
+        return $this-&gt;gateway-&gt;makePayment($amount);
+    }
+}</code></pre>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="badge badge-muted">Legacy integrations</span>
+              <span class="badge badge-muted">Third-party APIs</span>
+              <span class="badge badge-muted">External payment gateways</span>
+            </div>
+          </article>
+
+          <article id="sec-6-2" class="space-y-3 pt-5 border-t border-[var(--border)]">
+            <h3 class="text-xl font-bold">6.2 Decorator Pattern</h3>
+            <p class="text-[var(--muted-foreground)]">Adds additional behavior to an object dynamically without modifying its original class.</p>
+            <div class="code-wrap">
+              <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP — Decorator</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+              <pre><code class="language-php">interface Coffee
+{
+    public function cost(): float;
+}
+
+class BasicCoffee implements Coffee
+{
+    public function cost(): float
+    {
+        return 100;
+    }
+}
+
+class MilkDecorator implements Coffee
+{
+    public function __construct(
+        private Coffee $coffee
+    ) {}
+
+    public function cost(): float
+    {
+        return $this-&gt;coffee-&gt;cost() + 30;
+    }
+}
+
+class SugarDecorator implements Coffee
+{
+    public function __construct(
+        private Coffee $coffee
+    ) {}
+
+    public function cost(): float
+    {
+        return $this-&gt;coffee-&gt;cost() + 10;
+    }
+}
+
+// Usage:
+$coffee = new BasicCoffee();
+$coffee = new MilkDecorator($coffee);
+$coffee = new SugarDecorator($coffee);
+echo $coffee-&gt;cost(); // 140</code></pre>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="badge badge-muted">Logging</span>
+              <span class="badge badge-muted">Caching</span>
+              <span class="badge badge-muted">Additional pricing</span>
+              <span class="badge badge-muted">Runtime feature enhancement</span>
+            </div>
+          </article>
+
+          <article id="sec-6-3" class="space-y-3 pt-5 border-t border-[var(--border)]">
+            <h3 class="text-xl font-bold">6.3 Facade Pattern</h3>
+            <p class="text-[var(--muted-foreground)]">Provides a simplified interface to a complex subsystem. The client calls one method instead of coordinating multiple services.</p>
+            <div class="code-wrap">
+              <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP — Facade</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+              <pre><code class="language-php">class InventoryService
+{
+    public function checkStock(): void {}
+}
+
+class PaymentService
+{
+    public function processPayment(): void {}
+}
+
+class ShippingService
+{
+    public function arrangeDelivery(): void {}
+}
+
+class OrderFacade
+{
+    public function __construct(
+        private InventoryService $inventory,
+        private PaymentService $payment,
+        private ShippingService $shipping
+    ) {}
+
+    public function placeOrder(): void
+    {
+        $this-&gt;inventory-&gt;checkStock();
+        $this-&gt;payment-&gt;processPayment();
+        $this-&gt;shipping-&gt;arrangeDelivery();
+    }
+}</code></pre>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="badge badge-muted">Complex business workflows</span>
+              <span class="badge badge-muted">API service orchestration</span>
+              <span class="badge badge-muted">Simplifying legacy systems</span>
+            </div>
+          </article>
+
+          <article id="sec-6-4" class="space-y-3 pt-5 border-t border-[var(--border)]">
+            <h3 class="text-xl font-bold">6.4 Proxy Pattern</h3>
+            <p class="text-[var(--muted-foreground)]">Provides a substitute object that controls access to another object. For example, a proxy checks user authorization before allowing access to a sensitive service.</p>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="badge badge-muted">Lazy loading</span>
+              <span class="badge badge-muted">Access control</span>
+              <span class="badge badge-muted">Caching</span>
+              <span class="badge badge-muted">Remote service communication</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- SECTION 7: Behavioral Design Patterns -->
+        <section id="sec-7" class="space-y-8 pt-4 border-t border-[var(--border)]">
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="badge badge-warning font-mono">07</span>
+              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Behavioral Design Patterns</h2>
+            </div>
+            <p class="text-[var(--muted-foreground)] mt-2">Behavioral patterns focus on communication and responsibility among objects.</p>
+          </div>
+
+          <article id="sec-7-1" class="space-y-3">
+            <h3 class="text-xl font-bold">7.1 Strategy Pattern</h3>
+            <p class="text-[var(--muted-foreground)]">Defines a family of algorithms, encapsulates each one and makes them interchangeable.</p>
+            <div class="code-wrap">
+              <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP — Strategy</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+              <pre><code class="language-php">interface ShippingStrategy
+{
+    public function calculate(float $weight): float;
+}
+
+class StandardShipping implements ShippingStrategy
+{
+    public function calculate(float $weight): float
+    {
+        return $weight * 20;
+    }
+}
+
+class ExpressShipping implements ShippingStrategy
+{
+    public function calculate(float $weight): float
+    {
+        return $weight * 50;
+    }
+}
+
+class ShippingCalculator
+{
+    public function __construct(
+        private ShippingStrategy $strategy
+    ) {}
+
+    public function calculate(float $weight): float
+    {
+        return $this-&gt;strategy-&gt;calculate($weight);
+    }
+}
+
+// Usage:
+$calculator = new ShippingCalculator(
+    new ExpressShipping()
+);
+echo $calculator-&gt;calculate(5);</code></pre>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="badge badge-muted">Payment methods</span>
+              <span class="badge badge-muted">Shipping calculations</span>
+              <span class="badge badge-muted">Discount calculations</span>
+              <span class="badge badge-muted">Different authentication strategies</span>
+            </div>
+          </article>
+
+          <article id="sec-7-2" class="space-y-3 pt-5 border-t border-[var(--border)]">
+            <h3 class="text-xl font-bold">7.2 Observer Pattern</h3>
+            <p class="text-[var(--muted-foreground)]">Defines a one-to-many dependency so that when one object changes state, its dependents are notified automatically.</p>
+            <div class="code-wrap">
+              <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP — Observer</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+              <pre><code class="language-php">interface Observer
+{
+    public function update(string $message): void;
+}
+
+class EmailSubscriber implements Observer
+{
+    public function update(string $message): void
+    {
+        echo "Email: {$message}";
+    }
+}
+
+class NotificationPublisher
+{
+    private array $observers = [];
+
+    public function subscribe(Observer $observer): void
+    {
+        $this-&gt;observers[] = $observer;
+    }
+
+    public function notify(string $message): void
+    {
+        foreach ($this-&gt;observers as $observer) {
+            $observer-&gt;update($message);
+        }
+    }
+}
+
+// Usage:
+$publisher = new NotificationPublisher();
+$publisher-&gt;subscribe(new EmailSubscriber());
+$publisher-&gt;notify("New order received");</code></pre>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="badge badge-muted">Event notifications</span>
+              <span class="badge badge-muted">Subscription systems</span>
+              <span class="badge badge-muted">Real-time updates</span>
+              <span class="badge badge-muted">Domain events</span>
+            </div>
+          </article>
+
+          <article id="sec-7-3" class="space-y-3 pt-5 border-t border-[var(--border)]">
+            <h3 class="text-xl font-bold">7.3 Command Pattern</h3>
+            <p class="text-[var(--muted-foreground)]">Encapsulates a request as an object, allowing requests to be queued, logged, delayed or undone.</p>
+            <div class="code-wrap">
+              <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP — Command</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+              <pre><code class="language-php">interface Command
+{
+    public function execute(): void;
+}
+
+class CreateOrderCommand implements Command
+{
+    public function execute(): void
+    {
+        echo "Order created";
+    }
+}
+
+class CommandInvoker
+{
+    public function run(Command $command): void
+    {
+        $command-&gt;execute();
+    }
+}</code></pre>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="badge badge-muted">Job queues</span>
+              <span class="badge badge-muted">Background processing</span>
+              <span class="badge badge-muted">Undo/redo operations</span>
+              <span class="badge badge-muted">Task scheduling</span>
+            </div>
+          </article>
+
+          <article id="sec-7-4" class="space-y-3 pt-5 border-t border-[var(--border)]">
+            <h3 class="text-xl font-bold">7.4 Template Method Pattern</h3>
+            <p class="text-[var(--muted-foreground)]">Defines the skeleton of an algorithm in a base class while allowing subclasses to implement specific steps while keeping the overall workflow consistent.</p>
+            <div class="code-wrap">
+              <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP — Template Method</span><button type="button" class="copy-btn text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+              <pre><code class="language-php">abstract class DataImporter
+{
+    final public function import(): void
+    {
+        $this-&gt;read();
+        $this-&gt;validate();
+        $this-&gt;save();
+    }
+
+    abstract protected function read(): void;
+    abstract protected function validate(): void;
+    abstract protected function save(): void;
+}</code></pre>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <span class="badge badge-muted">CSV and Excel import</span>
+              <span class="badge badge-muted">Report generation</span>
+              <span class="badge badge-muted">Standardized processing pipelines</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- SECTION 8: Additional Important Design Patterns -->
+        <section id="sec-8" class="space-y-4 pt-4 border-t border-[var(--border)]">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="badge badge-primary font-mono">08</span>
+              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Additional Important Design Patterns</h2>
+            </div>
+            <div class="filter-controls flex flex-wrap gap-1.5" role="group" aria-label="Filter patterns by category">
+              <button type="button" data-pat-filter="all" class="pat-filter-btn text-xs px-3 py-1 rounded-full border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium transition">All (10)</button>
+              <button type="button" data-pat-filter="Creational" class="pat-filter-btn text-xs px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Creational</button>
+              <button type="button" data-pat-filter="Structural" class="pat-filter-btn text-xs px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Structural</button>
+              <button type="button" data-pat-filter="Behavioral" class="pat-filter-btn text-xs px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Behavioral</button>
+            </div>
+          </div>
+
+          <div class="doc-table-wrap">
+            <table class="doc-table" id="extra-patterns-table">
+              <thead>
+                <tr>
+                  <th>Pattern</th>
+                  <th>Category</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-category="Creational"><td class="font-semibold">Prototype</td><td><span class="badge badge-primary">Creational</span></td><td>Create objects by cloning</td></tr>
+                <tr data-category="Structural"><td class="font-semibold">Composite</td><td><span class="badge badge-success">Structural</span></td><td>Treat individual and grouped objects uniformly</td></tr>
+                <tr data-category="Structural"><td class="font-semibold">Bridge</td><td><span class="badge badge-success">Structural</span></td><td>Separate abstraction from implementation</td></tr>
+                <tr data-category="Structural"><td class="font-semibold">Flyweight</td><td><span class="badge badge-success">Structural</span></td><td>Share common object state to save memory</td></tr>
+                <tr data-category="Behavioral"><td class="font-semibold">Chain of Responsibility</td><td><span class="badge badge-warning">Behavioral</span></td><td>Pass requests through handlers</td></tr>
+                <tr data-category="Behavioral"><td class="font-semibold">State</td><td><span class="badge badge-warning">Behavioral</span></td><td>Change behavior according to internal state</td></tr>
+                <tr data-category="Behavioral"><td class="font-semibold">Mediator</td><td><span class="badge badge-warning">Behavioral</span></td><td>Centralize communication between objects</td></tr>
+                <tr data-category="Behavioral"><td class="font-semibold">Iterator</td><td><span class="badge badge-warning">Behavioral</span></td><td>Traverse collections consistently</td></tr>
+                <tr data-category="Behavioral"><td class="font-semibold">Memento</td><td><span class="badge badge-warning">Behavioral</span></td><td>Save and restore object state</td></tr>
+                <tr data-category="Behavioral"><td class="font-semibold">Visitor</td><td><span class="badge badge-warning">Behavioral</span></td><td>Add operations without changing object structures</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- SECTION 9: Laravel -->
+        <section id="sec-9" class="space-y-6 pt-4 border-t border-[var(--border)]">
+          <div class="flex items-center gap-3">
+            <span class="badge badge-primary font-mono">09</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">OOP, SOLID and Design Patterns in Laravel</h2>
+          </div>
+          <p class="text-[var(--muted-foreground)]">Understanding these concepts is important for writing professional Laravel applications.</p>
+
+          <div class="grid lg:grid-cols-5 gap-5">
+            <div class="lg:col-span-2 code-wrap">
+              <div class="code-header">
+                <span class="font-mono text-[var(--muted-foreground)]">Order Management Structure</span>
+              </div>
+              <pre class="text-xs leading-relaxed"><code>app/
+├── Http/
+│   └── Controllers/
+│       └── OrderController.php
+│
+├── Services/
+│   └── OrderService.php
+│
+├── Repositories/
+│   ├── Contracts/
+│   │   └── OrderRepositoryInterface.php
+│   └── OrderRepository.php
+│
+├── Strategies/
+│   ├── ShippingStrategy.php
+│   ├── StandardShipping.php
+│   └── ExpressShipping.php
+│
+├── Events/
+│   └── OrderCreated.php
+│
+└── Listeners/
+    └── SendOrderNotification.php</code></pre>
+            </div>
+
+            <div class="lg:col-span-3 doc-table-wrap">
+              <table class="doc-table">
+                <thead>
+                  <tr>
+                    <th>Laravel Component</th>
+                    <th>Concept</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td class="font-semibold">Models</td><td>OOP, Encapsulation</td></tr>
+                  <tr><td class="font-semibold">Interfaces</td><td>Abstraction</td></tr>
+                  <tr><td class="font-semibold">Service classes</td><td>SRP</td></tr>
+                  <tr><td class="font-semibold">Service Container</td><td>Dependency Injection</td></tr>
+                  <tr><td class="font-semibold">Contracts</td><td>DIP</td></tr>
+                  <tr><td class="font-semibold">Event and Listener</td><td>Observer-like pattern</td></tr>
+                  <tr><td class="font-semibold">Middleware pipeline</td><td>Chain of Responsibility-like pattern</td></tr>
+                  <tr><td class="font-semibold">Service implementations</td><td>Strategy Pattern</td></tr>
+                  <tr><td class="font-semibold">Repository implementation</td><td>Repository Pattern</td></tr>
+                  <tr><td class="font-semibold">API Resources</td><td>Data transformation and abstraction</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="callout">
+            <strong>Note:</strong> Laravel’s service container is a dependency injection container. Laravel events and listeners provide an event-driven mechanism similar to the Observer pattern. These are related concepts, not necessarily identical implementations.
+          </div>
+
+          <div class="space-y-3">
+            <h3 class="text-lg font-semibold">Example: Dependency Injection in Laravel</h3>
+            <div class="code-wrap">
+              <div class="code-header"><span class="font-mono text-[var(--muted-foreground)]">PHP — Laravel DI Flow</span><button type="button" class="copy-btn text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">Copy</button></div>
+              <pre><code class="language-php">// 1. Interface
+interface UserRepositoryInterface
+{
+    public function find(int $id);
+}
+
+// 2. Implementation
+class UserRepository implements UserRepositoryInterface
+{
+    public function find(int $id)
+    {
+        return User::findOrFail($id);
+    }
+}
+
+// 3. Service
+class UserService
+{
+    public function __construct(
+        private UserRepositoryInterface $repository
+    ) {}
+
+    public function getUser(int $id)
+    {
+        return $this-&gt;repository-&gt;find($id);
+    }
+}
+
+// 4. Service Provider binding
+$this-&gt;app-&gt;bind(
+    UserRepositoryInterface::class,
+    UserRepository::class
+);
+
+// 5. Controller
+class UserController extends Controller
+{
+    public function __construct(
+        private UserService $userService
+    ) {}
+
+    public function show(int $id)
+    {
+        return $this-&gt;userService-&gt;getUser($id);
+    }
+}</code></pre>
+            </div>
+            <p class="text-sm text-[var(--muted-foreground)]">
+              This demonstrates abstraction, dependency injection and dependency inversion working together.
+            </p>
+          </div>
+        </section>
+
+        <!-- SECTION 10: Difference Between OOP, SOLID and Design Patterns -->
+        <section id="sec-10" class="space-y-4 pt-4 border-t border-[var(--border)]">
+          <div class="flex items-center gap-3">
+            <span class="badge badge-primary font-mono">10</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Difference Between OOP, SOLID and Design Patterns</h2>
+          </div>
+
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Topic</th>
+                  <th>What It Solves</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="font-semibold">OOP</td><td>Organizes code around objects</td></tr>
+                <tr><td class="font-semibold">Four OOP Pillars</td><td>Defines fundamental object-oriented behavior</td></tr>
+                <tr><td class="font-semibold">SOLID</td><td>Improves object-oriented design quality</td></tr>
+                <tr><td class="font-semibold">Design Patterns</td><td>Provides reusable solutions to recurring design problems</td></tr>
+                <tr><td class="font-semibold">Clean Architecture</td><td>Organizes the overall system around separation of concerns and dependency rules</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+            <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5"><strong class="text-[var(--foreground)]">OOP</strong><div class="text-xs text-[var(--muted-foreground)] mt-0.5">Provides the foundation.</div></div>
+            <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5"><strong class="text-[var(--foreground)]">SOLID</strong><div class="text-xs text-[var(--muted-foreground)] mt-0.5">Helps design better classes.</div></div>
+            <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5"><strong class="text-[var(--foreground)]">Design Patterns</strong><div class="text-xs text-[var(--muted-foreground)] mt-0.5">Reusable structural &amp; behavioral solutions.</div></div>
+            <div class="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3.5"><strong class="text-[var(--foreground)]">Clean Architecture</strong><div class="text-xs text-[var(--muted-foreground)] mt-0.5">Organizes the entire application.</div></div>
+          </div>
+        </section>
+
+        <!-- SECTION 11: Common Mistakes & Best Practices -->
+        <section id="sec-11" class="space-y-6 pt-4 border-t border-[var(--border)]">
+          <div class="flex items-center gap-3">
+            <span class="badge badge-primary font-mono">11</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Common Mistakes and Best Practices</h2>
+          </div>
+
+          <div class="grid lg:grid-cols-5 gap-5">
+            <div class="lg:col-span-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="badge badge-error">Avoid</span>
+                <h3 class="font-semibold text-base">Common Mistakes Developers Should Avoid</h3>
+              </div>
+              <ol class="text-sm text-[var(--muted-foreground)] space-y-2 list-decimal list-inside">
+                <li>Creating a class for every small function without considering whether an object is necessary.</li>
+                <li>Using inheritance only to reuse code.</li>
+                <li>Making every property public.</li>
+                <li>Creating large interfaces with unrelated methods.</li>
+                <li>Depending directly on concrete implementations.</li>
+                <li>Using Singleton everywhere.</li>
+                <li>Overusing design patterns when simple code is sufficient.</li>
+                <li>Creating God Classes with too many responsibilities.</li>
+                <li>Mixing database operations, business logic and HTTP response handling in one class.</li>
+                <li>Using interfaces without a meaningful abstraction.</li>
+                <li>Creating excessive abstraction layers that make simple features unnecessarily complex.</li>
+                <li>Confusing Dependency Injection with Dependency Inversion.</li>
+              </ol>
+            </div>
+
+            <div class="lg:col-span-2 rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="badge badge-success">Recommended</span>
+                <h3 class="font-semibold text-base">Important Best Practices</h3>
+              </div>
+              <ul class="text-sm text-[var(--muted-foreground)] space-y-2 list-disc list-inside">
+                <li>Prefer composition over inheritance when appropriate.</li>
+                <li>Keep classes cohesive.</li>
+                <li>Reduce unnecessary coupling.</li>
+                <li>Depend on abstractions at architectural boundaries.</li>
+                <li>Use interfaces where interchangeable implementations are genuinely useful.</li>
+                <li>Keep business logic independent of framework-specific details when practical.</li>
+                <li>Write unit tests for isolated business logic.</li>
+                <li>Apply patterns only when they solve an actual design problem.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 12: Interview Questions -->
+        <section id="sec-12" class="space-y-5 pt-4 border-t border-[var(--border)]">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="badge badge-primary font-mono">12</span>
+              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Intermediate to Advanced Interview Questions</h2>
+            </div>
+            <span id="iq-progress" class="badge badge-muted font-mono">0 / 28 practiced</span>
+          </div>
+
+          <div class="filter-controls flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap gap-1.5" role="tablist">
+              <button type="button" data-iq-tab="all" class="iq-tab text-xs px-3 py-1.5 rounded-full border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium transition">All (28)</button>
+              <button type="button" data-iq-tab="oop" class="iq-tab text-xs px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">OOP (10)</button>
+              <button type="button" data-iq-tab="solid" class="iq-tab text-xs px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">SOLID (8)</button>
+              <button type="button" data-iq-tab="patterns" class="iq-tab text-xs px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Design Patterns (10)</button>
+            </div>
+            <input id="iq-search" type="search" placeholder="Search questions..." class="w-full sm:w-56 px-3 py-1.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] placeholder:text-[var(--placeholder,var(--muted-foreground))] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/40" />
+          </div>
+
+          <div id="iq-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- SECTION 13: Practical Learning Roadmap -->
+        <section id="sec-13" class="space-y-5 pt-4 border-t border-[var(--border)]">
+          <div class="flex items-center gap-3">
+            <span class="badge badge-primary font-mono">13</span>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Practical Learning Roadmap</h2>
+          </div>
+
+          <div class="relative pl-6 border-l-2 border-[var(--border)] space-y-6">
+            <div class="relative">
+              <span class="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-[var(--primary)] border-2 border-[var(--background)]"></span>
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span class="badge badge-primary">Level 1</span>
+                  <h3 class="font-bold text-base">OOP Fundamentals</h3>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs text-[var(--muted-foreground)]">
+                  <span class="badge badge-muted">Classes and Objects</span>
+                  <span class="badge badge-muted">Constructors and Destructors</span>
+                  <span class="badge badge-muted">Properties and Methods</span>
+                  <span class="badge badge-muted">Access Modifiers</span>
+                  <span class="badge badge-muted">Static Members</span>
+                  <span class="badge badge-muted">Abstract Classes</span>
+                  <span class="badge badge-muted">Interfaces</span>
+                  <span class="badge badge-muted">Inheritance</span>
+                  <span class="badge badge-muted">Polymorphism</span>
+                  <span class="badge badge-muted">Composition and Aggregation</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="relative">
+              <span class="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-[var(--primary)] border-2 border-[var(--background)]"></span>
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span class="badge badge-primary">Level 2</span>
+                  <h3 class="font-bold text-base">SOLID Principles</h3>
+                </div>
+                <div class="flex flex-wrap gap-2 mb-2">
+                  <span class="badge badge-muted">SRP</span>
+                  <span class="badge badge-muted">OCP</span>
+                  <span class="badge badge-muted">LSP</span>
+                  <span class="badge badge-muted">ISP</span>
+                  <span class="badge badge-muted">DIP</span>
+                </div>
+                <p class="text-sm text-[var(--muted-foreground)]">Practice by refactoring poorly structured PHP applications.</p>
+              </div>
+            </div>
+
+            <div class="relative">
+              <span class="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-[var(--primary)] border-2 border-[var(--background)]"></span>
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span class="badge badge-primary">Level 3</span>
+                  <h3 class="font-bold text-base">Design Patterns</h3>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)] mb-2">Start with these patterns:</p>
+                <ol class="grid sm:grid-cols-2 gap-1.5 text-sm text-[var(--muted-foreground)] list-decimal list-inside">
+                  <li>Factory Method</li>
+                  <li>Strategy</li>
+                  <li>Repository</li>
+                  <li>Adapter</li>
+                  <li>Observer</li>
+                  <li>Decorator</li>
+                  <li>Builder</li>
+                  <li>Facade</li>
+                  <li>Command</li>
+                  <li>Chain of Responsibility</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="relative">
+              <span class="absolute -left-[31px] top-1 w-4 h-4 rounded-full bg-[var(--success)] border-2 border-[var(--background)]"></span>
+              <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5">
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span class="badge badge-success">Level 4</span>
+                  <h3 class="font-bold text-base">Real-World Application</h3>
+                </div>
+                <p class="text-sm text-[var(--muted-foreground)] mb-2">Build a Laravel application containing:</p>
+                <ul class="grid sm:grid-cols-2 gap-1.5 text-sm text-[var(--muted-foreground)] list-disc list-inside">
+                  <li>User management</li>
+                  <li>Multiple payment methods</li>
+                  <li>Multiple notification providers</li>
+                  <li>Order processing</li>
+                  <li>Shipping strategies</li>
+                  <li>Event-driven notifications</li>
+                  <li>Repository and service layers</li>
+                  <li>Unit testing</li>
+                </ul>
+                <p class="text-xs text-[var(--muted-foreground)] mt-3">Then evaluate the architecture against SOLID principles.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 14: Final Developer Checklist -->
+        <section id="sec-14" class="space-y-4 pt-4 border-t border-[var(--border)]">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="badge badge-success font-mono">14</span>
+              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Final Developer Checklist</h2>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="checklist-count" class="text-xs font-mono font-semibold text-[var(--muted-foreground)]">0 / 10 completed</span>
+              <button id="checklist-reset" type="button" class="no-print text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">Reset</button>
+            </div>
+          </div>
+
+          <p class="text-sm text-[var(--muted-foreground)]">Before considering an OOP-based application well-designed, ask:</p>
+
+          <div class="w-full h-2 rounded-full bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+            <div id="checklist-bar" class="h-full bg-[var(--success)] transition-all duration-300" style="width: 0%;"></div>
+          </div>
+
+          <div id="checklist-items" class="grid sm:grid-cols-2 gap-2.5"></div>
+        </section>
+
+        <!-- Conclusion -->
+        <section id="sec-conclusion" class="pt-4 border-t border-[var(--border)] pb-10">
+          <div class="callout callout-success p-6 space-y-3">
+            <h2 class="text-xl font-bold text-[var(--foreground)]">Conclusion</h2>
+            <p class="text-sm text-[var(--foreground)]/90">
+              OOP is not just about creating classes and objects. It is about designing software in a way that reflects meaningful responsibilities and interactions.
+            </p>
+            <p class="text-sm text-[var(--muted-foreground)]">
+              The four pillars establish the foundation of object-oriented programming. SOLID principles help maintain the quality of that design. Design patterns provide reusable approaches for solving recurring software engineering problems.
+            </p>
+            <p class="text-sm text-[var(--muted-foreground)]">
+              A professional backend developer should not simply memorize these concepts. They should understand when, why and how to apply them in real-world applications.
+            </p>
+            <p class="text-sm font-semibold text-[var(--foreground)]">
+              The ultimate goal is not to use more design patterns or more interfaces. The goal is to write software that is understandable, maintainable, testable and extensible.
+            </p>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Back to top -->
+  <button id="back-to-top" type="button" aria-label="Back to top" class="fixed bottom-5 right-5 z-30 w-10 h-10 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-sm opacity-0 pointer-events-none transition hover:border-[var(--primary)] flex items-center justify-center">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
+
+  <script>
+    (function () {
+      // 1. Lightweight PHP Syntax Highlighter (single-pass tokenizer)
+      const phpKeywords = new Set([
+        'class','interface','abstract','extends','implements','public','protected','private',
+        'static','final','function','return','new','if','else','elseif','foreach','as',
+        'match','default','throw','echo','var_dump','self','true','false','null','void',
+        'string','float','int','bool','array','mixed'
+      ]);
+
+      function escapeHtml(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function highlightPHP(raw) {
+        const tokenRe = /(\/\/[^\n]*)|(&lt;\?php)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\$[a-zA-Z_][a-zA-Z0-9_]*)|\b(\d+(?:\.\d+)?)\b|\b([A-Za-z_][A-Za-z0-9_]*)\b/g;
+        const src = escapeHtml(raw);
+        return src.replace(tokenRe, (m, cm, openTag, str, variable, num, word) => {
+          if (cm) return `<span class="tok-cm">${cm}</span>`;
+          if (openTag) return `<span class="tok-kw">${openTag}</span>`;
+          if (str) return `<span class="tok-str">${str}</span>`;
+          if (variable) return `<span class="tok-var">${variable}</span>`;
+          if (num) return `<span class="tok-num">${num}</span>`;
+          if (word) {
+            if (phpKeywords.has(word)) return `<span class="tok-kw">${word}</span>`;
+            if (/^[A-Z]/.test(word)) return `<span class="tok-type">${word}</span>`;
+          }
+          return m;
+        });
+      }
+
+      document.querySelectorAll('code.language-php').forEach((el) => {
+        el.innerHTML = highlightPHP(el.textContent);
+      });
+
+      // 2. Copy Code Buttons
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const pre = btn.closest('.code-wrap')?.querySelector('pre');
+          if (!pre) return;
+          const text = pre.textContent;
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          const old = btn.textContent;
+          btn.textContent = 'Copied';
+          btn.style.color = 'var(--success)';
+          setTimeout(() => {
+            btn.textContent = old;
+            btn.style.color = '';
+          }, 1400);
+        });
+      });
+
+      // 3. Mobile Drawer Toggle
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('drawer-overlay');
+      const openDrawer = () => {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      };
+      const closeDrawer = () => {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      };
+      document.getElementById('menu-open-btn')?.addEventListener('click', openDrawer);
+      document.getElementById('menu-close-btn')?.addEventListener('click', closeDrawer);
+      overlay?.addEventListener('click', closeDrawer);
+      document.querySelectorAll('#toc-nav a').forEach((a) => {
+        a.addEventListener('click', () => {
+          if (window.innerWidth < 1024) closeDrawer();
+        });
+      });
+
+      // 4. TOC Search Filter
+      const tocSearch = document.getElementById('toc-search');
+      const tocLinks = Array.from(document.querySelectorAll('#toc-nav a'));
+      tocSearch?.addEventListener('input', () => {
+        const q = tocSearch.value.trim().toLowerCase();
+        tocLinks.forEach((a) => {
+          a.style.display = !q || a.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+      });
+
+      // 5. Reading Progress & Back-to-Top & Scroll Spy
+      const progressBar = document.getElementById('progress-bar');
+      const backToTop = document.getElementById('back-to-top');
+      const targets = tocLinks
+        .map((a) => document.querySelector(a.getAttribute('href')))
+        .filter(Boolean);
+
+      function updateScrollUI() {
+        const doc = document.documentElement;
+        const max = doc.scrollHeight - doc.clientHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        progressBar.style.width = pct + '%';
+
+        if (window.scrollY > 400) {
+          backToTop.classList.remove('opacity-0', 'pointer-events-none');
+        } else {
+          backToTop.classList.add('opacity-0', 'pointer-events-none');
+        }
+
+        let currentId = targets[0]?.id;
+        for (const el of targets) {
+          if (el.getBoundingClientRect().top <= 140) currentId = el.id;
+        }
+        tocLinks.forEach((a) => {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + currentId);
+        });
+      }
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      backToTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      updateScrollUI();
+
+      // 6. Additional Patterns Category Filter
+      const patBtns = document.querySelectorAll('.pat-filter-btn');
+      const patRows = document.querySelectorAll('#extra-patterns-table tbody tr');
+      patBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cat = btn.dataset.patFilter;
+          patBtns.forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'pat-filter-btn text-xs px-3 py-1 rounded-full border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium transition'
+              : 'pat-filter-btn text-xs px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition';
+          });
+          patRows.forEach((row) => {
+            row.style.display = (cat === 'all' || row.dataset.category === cat) ? '' : 'none';
+          });
+        });
+      });
+
+      // 7. Interactive Interview Questions (Section 12)
+      const questions = [
+        { id: 'q1', cat: 'oop', label: 'OOP', q: 'What is the difference between abstraction and encapsulation?' },
+        { id: 'q2', cat: 'oop', label: 'OOP', q: 'Can we achieve abstraction without inheritance?' },
+        { id: 'q3', cat: 'oop', label: 'OOP', q: 'What is the difference between an abstract class and an interface?' },
+        { id: 'q4', cat: 'oop', label: 'OOP', q: 'Why does PHP not support multiple class inheritance?' },
+        { id: 'q5', cat: 'oop', label: 'OOP', q: 'What is the difference between method overriding and method overloading?' },
+        { id: 'q6', cat: 'oop', label: 'OOP', q: 'What is composition, and how is it different from inheritance?' },
+        { id: 'q7', cat: 'oop', label: 'OOP', q: 'What is late static binding in PHP?' },
+        { id: 'q8', cat: 'oop', label: 'OOP', q: 'What is the difference between self:: and static::?' },
+        { id: 'q9', cat: 'oop', label: 'OOP', q: 'What are traits in PHP, and when should you use them?' },
+        { id: 'q10', cat: 'oop', label: 'OOP', q: 'Can a constructor be private or protected?' },
+        { id: 'q11', cat: 'solid', label: 'SOLID', q: 'Explain SRP with a real-world Laravel example.' },
+        { id: 'q12', cat: 'solid', label: 'SOLID', q: 'How does OCP reduce code modification?' },
+        { id: 'q13', cat: 'solid', label: 'SOLID', q: 'What is an LSP violation?' },
+        { id: 'q14', cat: 'solid', label: 'SOLID', q: 'Why should interfaces be small?' },
+        { id: 'q15', cat: 'solid', label: 'SOLID', q: 'Explain DIP with Dependency Injection.' },
+        { id: 'q16', cat: 'solid', label: 'SOLID', q: 'Can a class violate multiple SOLID principles simultaneously?' },
+        { id: 'q17', cat: 'solid', label: 'SOLID', q: 'Is using an interface always necessary?' },
+        { id: 'q18', cat: 'solid', label: 'SOLID', q: 'How do SOLID principles improve unit testing?' },
+        { id: 'q19', cat: 'patterns', label: 'Patterns', q: 'What is the difference between Factory Method and Abstract Factory?' },
+        { id: 'q20', cat: 'patterns', label: 'Patterns', q: 'When should you use Strategy instead of Factory?' },
+        { id: 'q21', cat: 'patterns', label: 'Patterns', q: 'Explain the difference between Adapter and Decorator.' },
+        { id: 'q22', cat: 'patterns', label: 'Patterns', q: 'How does Observer differ from Mediator?' },
+        { id: 'q23', cat: 'patterns', label: 'Patterns', q: 'Why is Singleton often discouraged?' },
+        { id: 'q24', cat: 'patterns', label: 'Patterns', q: 'What is the Repository Pattern?' },
+        { id: 'q25', cat: 'patterns', label: 'Patterns', q: 'Is Repository Pattern always necessary in Laravel?' },
+        { id: 'q26', cat: 'patterns', label: 'Patterns', q: 'What is the difference between State and Strategy?' },
+        { id: 'q27', cat: 'patterns', label: 'Patterns', q: 'How does the Chain of Responsibility pattern work?' },
+        { id: 'q28', cat: 'patterns', label: 'Patterns', q: 'Which design patterns are commonly found in Laravel?' }
+      ];
+
+      const IQ_KEY = 'oop_guide_iq_done_v1';
+      let iqDone = {};
+      try { iqDone = JSON.parse(localStorage.getItem(IQ_KEY) || '{}'); } catch {}
+      let iqTab = 'all';
+      let iqQuery = '';
+
+      const iqList = document.getElementById('iq-list');
+      const iqProgress = document.getElementById('iq-progress');
+
+      function renderIQ() {
+        const doneCount = questions.filter((q) => iqDone[q.id]).length;
+        iqProgress.textContent = `${doneCount} / ${questions.length} practiced`;
+
+        const filtered = questions.filter((item) => {
+          const matchTab = iqTab === 'all' || item.cat === iqTab;
+          const matchQ = !iqQuery || item.q.toLowerCase().includes(iqQuery);
+          return matchTab && matchQ;
+        });
+
+        if (!filtered.length) {
+          iqList.innerHTML = `<div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 text-sm text-[var(--muted-foreground)] text-center">No questions match your search.</div>`;
+          return;
+        }
+
+        iqList.innerHTML = filtered.map((item) => {
+          const badgeCls = item.cat === 'oop' ? 'badge-primary' : (item.cat === 'solid' ? 'badge-success' : 'badge-warning');
+          const checked = !!iqDone[item.id];
+          return `
+            <label class="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-3 cursor-pointer hover:border-[var(--primary)]/40 transition">
+              <input type="checkbox" data-iq-id="${item.id}" ${checked ? 'checked' : ''} class="mt-1 w-4 h-4 accent-[var(--primary)] shrink-0" />
+              <span class="flex-1 text-sm ${checked ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'}">${item.q}</span>
+              <span class="badge ${badgeCls} shrink-0">${item.label}</span>
+            </label>
+          `;
+        }).join('');
+
+        iqList.querySelectorAll('input[data-iq-id]').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            iqDone[cb.dataset.iqId] = cb.checked;
+            try { localStorage.setItem(IQ_KEY, JSON.stringify(iqDone)); } catch {}
+            renderIQ();
+          });
+        });
+      }
+
+      document.querySelectorAll('.iq-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          iqTab = btn.dataset.iqTab;
+          document.querySelectorAll('.iq-tab').forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'iq-tab text-xs px-3 py-1.5 rounded-full border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium transition'
+              : 'iq-tab text-xs px-3 py-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition';
+          });
+          renderIQ();
+        });
+      });
+
+      document.getElementById('iq-search')?.addEventListener('input', (e) => {
+        iqQuery = e.target.value.trim().toLowerCase();
+        renderIQ();
+      });
+
+      renderIQ();
+
+      // 8. Interactive Final Developer Checklist (Section 14)
+      const checklistData = [
+        'Does every class have a clear responsibility?',
+        'Is internal data properly encapsulated?',
+        'Are abstractions used where needed?',
+        'Is inheritance logically correct?',
+        'Can implementations be substituted safely?',
+        'Are interfaces focused?',
+        'Are dependencies injected instead of hardcoded?',
+        'Is the application unnecessarily complex?',
+        'Are design patterns solving actual problems?',
+        'Can important business logic be tested independently?'
+      ];
+
+      const CL_KEY = 'oop_guide_checklist_v1';
+      let clDone = {};
+      try { clDone = JSON.parse(localStorage.getItem(CL_KEY) || '{}'); } catch {}
+
+      const clContainer = document.getElementById('checklist-items');
+      const clCount = document.getElementById('checklist-count');
+      const clMini = document.getElementById('checklist-mini');
+      const clBar = document.getElementById('checklist-bar');
+
+      function renderChecklist() {
+        const done = checklistData.filter((_, i) => clDone[i]).length;
+        const total = checklistData.length;
+        clCount.textContent = `${done} / ${total} completed`;
+        clMini.textContent = `Checklist: ${done}/${total}`;
+        clBar.style.width = `${(done / total) * 100}%`;
+
+        clContainer.innerHTML = checklistData.map((text, i) => {
+          const checked = !!clDone[i];
+          return `
+            <label class="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 cursor-pointer hover:border-[var(--success)]/50 transition">
+              <input type="checkbox" data-cl-idx="${i}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[var(--success)] shrink-0" />
+              <span class="text-sm ${checked ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'}">${text}</span>
+            </label>
+          `;
+        }).join('');
+
+        clContainer.querySelectorAll('input[data-cl-idx]').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            clDone[cb.dataset.clIdx] = cb.checked;
+            try { localStorage.setItem(CL_KEY, JSON.stringify(clDone)); } catch {}
+            renderChecklist();
+          });
+        });
+      }
+
+      document.getElementById('checklist-reset')?.addEventListener('click', () => {
+        clDone = {};
+        try { localStorage.removeItem(CL_KEY); } catch {}
+        renderChecklist();
+      });
+
+      renderChecklist();
+
+      // 9. Standalone Light/Dark Theme Toggle
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        try { localStorage.setItem('oop_guide_theme', t); } catch {}
+        document.querySelectorAll('.theme-toggle-btn').forEach((btn) => {
+          btn.textContent = t === 'dark' ? 'Light' : 'Dark';
+          btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+        });
+      }
+      const initialTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(initialTheme);
+      document.querySelectorAll('.theme-toggle-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+          applyTheme(cur === 'dark' ? 'light' : 'dark');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

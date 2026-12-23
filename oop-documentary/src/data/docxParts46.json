@@ -1,0 +1,384 @@
+[
+  {
+    "id": "part-04",
+    "partCode": "PART 04",
+    "shortId": "p4",
+    "rawTitle": "PART 04 — The Four Pillars of OOP",
+    "rawSubtitle": "Detailed Bilingual Learning Document | বাংলা + Simple English | JavaScript, C, PHP",
+    "goal": {
+      "bn": "এই অধ্যায়ের উদ্দেশ্য: চারটি Pillar-এর নাম মুখস্থ করানো নয়; প্রতিটি pillar কোন সমস্যা সমাধান করে, কীভাবে কাজ করে, কোথায় ব্যবহার হয় এবং কোথায় ভুল বোঝা হয়—তা বোঝানো।"
+    },
+    "introBlock": {
+      "headingBn": "আগে একটি জরুরি ধারণা",
+      "bn": "OOP-এর চারটি Pillar সাধারণভাবে Encapsulation, Abstraction, Inheritance এবং Polymorphism। বই বা শিক্ষকভেদে ক্রম আলাদা হতে পারে; কিন্তু ধারণাগুলো একই। মনে রাখার সহজ উপায়: E-A-I-P।",
+      "en": "The four commonly taught OOP pillars are Encapsulation, Abstraction, Inheritance, and Polymorphism. Their teaching order may vary, but the core ideas remain the same."
+    },
+    "overviewList": {
+      "headingBn": "এক নজরে চারটি Pillar",
+      "itemsBn": [
+        "Encapsulation — object-এর data এবং data নিয়ে কাজের নিয়ম একসঙ্গে রাখা; valid state রক্ষা করা।",
+        "Abstraction — প্রয়োজনীয় কাজের interface দেখানো, অপ্রয়োজনীয় implementation detail আড়াল করা।",
+        "Inheritance — একটি class অন্য class-এর বৈশিষ্ট্য/আচরণ inherit করে specialization তৈরি করা।",
+        "Polymorphism — একই interface বা operation দিয়ে ভিন্ন object-এর ভিন্ন implementation চালানো।"
+      ],
+      "closingNoteBn": "একটি কথা মনে রাখবে: চারটি Pillar একে অপরের বিকল্প নয়। Encapsulation data ও rules রক্ষা করে; Abstraction complexity লুকিয়ে সহজ interface দেয়; Inheritance relationship ও specialization প্রকাশ করে; Polymorphism একই contract-এর বিভিন্ন implementation ব্যবহার করতে দেয়."
+    },
+    "topics": [
+      {
+        "id": "p4-t1",
+        "number": 1,
+        "label": "Encapsulation",
+        "taglineBn": "Data ও Rules-কে একসঙ্গে নিরাপদ রাখা",
+        "rawTitle": "1. Encapsulation — Data ও Rules-কে একসঙ্গে নিরাপদ রাখা",
+        "explanation": {
+          "bn": "Encapsulation মানে object-এর data এবং সেই data পড়া বা পরিবর্তন করার নিয়মকে একই জায়গায় রাখা। Object-এর গুরুত্বপূর্ণ data-কে বাইরে থেকে ইচ্ছামতো পরিবর্তন করতে না দিয়ে নির্দিষ্ট method-এর মাধ্যমে পরিবর্তনের সুযোগ দেওয়া হয়। এতে object নিজের valid state নিজে রক্ষা করতে পারে। সহজ করে বললে: wallet-এর balance-এ হাত দিতে পারবে, কিন্তু নিয়ম মেনে—ইচ্ছামতো নয়।",
+          "en": "Encapsulation means keeping an object's data and the rules for using or changing that data together. Instead of allowing outside code to change important data freely, the object exposes controlled operations. This helps the object protect its valid state."
+        },
+        "realWorldExample": {
+          "bn": "ধরো, তোমার wallet-এ ৫০০ টাকা আছে। তুমি ১০০ টাকা জমা দিতে পারবে, ২০০ টাকা তুলতে পারবে। কিন্তু balance-কে সরাসরি -৯৯৯৯ করে দিতে পারবে না। Wallet নিজেই নিয়ম enforce করবে।",
+          "en": "Imagine your wallet has 500 taka. You can deposit 100 or withdraw 200, but you should not be able to set its balance to -9999 directly. The wallet enforces the rules."
+        },
+        "jsCode": "class Wallet {\n  #balance = 0;\n  deposit(amount) {\n    if (amount > 0) this.#balance += amount;\n  }\n  withdraw(amount) {\n    if (amount > 0 && amount <= this.#balance)\n      this.#balance -= amount;\n  }\n  getBalance() { return this.#balance; }\n}\nconst wallet = new Wallet();\nwallet.deposit(500);\nwallet.withdraw(200);\nconsole.log(wallet.getBalance()); // 300",
+        "cCode": "#include <stdio.h>\ntypedef struct {\n    int balance;  // keep this private in a real module via opaque struct\n} Wallet;\n\nvoid deposit(Wallet *w, int amount) {\n    if (amount > 0) w->balance += amount;\n}\nint get_balance(const Wallet *w) { return w->balance; }\n\nint main(void) {\n    Wallet w = {0};\n    deposit(&w, 500);\n    printf(\"%d\\n\", get_balance(&w));\n    return 0;\n}",
+        "phpCode": "<?php\nclass Wallet {\n    private int $balance = 0;\n    public function deposit(int $amount): void {\n        if ($amount > 0) $this->balance += $amount;\n    }\n    public function getBalance(): int {\n        return $this->balance;\n    }\n}\n$wallet = new Wallet();\n$wallet->deposit(500);\necho $wallet->getBalance(); // 500\n?>",
+        "whyItMatters": {
+          "bn": "Encapsulation bug কমাতে সাহায্য করে, কারণ data পরিবর্তনের নিয়ম এক জায়গায় থাকে। Bank account, order status, inventory quantity, user permissions—এসব ক্ষেত্রে invalid state ঠেকানো জরুরি।",
+          "en": "Encapsulation reduces bugs by keeping data-changing rules in one place. It is useful for bank accounts, order status, inventory quantity, and user permissions where invalid states must be prevented."
+        },
+        "commonMistake": {
+          "bn": "Private মানেই পুরো system-এ কেউ কখনো access করতে পারবে না—এমন নয়; language ও module-এর access rules আলাদা। Getter/setter সব property-র জন্য বানানোও encapsulation-এর উদ্দেশ্য নয়। শুধু private করে দিলেই ভালো encapsulation হয় না; meaningful methods ও validation দরকার।"
+        },
+        "takeaway": {
+          "bn": "Data-কে protect করো, কিন্তু অকারণে সবকিছুর জন্য getter/setter বানিও না।",
+          "en": "Protect data, but do not create getters and setters for everything without a reason."
+        }
+      },
+      {
+        "id": "p4-t2",
+        "number": 2,
+        "label": "Abstraction",
+        "taglineBn": "কী করতে হবে দেখাও, কীভাবে হচ্ছে সবসময় দেখিও না",
+        "rawTitle": "2. Abstraction — কী করতে হবে দেখাও, কীভাবে হচ্ছে সবসময় দেখিও না",
+        "explanation": {
+          "bn": "Abstraction মানে ব্যবহারকারীর বা অন্য code-এর জন্য প্রয়োজনীয় কাজগুলো সহজভাবে প্রকাশ করা, আর জটিল implementation detail আড়াল রাখা। তুমি গাড়ি চালাতে steering, brake ও accelerator ব্যবহার করো; engine-এর প্রতিটি internal step জানতেই হয় না। Software-এও caller জানবে কোন operation পাওয়া যাচ্ছে, কিন্তু operation-এর ভেতরের সব ধাপ জানতে হবে না।",
+          "en": "Abstraction means exposing the useful operations while hiding unnecessary implementation details. When driving a car, you use the steering wheel, brake, and accelerator; you do not need to understand every internal engine process. In software, a caller uses an operation without needing to know every internal step."
+        },
+        "realWorldExample": {
+          "bn": "তুমি ATM-এ টাকা তুলতে card দাও, PIN দাও, amount দাও। ATM-এর ভিতরে bank server, ledger, fraud checks কীভাবে কাজ করে তা customer-কে জানতে হয় না।",
+          "en": "At an ATM, you insert a card, enter a PIN, and request an amount. The customer does not need to know how the bank server, ledger, and fraud checks work internally."
+        },
+        "jsCode": "class PaymentService {\n  pay(amount) {\n    // caller uses one simple operation;\n    // real implementation may call a provider\n    return `Paid ${amount}`;\n  }\n}\nconst payment = new PaymentService();\npayment.pay(1000);",
+        "cCode": "#include <stdio.h>\n/* Public operation hides the steps from the caller. */\nvoid pay(int amount) {\n    /* validation, provider call, receipt, etc. */\n    printf(\"Paid %d\\n\", amount);\n}\nint main(void) {\n    pay(1000);\n    return 0;\n}",
+        "phpCode": "<?php\ninterface PaymentMethod {\n    public function pay(int $amount): bool;\n}\nclass CardPayment implements PaymentMethod {\n    public function pay(int $amount): bool {\n        // provider-specific details stay inside\n        return $amount > 0;\n    }\n}\n$method = new CardPayment();\n$method->pay(1000);\n?>",
+        "whyItMatters": {
+          "bn": "Abstraction complexity কমায়। বড় system-এ developer-রা simple contract ব্যবহার করতে পারে, implementation বদলালেও caller-এর code সবসময় বদলাতে হয় না।",
+          "en": "Abstraction reduces cognitive load. In large systems, developers can rely on a simple contract while an implementation changes behind it."
+        },
+        "commonMistake": {
+          "bn": "Abstraction মানে শুধু abstract class বা interface নয়। API, function, module এবং service boundary-ও abstraction দিতে পারে। Encapsulation data ও state রক্ষা করে; abstraction ব্যবহারকারীর সামনে কী দেখানো হবে তা নিয়ন্ত্রণ করে—দুটো related, কিন্তু এক নয়।"
+        },
+        "takeaway": {
+          "bn": "Abstraction মানে শুধু interface লেখা নয়; useful boundary তৈরি করাই আসল।",
+          "en": "Abstraction is not just writing an interface; the real goal is creating a useful boundary."
+        }
+      },
+      {
+        "id": "p4-t3",
+        "number": 3,
+        "label": "Inheritance",
+        "taglineBn": "Parent-এর বৈশিষ্ট্য নিয়ে Child-এর বিশেষায়ন",
+        "rawTitle": "3. Inheritance — Parent-এর বৈশিষ্ট্য নিয়ে Child-এর বিশেষায়ন",
+        "explanation": {
+          "bn": "Inheritance হলো এমন একটি সম্পর্ক যেখানে একটি class অন্য class-এর accessible properties ও methods পায় এবং প্রয়োজন হলে নিজের বিশেষ behavior যোগ বা override করে। Parent class-কে base/superclass এবং child class-কে derived/subclass বলা হয়। এটি “is-a” সম্পর্ক প্রকাশ করতে উপযুক্ত—যেমন Dog is an Animal।",
+          "en": "Inheritance is a relationship where one class receives accessible properties and methods from another class, then may add or override specialized behavior. The original class is the base or superclass; the new class is the derived or subclass. It is most suitable for a genuine “is-a” relationship, such as Dog is an Animal."
+        },
+        "realWorldExample": {
+          "bn": "ধরো Animal-এর eat() behavior আছে। Dog হলো Animal-এর একটি বিশেষ ধরন, তাই Dog eat() পেতে পারে এবং bark() যোগ করতে পারে। কিন্তু Car-কে Animal থেকে inherit করানো হাস্যকর—গাড়ি প্রাণী নয়!",
+          "en": "Suppose Animal has an eat() behavior. A Dog is a kind of Animal, so Dog can inherit eat() and add bark(). But making Car inherit from Animal would be nonsense—a car is not an animal!"
+        },
+        "jsCode": "class Animal {\n  eat() { return \"Eating\"; }\n}\nclass Dog extends Animal {\n  bark() { return \"Woof!\"; }\n}\nconst dog = new Dog();\nconsole.log(dog.eat());\nconsole.log(dog.bark());",
+        "cCode": "#include <stdio.h>\n/* C has no built-in class inheritance.\n   Use composition: keep common data in a struct. */\ntypedef struct {\n    const char *name;\n} Animal;\ntypedef struct {\n    Animal base;\n} Dog;\nvoid eat(const Animal *a) {\n    printf(\"%s is eating\\n\", a->name);\n}\nint main(void) {\n    Dog d = {{ \"Dog\" }};\n    eat(&d.base);\n    return 0;\n}",
+        "phpCode": "<?php\nclass Animal {\n    public function eat(): string { return \"Eating\"; }\n}\nclass Dog extends Animal {\n    public function bark(): string { return \"Woof!\"; }\n}\n$dog = new Dog();\necho $dog->eat();\necho $dog->bark();\n?>",
+        "whyItMatters": {
+          "bn": "Inheritance shared behavior ও specialization প্রকাশ করতে পারে। তবে hierarchy ছোট ও অর্থপূর্ণ হলে maintenance সহজ হয়।",
+          "en": "Inheritance can express shared behavior and specialization. Maintenance is easier when the hierarchy is small and meaningful."
+        },
+        "commonMistake": {
+          "bn": "Code reuse করার জন্যই inheritance ব্যবহার করা উচিত—এটা ভুল। শুধু কিছু common code আছে বলে “is-a” সম্পর্ক তৈরি হয় না। Deep inheritance chain পরিবর্তন কঠিন করতে পারে। অনেক ক্ষেত্রে composition over inheritance ভালো। C language-এ built-in class inheritance নেই; struct composition ও function দিয়ে একই ধরনের design করা যায়, তবে সেটি language-level inheritance নয়।"
+        },
+        "takeaway": {
+          "bn": "শুধু code reuse-এর জন্য inheritance নয়; সত্যিকারের “is-a” সম্পর্ক থাকলেই ব্যবহার করো।",
+          "en": "Do not use inheritance only for code reuse; use it when there is a genuine “is-a” relationship."
+        }
+      },
+      {
+        "id": "p4-t4",
+        "number": 4,
+        "label": "Polymorphism",
+        "taglineBn": "একই call, ভিন্ন আচরণ",
+        "rawTitle": "4. Polymorphism — একই call, ভিন্ন আচরণ",
+        "explanation": {
+          "bn": "Polymorphism মানে একই interface বা common operation ব্যবহার করেও object অনুযায়ী আলাদা behavior পাওয়া। যেমন send() call করলে Email object email পাঠাবে, SMS object SMS পাঠাবে। Caller শুধু send() জানে; কোন object কাজ করছে তার ওপর implementation নির্ভর করে।",
+          "en": "Polymorphism means getting different behavior through the same interface or operation. Calling send() on an Email object sends an email, while calling it on an SMS object sends an SMS. The caller knows the common operation; the actual implementation depends on the object."
+        },
+        "realWorldExample": {
+          "bn": "একই remote-এর power button টিভি, AC বা speaker-এ ভিন্ন কাজ করে। Button চাপার নিয়ম একই, কিন্তু device অনুযায়ী ফল আলাদা।",
+          "en": "The same power button can control a TV, AC, or speaker differently. The action is the same, but the result depends on the device."
+        },
+        "jsCode": "class Email {\n  send(message) { return `Email: ${message}`; }\n}\nclass SMS {\n  send(message) { return `SMS: ${message}`; }\n}\nfunction notify(channel) {\n  console.log(channel.send(\"Hello\"));\n}\nnotify(new Email());\nnotify(new SMS());",
+        "cCode": "#include <stdio.h>\ntypedef struct Notifier Notifier;\nstruct Notifier {\n    void (*send)(Notifier *, const char *);\n};\nvoid email_send(Notifier *n, const char *msg) {\n    (void)n; printf(\"Email: %s\\n\", msg);\n}\nvoid sms_send(Notifier *n, const char *msg) {\n    (void)n; printf(\"SMS: %s\\n\", msg);\n}\nvoid notify(Notifier *n) { n->send(n, \"Hello\"); }\nint main(void) {\n    Notifier email = { email_send };\n    Notifier sms = { sms_send };\n    notify(&email); notify(&sms);\n    return 0;\n}",
+        "phpCode": "<?php\ninterface Notifier {\n    public function send(string $message): string;\n}\nclass EmailNotifier implements Notifier {\n    public function send(string $message): string {\n        return \"Email: \" . $message;\n    }\n}\nclass SmsNotifier implements Notifier {\n    public function send(string $message): string {\n        return \"SMS: \" . $message;\n    }\n}\nfunction notifyUser(Notifier $notifier): void {\n    echo $notifier->send(\"Hello\");\n}\nnotifyUser(new EmailNotifier());\nnotifyUser(new SmsNotifier());\n?>",
+        "whyItMatters": {
+          "bn": "Polymorphism caller-কে concrete class-এর detail থেকে আলাদা রাখে। নতুন implementation যোগ করা সহজ হয় এবং conditional if/else-এর সংখ্যা কমতে পারে।",
+          "en": "Polymorphism decouples callers from concrete implementation details. It can make new implementations easier to add and reduce large conditional chains."
+        },
+        "commonMistake": {
+          "bn": "Polymorphism শুধু method overloading নয়। Runtime polymorphism সাধারণত overriding/interface dispatch দিয়ে দেখা যায়। C-তে C++/Java-এর মতো built-in class polymorphism নেই; function pointer দিয়ে behavior dispatch করা যায়। JavaScript-এ একই method থাকা object-গুলো duck typing-এর মাধ্যমে ব্যবহার হতে পারে।"
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: একই contract, ভিন্ন implementation—এটাই polymorphism-এর মূল কথা।",
+          "en": "Remember: one common contract, multiple implementations—that is the core of polymorphism."
+        }
+      }
+    ],
+    "comparisonSection": {
+      "headingBn": "চারটি Pillar-এর পার্থক্য একসঙ্গে",
+      "itemsBn": [
+        "Encapsulation: object-এর ভিতরের data ও নিয়ম কীভাবে নিরাপদ থাকবে?",
+        "Abstraction: বাইরের code-কে কী দেখাব, কী detail লুকাব?",
+        "Inheritance: কোন class কোন class-এর বিশেষ ধরন?",
+        "Polymorphism: একই operation বিভিন্ন object-এ কীভাবে ভিন্নভাবে কাজ করবে?"
+      ]
+    },
+    "confusionsSection": {
+      "headingBn": "গুরুত্বপূর্ণ বিভ্রান্তি পরিষ্কার করি",
+      "itemsBn": [
+        "Encapsulation ≠ Abstraction: Encapsulation state ও access control নিয়ে; Abstraction complexity ও exposed interface নিয়ে।",
+        "Inheritance ≠ Polymorphism: Inheritance class relationship; Polymorphism একই contract-এর মাধ্যমে ভিন্ন behavior। Polymorphism inheritance ছাড়াও interface বা duck typing দিয়ে হতে পারে।",
+        "সব OOP language এক নয়: JavaScript ও PHP class-based features দেয়; C-তে built-in class/inheritance নেই, তবে struct, module ও function pointer দিয়ে কিছু ধারণা implement করা যায়।",
+        "সব জায়গায় class দরকার নেই: simple calculation বা transformation function দিয়েই পরিষ্কার হতে পারে।"
+      ]
+    },
+    "selfCheck": {
+      "headingBn": "Self-check",
+      "questionsBn": [
+        "Wallet-এর balance private রেখে deposit() ও withdraw() method দেওয়া কোন pillar-এর উদাহরণ?",
+        "ATM-এর simple withdraw interface এবং ভিতরের bank process লুকানো কোন pillar?",
+        "Dog extends Animal কোন pillar?",
+        "Email ও SMS object-এর send() একইভাবে call করে আলাদা কাজ করা কোন pillar?"
+      ],
+      "answerKeyBn": "১. Encapsulation  ২. Abstraction  ৩. Inheritance  ৪. Polymorphism"
+    }
+  },
+  {
+    "id": "part-06",
+    "partCode": "PART 06",
+    "shortId": "p6",
+    "rawTitle": "PART 06 — SOLID Principles",
+    "rawSubtitle": "Detailed Bilingual Learning Document | One Shopping Cart Story | JavaScript, C, PHP",
+    "goal": {
+      "bn": "এই অধ্যায়ে একটি consistent e-commerce shopping cart scenario ব্যবহার করা হয়েছে। প্রতিটি principle-এ একই ধরনের Cart, Order, Discount, Invoice, Notification ও Storage example থাকবে, যাতে আলাদা আলাদা গল্পে confusion না হয়।"
+    },
+    "introBlock": {
+      "headingBn": "SOLID কী?",
+      "bn": "SOLID হলো object-oriented design-এর পাঁচটি guideline-এর acronym। এগুলো code-কে maintainable, extensible ও testable করতে সাহায্য করে। এগুলো কঠোর আইন নয়; design decision নেওয়ার সময় ব্যবহার করার guideline।",
+      "en": "SOLID is an acronym for five object-oriented design guidelines. They help make code more maintainable, extensible, and testable. They are not rigid laws; they are guidelines for making design decisions."
+    },
+    "overviewList": {
+      "headingBn": "SOLID কী?",
+      "itemsBn": [
+        "S — Single Responsibility Principle (SRP): একটি module/class-এর পরিবর্তনের একটি প্রধান কারণ থাকা উচিত।",
+        "O — Open/Closed Principle (OCP): extension-এর জন্য open, modification-এর জন্য closed।",
+        "L — Liskov Substitution Principle (LSP): subtype-কে base type-এর জায়গায় ব্যবহার করলেও expected behavior ঠিক থাকতে হবে।",
+        "I — Interface Segregation Principle (ISP): client-কে অপ্রয়োজনীয় method-এর ওপর নির্ভর করিও না।",
+        "D — Dependency Inversion Principle (DIP): high-level policy যেন low-level detail-এর ওপর সরাসরি নির্ভর না করে; abstraction-এর ওপর নির্ভর করে।"
+      ],
+      "closingNoteBn": "আগের আলোচনার shopping-cart mapping-টিই এখানে রাখা হয়েছে: cart/product, invoice/printing, discount strategies, notification capabilities এবং database repository."
+    },
+    "topics": [
+      {
+        "id": "p6-t1",
+        "number": 1,
+        "label": "S",
+        "taglineBn": "Single Responsibility Principle (SRP)",
+        "rawTitle": "1. S — Single Responsibility Principle (SRP)",
+        "explanation": {
+          "bn": "একটি class বা module-এর একটি প্রধান দায়িত্ব থাকা উচিত—অর্থাৎ পরিবর্তনের একটি প্রধান কারণ থাকা উচিত। এর মানে class-এ মাত্র একটি method থাকবে, তা নয়। Cart-এর কাজ cart items ও total সামলানো; invoice তৈরি, print করা, email পাঠানো এবং database-এ save করা সব দায়িত্ব একই Cart class-এ ঢুকিয়ে দিলে class-টি অনেক কারণে পরিবর্তিত হবে।",
+          "en": "A class or module should have one primary responsibility—one main reason to change. This does not mean a class must have only one method. A Cart should manage cart items and totals. If the same Cart also creates invoices, prints them, emails them, and saves data, it changes for many unrelated reasons."
+        },
+        "realWorldExample": {
+          "bn": "একজন রাঁধুনি রান্না করতে পারেন। কিন্তু একই ব্যক্তিকে cashier, delivery rider, accountant, security guard সব বানালে restaurant চালানো কঠিন হবে। একইভাবে Cart class-কে সব কাজের superhero বানিও না।",
+          "en": "A cook can cook. But making the same person the cashier, delivery rider, accountant, and security guard makes the restaurant hard to run. Do not turn Cart into a superhero class."
+        },
+        "jsCode": "// JavaScript\nclass Cart {\n  constructor() { this.items = []; }\n  add(item) { this.items.push(item); }\n  total() { return this.items.reduce((s, i) => s + i.price, 0); }\n}\nclass InvoiceFormatter {\n  format(cart) { return `Total: ${cart.total()}`; }\n}\nclass CartRepository {\n  save(cart) { /* persist cart */ }\n}",
+        "cCode": "/* C: separate functions/modules by responsibility */\ntypedef struct { int total; } Cart;\nvoid cart_add(Cart *cart, int price) {\n    cart->total += price;\n}\n/* invoice formatting and storage belong in\n   separate modules/functions, not cart_add. */",
+        "phpCode": "<?php\nclass Cart {\n    private array $items = [];\n    public function add(array $item): void {\n        $this->items[] = $item;\n    }\n    public function total(): int {\n        return array_sum(array_column($this->items, 'price'));\n    }\n}\nclass InvoiceFormatter {\n    public function format(Cart $cart): string {\n        return 'Total: ' . $cart->total();\n    }\n}\n?>",
+        "whyItMatters": {
+          "bn": "একটি দায়িত্বের নিয়ম এক জায়গায় থাকলে feature change, debugging এবং unit testing সহজ হয়। Invoice-এর format বদলালে Cart-এর calculation code বদলাতে হয় না।",
+          "en": "When one responsibility is kept in one place, feature changes, debugging, and unit testing become easier. Changing invoice formatting should not require changing cart calculation logic."
+        },
+        "commonMistake": {
+          "bn": "“এক class = এক method” SRP নয়। আবার অকারণে প্রতিটি ছোট line-এর জন্য class বানানোও ঠিক নয়। দায়িত্বের cohesion ও change reason দেখে ভাগ করতে হবে।"
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: class-কে তার দায়িত্বের সঙ্গে সম্পর্কহীন কারণে বারবার পরিবর্তন করতে হলে SRP ভাঙার সম্ভাবনা আছে।",
+          "en": "Remember: if a class changes repeatedly for unrelated reasons, it may be violating SRP."
+        }
+      },
+      {
+        "id": "p6-t2",
+        "number": 2,
+        "label": "O",
+        "taglineBn": "Open/Closed Principle (OCP)",
+        "rawTitle": "2. O — Open/Closed Principle (OCP)",
+        "explanation": {
+          "bn": "Software entity (class, module, function) এমনভাবে design করা ভালো, যাতে নতুন behavior যোগ করতে existing, tested code বারবার edit করতে না হয়। অর্থাৎ extension-এর জন্য open, modification-এর জন্য closed। Shopping cart-এ নতুন discount type এলে checkout-এর বড় if/else block বারবার বদলানোর বদলে নতুন discount strategy যোগ করা যায়।",
+          "en": "Software entities such as classes, modules, and functions should be designed so new behavior can be added without repeatedly editing existing, tested code. They should be open for extension but closed for modification. When a shopping cart gets a new discount type, add a new discount strategy instead of constantly changing a large if/else block in checkout."
+        },
+        "realWorldExample": {
+          "bn": "ধরো, দোকানে নতুন discount campaign এলো। প্রতিবার checkout-এর মূল মেশিন খুলে তার wiring পাল্টানোর বদলে নতুন compatible discount module লাগানো ভালো।",
+          "en": "Imagine a store launches a new discount campaign. Instead of rewiring the main checkout machine each time, add a compatible discount module."
+        },
+        "jsCode": "// JavaScript\nclass FixedDiscount {\n  apply(total) { return Math.max(0, total - 100); }\n}\nclass PercentageDiscount {\n  apply(total) { return total * 0.9; }\n}\nfunction checkout(total, discountStrategy) {\n  return discountStrategy.apply(total);\n}\ncheckout(1000, new PercentageDiscount());",
+        "cCode": "/* C: function-pointer strategy */\ntypedef int (*DiscountFn)(int);\nint fixed_discount(int total) {\n    return total > 100 ? total - 100 : 0;\n}\nint ten_percent(int total) {\n    return total * 90 / 100;\n}\nint checkout(int total, DiscountFn discount) {\n    return discount(total);\n}",
+        "phpCode": "<?php\ninterface Discount {\n    public function apply(float $total): float;\n}\nclass TenPercentDiscount implements Discount {\n    public function apply(float $total): float {\n        return $total * 0.90;\n    }\n}\nfunction checkout(float $total, Discount $discount): float {\n    return $discount->apply($total);\n}\n?>",
+        "whyItMatters": {
+          "bn": "নতুন behavior যোগ করতে গিয়ে stable checkout logic কম পরিবর্তন করতে হয়। এতে regression risk কমতে পারে এবং feature extension সহজ হয়।",
+          "en": "Adding new behavior requires fewer changes to stable checkout logic. This can reduce regression risk and make feature extension easier."
+        },
+        "commonMistake": {
+          "bn": "OCP মানে existing code কখনো edit করা যাবে না—এমন নয়। Bug fix বা requirement change হলে modification স্বাভাবিক। লক্ষ্য হলো variation point আগে থেকে design করে অপ্রয়োজনীয় repeated edits কমানো।"
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: নতুন discount এলে checkout-এর সব পুরোনো logic না পাল্টিয়ে নতুন strategy যোগ করতে পারলে OCP-এর দিকে এগোচ্ছো।",
+          "en": "Remember: if a new discount can be added as a new strategy without rewriting checkout logic, you are moving toward OCP."
+        }
+      },
+      {
+        "id": "p6-t3",
+        "number": 3,
+        "label": "L",
+        "taglineBn": "Liskov Substitution Principle (LSP)",
+        "rawTitle": "3. L — Liskov Substitution Principle (LSP)",
+        "explanation": {
+          "bn": "কোনো subtype বা implementation-কে তার base type-এর জায়গায় ব্যবহার করলে program-এর expected behavior ভেঙে যাওয়া উচিত নয়। Child class শুধু parent-এর method-এর নাম inherit করলেই যথেষ্ট নয়; parent-এর contract ও promise বজায় রাখতে হবে।",
+          "en": "A subtype or implementation should be usable wherever its base type is expected without breaking the program's expected behavior. It is not enough for a child class to inherit method names; it must preserve the base type's contract and promises."
+        },
+        "realWorldExample": {
+          "bn": "ধরো, Discount-এর contract বলে apply(total) একটি valid total ফেরত দেবে। কোনো special discount class যদি সবসময় error throw করে বা total-কে অকারণে negative করে, তাহলে সেটি Discount-এর জায়গায় নিরাপদে বসানো যাবে না।",
+          "en": "Suppose the Discount contract says apply(total) returns a valid total. If a special discount class always throws an error or returns an invalid negative total, it cannot safely replace another Discount implementation."
+        },
+        "jsCode": "// JavaScript\nclass Discount {\n  apply(total) { return total; }\n}\nclass TenPercentDiscount extends Discount {\n  apply(total) { return total * 0.9; }\n}\nfunction finalPrice(total, discount) {\n  return discount.apply(total);\n}\nfinalPrice(1000, new TenPercentDiscount()); // 900",
+        "cCode": "/* C: implementations must honor same contract */\ntypedef int (*DiscountFn)(int);\n/* Contract: return a value from 0 to total\n   for non-negative total. */\nint no_discount(int total) {\n    return total < 0 ? 0 : total;\n}\nint ten_percent(int total) {\n    return total < 0 ? 0 : total * 90 / 100;\n}",
+        "phpCode": "<?php\ninterface Discount {\n    public function apply(float $total): float;\n}\nclass TenPercentDiscount implements Discount {\n    public function apply(float $total): float {\n        if ($total < 0) throw new InvalidArgumentException();\n        return $total * 0.90;\n    }\n}\nfunction finalPrice(float $total, Discount $discount): float {\n    return $discount->apply($total);\n}\n?>",
+        "whyItMatters": {
+          "bn": "LSP থাকলে polymorphic code নির্ভরযোগ্য হয়। Caller implementation বদলালেও একই contract আশা করতে পারে। এটি inheritance ও interface design-এ বিশেষ গুরুত্বপূর্ণ।",
+          "en": "LSP makes polymorphic code reliable. Callers can expect the same contract even when the implementation changes. It is especially important in inheritance and interface design."
+        },
+        "commonMistake": {
+          "bn": "LSP শুধু method signature একই রাখা নয়। Preconditions অতিরিক্ত কঠোর করা, postconditions দুর্বল করা বা expected exception/side effect বদলে ফেলাও contract ভাঙতে পারে।"
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: child বা implementation-কে parent-এর জায়গায় বসালে caller-এর surprise হওয়া উচিত নয়।",
+          "en": "Remember: replacing a parent with a child or implementation should not surprise the caller."
+        }
+      },
+      {
+        "id": "p6-t4",
+        "number": 4,
+        "label": "I",
+        "taglineBn": "Interface Segregation Principle (ISP)",
+        "rawTitle": "4. I — Interface Segregation Principle (ISP)",
+        "explanation": {
+          "bn": "কোনো client বা class-কে এমন method-এর ওপর নির্ভর করতে বাধ্য করা উচিত নয়, যেগুলো তার দরকার নেই। বড় interface-কে প্রয়োজন অনুযায়ী ছোট, focused interface-এ ভাগ করো। Shopping cart-এর invoice system হয়তো generate করতে পারে; কিন্তু তার print, email বা database save করার দরকার নাও থাকতে পারে।",
+          "en": "No client or class should be forced to depend on methods it does not need. Split large interfaces into smaller, focused interfaces. A shopping cart's invoice component may need to generate an invoice, but it may not need to print, email, or save it to a database."
+        },
+        "realWorldExample": {
+          "bn": "একটি universal remote-এ ৫০টি button আছে, কিন্তু তুমি শুধু TV চালাও। দরকারি কয়েকটি button-এর ছোট remote থাকলে ব্যবহার সহজ। Interface-ও তেমন—যার যতটুকু capability দরকার, ততটুকুই দাও।",
+          "en": "Imagine a universal remote with 50 buttons when you only use a TV. A smaller remote with the controls you need is easier. Interfaces should work similarly: give clients only the capabilities they need."
+        },
+        "jsCode": "// JavaScript uses structural contracts\nclass InvoiceGenerator {\n  generate(order) { return `Invoice ${order.id}`; }\n}\nclass InvoicePrinter {\n  print(invoice) { console.log(invoice); }\n}\nclass InvoiceMailer {\n  send(invoice, email) { /* send email */ }\n}",
+        "cCode": "/* C: split capabilities into separate callbacks */\ntypedef struct {\n    void (*generate)(int order_id);\n} InvoiceGenerator;\ntypedef struct {\n    void (*print)(const char *invoice);\n} InvoicePrinter;\ntypedef struct {\n    void (*send)(const char *invoice, const char *email);\n} InvoiceMailer;",
+        "phpCode": "<?php\ninterface InvoiceGenerator {\n    public function generate(int $orderId): string;\n}\ninterface InvoicePrinter {\n    public function print(string $invoice): void;\n}\ninterface InvoiceMailer {\n    public function send(string $invoice, string $email): void;\n}\n?>",
+        "whyItMatters": {
+          "bn": "ছোট interface implementation সহজ করে, unnecessary dependency কমায় এবং পরিবর্তনের প্রভাব সীমিত রাখে।",
+          "en": "Small interfaces simplify implementations, reduce unnecessary dependencies, and limit the impact of change."
+        },
+        "commonMistake": {
+          "bn": "ISP মানে প্রতিটি method-এর জন্য আলাদা interface বানানো নয়। একসঙ্গে ব্যবহৃত, cohesive capability-গুলো এক interface-এ থাকতে পারে। লক্ষ্য হলো client-কে অপ্রাসঙ্গিক method চাপিয়ে না দেওয়া।"
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: যে class শুধু invoice generate করে, তাকে print ও email method implement করতে বাধ্য করো না।",
+          "en": "Remember: a class that only generates invoices should not be forced to implement print and email methods."
+        }
+      },
+      {
+        "id": "p6-t5",
+        "number": 5,
+        "label": "D",
+        "taglineBn": "Dependency Inversion Principle (DIP)",
+        "rawTitle": "5. D — Dependency Inversion Principle (DIP)",
+        "explanation": {
+          "bn": "High-level business logic যেন low-level technical detail-এর ওপর সরাসরি নির্ভর না করে। দুটিই abstraction-এর ওপর নির্ভর করবে। যেমন CheckoutService সরাসরি MySQLRepository তৈরি না করে CartRepository-এর মতো contract-এর ওপর নির্ভর করবে। পরে MySQL, PostgreSQL বা test in-memory repository ব্যবহার করা যাবে।",
+          "en": "High-level business logic should not directly depend on low-level technical details. Both should depend on abstractions. For example, CheckoutService should depend on a CartRepository contract instead of directly creating a MySQLRepository. Later, a MySQL, PostgreSQL, or in-memory test repository can be used."
+        },
+        "realWorldExample": {
+          "bn": "তুমি খাবার অর্ডার করছো। তোমার কাজ হলো খাবার পাওয়া; রান্নাঘরে gas stove, induction নাকি wood fire ব্যবহার হচ্ছে সেটা তোমার জানার দরকার নেই। Checkout-এরও storage technology জানার দরকার নেই—তার দরকার save করার একটি contract।",
+          "en": "When you order food, your goal is to receive the meal. You do not need to know whether the kitchen uses a gas stove, induction, or wood fire. Checkout should not need to know the storage technology; it needs a save contract."
+        },
+        "jsCode": "// JavaScript\nclass CheckoutService {\n  constructor(cartRepository) {\n    this.cartRepository = cartRepository;\n  }\n  checkout(cart) {\n    return this.cartRepository.save(cart);\n  }\n}\nclass MemoryCartRepository {\n  save(cart) { return { saved: true, cart }; }\n}\nconst checkout = new CheckoutService(new MemoryCartRepository());",
+        "cCode": "/* C: inject a function as an abstraction */\ntypedef int (*SaveCartFn)(int total);\nint save_to_memory(int total) { return total; }\nint checkout(int total, SaveCartFn save_cart) {\n    return save_cart(total);\n}\n/* A different save function can be injected. */",
+        "phpCode": "<?php\ninterface CartRepository {\n    public function save(array $cart): bool;\n}\nclass MySqlCartRepository implements CartRepository {\n    public function save(array $cart): bool {\n        // database-specific persistence\n        return true;\n    }\n}\nclass CheckoutService {\n    public function __construct(\n        private CartRepository $repository\n    ) {}\n    public function checkout(array $cart): bool {\n        return $this->repository->save($cart);\n    }\n}\n?>",
+        "whyItMatters": {
+          "bn": "Business logic database vendor থেকে আলাদা থাকে। Testing-এ fake repository দেওয়া যায়, আর storage বদলালেও checkout-এর মূল logic অক্ষত থাকতে পারে।",
+          "en": "Business logic stays separate from the database vendor. Tests can inject a fake repository, and storage can change without rewriting checkout's core logic."
+        },
+        "commonMistake": {
+          "bn": "DIP ও Dependency Injection এক জিনিস নয়। DIP হলো design principle; Dependency Injection হলো dependency বাইরে থেকে সরবরাহ করার একটি technique, যা DIP বাস্তবায়নে সাহায্য করতে পারে। Interface বানালেই DIP নিশ্চিত হয় না—high-level policy ও low-level detail-এর dependency direction-ও ঠিক হতে হবে।"
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: CheckoutService-কে MySQL-এর সঙ্গে বিয়ে দিও না; repository contract-এর সঙ্গে পরিচয় করিয়ে দাও।",
+          "en": "Remember: do not marry CheckoutService to MySQL; introduce it to a repository contract."
+        }
+      }
+    ],
+    "comparisonSection": {
+      "headingBn": "পাঁচটি Principle এক shopping-cart system-এ",
+      "itemsBn": [
+        "SRP: Cart calculation, invoice formatting, printing, email এবং persistence-এর আলাদা দায়িত্ব।",
+        "OCP: নতুন discount strategy যোগ করো; checkout-এর stable flow বারবার edit করো না।",
+        "LSP: প্রতিটি discount implementation একই valid behavior contract মানবে।",
+        "ISP: Invoice generate, print, email ও save capability-গুলো প্রয়োজন অনুযায়ী আলাদা রাখো।",
+        "DIP: CheckoutService concrete MySQL class নয়, CartRepository abstraction-এর ওপর নির্ভর করবে।"
+      ]
+    },
+    "confusionsSection": {
+      "headingBn": "সবচেয়ে বেশি হওয়া confusion — পরিষ্কার উত্তর",
+      "itemsBn": [
+        "SRP মানে one class, one method নয়; one cohesive responsibility / one main reason to change।",
+        "OCP মানে existing code কখনো modify করা যাবে না নয়; stable behavior-এ repeated changes কমিয়ে extension সহজ করা।",
+        "LSP মানে শুধু child class parent থেকে inherit করতে পারবে নয়; parent-এর behavioral contract বজায় রাখতে হবে।",
+        "ISP মানে যত বেশি interface তত ভালো নয়; client-এর প্রয়োজন অনুযায়ী focused interface।",
+        "DIP মানে Dependency Injection-এর synonym নয়; abstraction-এর ওপর dependency direction ঠিক রাখার principle।",
+        "DIP ও OCP একে অপরকে support করতে পারে, কিন্তু একই principle নয়। OCP extension নিয়ে; DIP dependency direction নিয়ে।",
+        "Dependency Inversion Principle আর Inversion of Control (IoC) related হলেও এক নয়। IoC broader design concept; DI তার একটি common technique।"
+      ]
+    },
+    "selfCheck": {
+      "headingBn": "Practice / Self-check",
+      "questionsBn": [
+        "Cart class যদি total calculate, PDF generate এবং email send করে, কোন principle concern উঠবে?",
+        "নতুন discount যোগ করতে checkout-এর বড় switch statement edit করতে হলে কোন principle improve করা যায়?",
+        "একটি child discount class negative price ফেরত দিলে কোন principle ভাঙতে পারে?",
+        "শুধু generate() দরকার এমন class-কে print() ও email() implement করতে হলে কোন principle concern?",
+        "CheckoutService যদি নিজেই MySQL connection তৈরি করে, কোন principle-এর দিক থেকে design দুর্বল?"
+      ],
+      "answerKeyBn": "১. SRP  ২. OCP  ৩. LSP  ৪. ISP  ৫. DIP"
+    },
+    "finalTakeaway": {
+      "heading": "Final takeaway",
+      "bn": "SOLID মানে পাঁচটি acronym মুখস্থ করা নয়। এগুলো দিয়ে প্রশ্ন করো: দায়িত্ব কি পরিষ্কার? নতুন feature যোগ করা কি নিরাপদ? implementation বদলালেও behavior কি ঠিক থাকবে? client কি অপ্রয়োজনীয় capability বহন করছে? business logic কি database বা framework-এর মতো detail-এ আটকে আছে?",
+      "en": "SOLID is not about memorizing five acronyms. Use the principles to ask: Are responsibilities clear? Can features be extended safely? Does behavior remain valid when implementations change? Are clients forced to depend on unused capabilities? Is business logic tightly coupled to details such as a database or framework?"
+    }
+  }
+]

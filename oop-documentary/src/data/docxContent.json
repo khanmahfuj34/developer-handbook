@@ -1,0 +1,654 @@
+[
+  {
+    "id": "part-01",
+    "partCode": "PART 01",
+    "shortId": "p1",
+    "rawTitle": "PART 01 — Understanding OOP",
+    "rawSubtitle": "Bilingual Documentary Learning Material | বাংলা + English",
+    "goal": {
+      "bn": "এই Part-এর লক্ষ্য: OOP-এর সংজ্ঞা মুখস্থ করানো নয়; বরং কেন এই programming approach তৈরি হয়েছে, কোন সমস্যার সমাধান করে এবং Software Engineer-এর কাজে কীভাবে সাহায্য করে—সেটা বোঝানো।"
+    },
+    "outcomesHeadingBn": "এই Part-এর Learning Outcomes",
+    "learningOutcomes": {
+      "bn": [
+        "OOP-কে programming language নয়, programming paradigm হিসেবে ব্যাখ্যা করতে পারবে।",
+        "OOP কেন জনপ্রিয় হয়েছে এবং কোন ধরনের complexity সামলাতে সাহায্য করে বুঝবে।",
+        "Procedural ও Object-Oriented approach-এর পার্থক্য চিনতে পারবে।",
+        "Maintainability, reusability, extensibility এবং collaboration-এর সঙ্গে OOP-এর সম্পর্ক বুঝবে।",
+        "কখন OOP উপকারী এবং কখন অতিরিক্ত OOP design ক্ষতিকর হতে পারে তা বুঝবে."
+      ]
+    },
+    "topics": [
+      {
+        "id": "p1-t1",
+        "number": 1,
+        "titleBn": "OOP কী?",
+        "titleEn": "What is Object-Oriented Programming?",
+        "rawTitle": "1. OOP কী? (What is Object-Oriented Programming?)",
+        "explanation": {
+          "bn": "OOP বা Object-Oriented Programming হলো একটি programming paradigm—অর্থাৎ সমস্যা সমাধান ও software সাজানোর একটি পদ্ধতি। এখানে program-কে object-এর সমন্বয় হিসেবে ভাবা হয়। একটি object-এর থাকে state (ডেটা/অবস্থা) এবং behavior (কাজ/আচরণ)। Class সাধারণত object তৈরির blueprint হিসেবে কাজ করে।",
+          "en": "Object-Oriented Programming (OOP) is a programming paradigm for organizing software around objects. An object combines state (data) and behavior (operations). A class commonly acts as a blueprint from which objects are created."
+        },
+        "realWorldExample": {
+          "bn": "ধরো, একটি BankAccount object-এর balance হলো state; deposit() ও withdraw() হলো behavior। balance সরাসরি যেকেউ বদলে দিতে পারলে ভুল হতে পারে। তাই object নিজেই নিয়ম মেনে balance পরিবর্তন করার দায়িত্ব নিতে পারে।",
+          "en": "A BankAccount object has a balance as its state and deposit() and withdraw() as behaviors. The object can protect its balance by allowing changes only through operations that enforce business rules."
+        },
+        "jsCode": "const account = {\n  balance: 1000,\n  deposit(amount) {\n    if (amount > 0) this.balance += amount;\n  }\n};\naccount.deposit(500);\nconsole.log(account.balance); // 1500",
+        "whyItMatters": {
+          "bn": "এখানে মূল ধারণা হলো data এবং সেই data নিয়ে কাজ করার নিয়মকে কাছাকাছি রাখা। এতে বড় codebase-এ দায়িত্ব বোঝা সহজ হতে পারে।",
+          "en": "The key idea is to keep data and the operations that manage it together. This can make responsibilities easier to understand in a larger codebase."
+        },
+        "commonMistake": {
+          "bn": "শুধু class লিখলেই ভালো OOP হয় না। Object-এর দায়িত্ব, সীমা এবং অন্য object-এর সঙ্গে সম্পর্ক ঠিকভাবে design করাও জরুরি।",
+          "en": "Using classes does not automatically make code good OOP. Good object design also requires clear responsibilities, boundaries, and relationships."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: OOP মানে শুধু class বানানো নয়; object-এর state, behavior ও responsibility সুন্দরভাবে organize করা।",
+          "en": "Remember: OOP is not merely writing classes; it is organizing state, behavior, and responsibility around meaningful objects."
+        }
+      },
+      {
+        "id": "p1-t2",
+        "number": 2,
+        "titleBn": "OOP কেন তৈরি হলো এবং কোন সমস্যা সমাধান করে?",
+        "titleEn": "Why did OOP emerge?",
+        "rawTitle": "2. OOP কেন তৈরি হলো এবং কোন সমস্যা সমাধান করে? (Why did OOP emerge?)",
+        "explanation": {
+          "bn": "Software বড় হতে থাকলে শুধু function ও আলাদা data structure দিয়ে সবকিছু সামলানো কঠিন হতে পারে। একই data অনেক জায়গা থেকে পরিবর্তিত হলে bug বাড়ে, feature যোগ করতে গিয়ে পুরোনো code ভাঙে, আর code-এর দায়িত্ব খুঁজে পাওয়া কঠিন হয়। OOP এসব সমস্যাকে object-এর দায়িত্ব ও boundary দিয়ে নিয়ন্ত্রণ করার একটি উপায় দেয়। তবে OOP একমাত্র সমাধান নয়; modularity ও ভালো architecture-ও দরকার।",
+          "en": "As software grows, managing everything through separate functions and data structures can become difficult. Shared mutable data, scattered rules, and unclear ownership can increase bugs and make changes risky. OOP offers one way to manage complexity through objects, responsibilities, and boundaries. It is not the only solution; modularity and sound architecture still matter."
+        },
+        "realWorldExample": {
+          "bn": "ধরো, একটি e-commerce app-এ order-এর total, discount, payment status এবং shipping status বিভিন্ন file থেকে ইচ্ছেমতো বদলানো হচ্ছে। কয়েক মাস পর বোঝাই কঠিন হয়ে যাবে কোন নিয়ম কোথায় আছে। Order object বা domain service-এর মধ্যে নিয়মগুলো সুসংগঠিত করলে পরিবর্তন নিয়ন্ত্রণ করা সহজ হয়।",
+          "en": "In an e-commerce app, if order totals, discounts, payment status, and shipping status are changed from many unrelated files, business rules become scattered. Organizing those rules behind clear domain objects or services makes change safer."
+        },
+        "jsCode": "// A simple domain object\nclass Order {\n  constructor(total) {\n    this.total = total;\n  }\n  applyDiscount(rate) {\n    if (rate < 0 || rate > 1) throw new Error('Invalid rate');\n    this.total *= (1 - rate);\n  }\n}",
+        "whyItMatters": {
+          "bn": "বিশেষ করে business rules, state management এবং complex domain logic গুছিয়ে রাখতে OOP কাজে আসতে পারে।",
+          "en": "OOP can be useful for organizing business rules, state management, and complex domain logic."
+        },
+        "commonMistake": {
+          "bn": "প্রতিটি সমস্যাকে class দিয়ে সমাধান করতে যেও না। ছোট utility function বা simple data transformation-এর জন্য function-based approach অনেক সময় পরিষ্কার।",
+          "en": "Do not force every problem into a class. A function-based approach is often clearer for small utilities and simple data transformations."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: OOP complexity দূর করে না; complexity-কে manageable জায়গায় organize করতে সাহায্য করে।",
+          "en": "Remember: OOP does not remove complexity; it helps organize complexity into manageable boundaries."
+        }
+      },
+      {
+        "id": "p1-t3",
+        "number": 3,
+        "titleBn": "কেন OOP ব্যবহার করা হয়?",
+        "titleEn": "Why do developers use OOP?",
+        "rawTitle": "3. কেন OOP ব্যবহার করা হয়? (Why do developers use OOP?)",
+        "explanation": {
+          "bn": "OOP ব্যবহারের প্রধান কারণ হলো related data ও behavior একসঙ্গে রাখা, দায়িত্ব নির্দিষ্ট করা, code পরিবর্তন সহজ করা এবং বড় system-এ team collaboration সহজ করা। Reuse সম্ভব, কিন্তু reuse-ই OOP-এর একমাত্র বা প্রধান লক্ষ্য নয়। ভালো design-এর লক্ষ্য হলো পরিবর্তনকে নিরাপদ ও বোঝার মতো রাখা।",
+          "en": "Developers use OOP to group related data and behavior, define responsibilities, make changes safer, and support collaboration in larger systems. Reuse is possible, but it is not the only or primary goal. Good design aims to keep change understandable and controlled."
+        },
+        "realWorldExample": {
+          "bn": "একটি notification system-এ EmailNotification, SMSNotification এবং PushNotification-এর পাঠানোর পদ্ধতি আলাদা। কিন্তু সবগুলোর সাধারণ দায়িত্ব হলো notification পাঠানো। একটি shared contract থাকলে অন্য অংশের code প্রতিটি implementation-এর internal detail না জেনেও কাজ করতে পারে।",
+          "en": "In a notification system, email, SMS, and push notifications send messages differently. Yet each fulfills the same broad responsibility. A shared contract lets the rest of the application use them without knowing their internal details."
+        },
+        "jsCode": "// Same expected behavior, different implementations\nclass EmailNotification {\n  send(message) { return `Email: ${message}`; }\n}\nclass SmsNotification {\n  send(message) { return `SMS: ${message}`; }\n}\nfunction notify(channel, message) {\n  return channel.send(message);\n}",
+        "whyItMatters": {
+          "bn": "এতে নতুন implementation যোগ করা এবং existing code-এর পরিবর্তন সীমিত রাখা সহজ হতে পারে।",
+          "en": "This can make it easier to add implementations while limiting changes to existing code."
+        },
+        "commonMistake": {
+          "bn": "শুধু code reuse-এর জন্য inheritance-এর স্তর তৈরি করা বিপজ্জনক হতে পারে। ভুল abstraction ভবিষ্যতে পরিবর্তন আরও কঠিন করে।",
+          "en": "Creating deep inheritance hierarchies solely for code reuse can be dangerous. The wrong abstraction can make future changes harder."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: OOP-এর মূল্য হলো clear responsibility ও controlled change—শুধু কম code লেখা নয়।",
+          "en": "Remember: OOP is valuable for clear responsibilities and controlled change—not simply for writing fewer lines."
+        }
+      },
+      {
+        "id": "p1-t4",
+        "number": 4,
+        "titleBn": "OOP কি Programming Language, নাকি Programming Paradigm?",
+        "titleEn": "Language or paradigm?",
+        "rawTitle": "4. OOP কি Programming Language, নাকি Programming Paradigm? (Language or paradigm?)",
+        "explanation": {
+          "bn": "OOP কোনো নির্দিষ্ট programming language নয়। এটি code organize ও problem solve করার একটি paradigm। Java, C++, C#, Python এবং JavaScript-এ OOP style ব্যবহার করা যায়, যদিও প্রতিটি language-এর object model ও feature এক নয়। JavaScript হলো prototype-based language; class syntax মূলত prototype system-এর ওপর একটি সহজ syntax দেয়।",
+          "en": "OOP is not a specific programming language. It is a paradigm for organizing code and solving problems. Java, C++, C#, Python, and JavaScript support object-oriented techniques, but their object models differ. JavaScript is prototype-based; its class syntax provides a clearer way to work with that prototype system."
+        },
+        "realWorldExample": {
+          "bn": "একই recipe দিয়ে আলাদা রান্নাঘরে রান্না করা যায়। Recipe হলো approach; রান্নাঘরের tools হলো language ও runtime। তেমনি OOP হলো approach, আর JavaScript বা Java হলো language।",
+          "en": "The same recipe can be followed in different kitchens. The recipe is the approach; the kitchen tools are the language and runtime. Likewise, OOP is an approach, while JavaScript or Java is a language."
+        },
+        "jsCode": "// JavaScript class syntax\nclass Developer {\n  constructor(name) { this.name = name; }\n  introduce() { return `I am ${this.name}`; }\n}",
+        "whyItMatters": {
+          "bn": "এই পার্থক্য বুঝলে কোনো একটি language-এর syntax-কে OOP-এর পুরো ধারণা ভেবে ভুল হবে না।",
+          "en": "Understanding this distinction prevents you from confusing one language's syntax with the whole OOP paradigm."
+        },
+        "commonMistake": {
+          "bn": "সব language-এ class, inheritance বা access control একইভাবে কাজ করে—এমন ধরে নিও না।",
+          "en": "Do not assume classes, inheritance, or access control work identically in every language."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: OOP হলো চিন্তা ও design করার পদ্ধতি; language হলো সেটি implement করার tool।",
+          "en": "Remember: OOP is a way of thinking and designing; a language is a tool for implementing it."
+        }
+      },
+      {
+        "id": "p1-t5",
+        "number": 5,
+        "titleBn": "Procedural Programming ও OOP-এর পার্থক্য কী?",
+        "titleEn": "Procedural vs OOP",
+        "rawTitle": "5. Procedural Programming ও OOP-এর পার্থক্য কী? (Procedural vs OOP)",
+        "explanation": {
+          "bn": "Procedural programming সাধারণত step-by-step procedure বা function-কে কেন্দ্র করে program সাজায়। OOP object-এর state ও behavior-কে কেন্দ্র করে system সাজায়। দুটোই বৈধ পদ্ধতি; কোনটি ভালো তা problem, team, language এবং complexity-এর ওপর নির্ভর করে। বাস্তব project-এ দুই style একসঙ্গেও থাকতে পারে।",
+          "en": "Procedural programming typically organizes a program around procedures or functions and a sequence of steps. OOP organizes parts of a system around objects that combine state and behavior. Both are valid; the better choice depends on the problem, team, language, and complexity. Real projects often combine both styles."
+        },
+        "realWorldExample": {
+          "bn": "একটি সাধারণ temperature converter function দিয়ে করাই সহজ। কিন্তু একটি banking system-এ account-এর balance, transaction rules, ownership ও lifecycle একসঙ্গে manage করতে domain objects উপকারী হতে পারে।",
+          "en": "A simple temperature converter is naturally handled with functions. A banking system may benefit from domain objects that manage account balance, transaction rules, ownership, and lifecycle."
+        },
+        "jsCode": "// Procedural\nfunction calculateTotal(price, quantity) {\n  return price * quantity;\n}\n\n// Object-oriented\nclass CartItem {\n  constructor(price, quantity) {\n    this.price = price;\n    this.quantity = quantity;\n  }\n  total() { return this.price * this.quantity; }\n}",
+        "whyItMatters": {
+          "bn": "দুই approach-এর trade-off বোঝা গেলে অকারণে OOP চাপিয়ে না দিয়ে উপযুক্ত design বেছে নেওয়া যায়।",
+          "en": "Knowing the trade-offs helps you choose an appropriate design instead of forcing OOP everywhere."
+        },
+        "commonMistake": {
+          "bn": "Procedural code মানেই খারাপ বা OOP মানেই ভালো—এমন ধারণা ভুল।",
+          "en": "It is wrong to assume procedural code is bad or OOP is automatically good."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: paradigm বেছে নাও সমস্যার ধরন দেখে, trend দেখে নয়।",
+          "en": "Remember: choose a paradigm based on the problem, not the trend."
+        }
+      },
+      {
+        "id": "p1-t6",
+        "number": 6,
+        "titleBn": "Software Engineer-এর জন্য OOP শেখা কেন জরুরি?",
+        "titleEn": "Why should software engineers learn OOP?",
+        "rawTitle": "6. Software Engineer-এর জন্য OOP শেখা কেন জরুরি? (Why should software engineers learn OOP?)",
+        "explanation": {
+          "bn": "সব Software Engineer-কে প্রতিটি project-এ OOP ব্যবহার করতেই হবে—এমন নয়। কিন্তু OOP জানা থাকলে existing codebase বুঝতে, framework-এর architecture পড়তে, business logic design করতে, testing করতে এবং অন্য developer-এর code review করতে সুবিধা হয়। অনেক বড় framework ও enterprise codebase-এ class, interface, dependency এবং object collaboration গুরুত্বপূর্ণ।",
+          "en": "Not every software engineer must use OOP in every project. However, understanding OOP helps engineers read existing codebases, understand framework architecture, design business logic, test components, and review other developers' code. Classes, interfaces, dependencies, and object collaboration are common in many frameworks and enterprise systems."
+        },
+        "realWorldExample": {
+          "bn": "তুমি Laravel-এর Controller, Service, Model, Middleware বা Node.js-এর class-based service দেখলে বুঝতে পারবে কে কোন দায়িত্ব নিচ্ছে এবং dependency কোথা থেকে আসছে।",
+          "en": "When you encounter a Laravel controller, service, model, or middleware—or a class-based service in Node.js—you can reason about responsibilities and dependencies."
+        },
+        "jsCode": "// A service with one clear responsibility\nclass PriceCalculator {\n  calculate(items) {\n    return items.reduce((sum, item) => sum + item.price, 0);\n  }\n}",
+        "whyItMatters": {
+          "bn": "OOP জানলে শুধু নতুন code লেখা নয়, legacy code বোঝা ও নিরাপদে পরিবর্তন করাও সহজ হয়।",
+          "en": "OOP helps not only with writing new code but also with understanding and safely changing legacy systems."
+        },
+        "commonMistake": {
+          "bn": "শুধু interview-এর definition মুখস্থ করলে হবে না। code পড়া, design করা, test করা এবং refactor করার অনুশীলন দরকার।",
+          "en": "Memorizing interview definitions is not enough. Practice reading, designing, testing, and refactoring code."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: একজন engineer-এর কাজ শুধু code তৈরি করা নয়; code-এর দায়িত্ব ও পরিবর্তনের প্রভাব বোঝাও।",
+          "en": "Remember: an engineer does more than produce code; they understand responsibility and the impact of change."
+        }
+      }
+    ],
+    "quickRevisionHeading": "Part 01 — Quick Revision",
+    "quickRevision": {
+      "bn": [
+        "OOP একটি programming paradigm, কোনো language নয়।",
+        "Object-এর state ও behavior থাকে; class object তৈরির blueprint হতে পারে।",
+        "OOP complexity organize করতে সাহায্য করে, কিন্তু নিজে থেকেই ভালো architecture নিশ্চিত করে না।",
+        "Procedural ও OOP—দুটিই বৈধ; problem অনুযায়ী নির্বাচন করতে হয়।",
+        "Maintainability, clear responsibility এবং controlled change—OOP শেখার গুরুত্বপূর্ণ কারণ।"
+      ]
+    },
+    "discussionHeading": "Discussion Questions",
+    "discussionQuestions": {
+      "bn": [
+        "একটি online shopping cart-এ কোন data ও behavior একই object-এর মধ্যে রাখা যুক্তিযুক্ত?",
+        "কোন পরিস্থিতিতে simple function, class-এর চেয়ে ভালো design হতে পারে?",
+        "একটি বড় project-এ business rules ছড়িয়ে থাকলে কী ধরনের সমস্যা হতে পারে?"
+      ]
+    }
+  },
+  {
+    "id": "part-02",
+    "partCode": "PART 02",
+    "shortId": "p2",
+    "rawTitle": "PART 02 — OOP in the Age of AI",
+    "rawSubtitle": "Vibe Coding, AI-assisted Development & Engineering Fundamentals | বাংলা + English",
+    "goal": {
+      "bn": "এই Part-এর লক্ষ্য: AI coding tools-এর যুগে OOP ও software engineering fundamentals কেন এখনও গুরুত্বপূর্ণ, তা বাস্তবসম্মতভাবে বোঝা। AI-কে ভয় দেখানো বা অতিরঞ্জিত দাবি নয়—AI কী ভালো করে, কোথায় human judgement দরকার, সেটাই শেখানো হবে।"
+    },
+    "outcomesHeadingBn": "Learning Outcomes",
+    "learningOutcomes": {
+      "bn": [
+        "Vibe coding ও AI-assisted development-এর অর্থ বুঝবে।",
+        "AI-generated code-এর সুবিধা ও ঝুঁকি আলাদা করতে পারবে।",
+        "কেন code review, testing, architecture ও fundamentals জরুরি তা ব্যাখ্যা করতে পারবে।",
+        "AI-কে দায়িত্বশীলভাবে ব্যবহার করে maintainable software তৈরির ধারণা পাবে."
+      ]
+    },
+    "topics": [
+      {
+        "id": "p2-t1",
+        "number": 1,
+        "titleBn": "Vibe Coding কী?",
+        "titleEn": "What is vibe coding?",
+        "rawTitle": "1. Vibe Coding কী? (What is vibe coding?)",
+        "explanation": {
+          "bn": "Vibe coding বলতে সাধারণত এমন coding workflow বোঝায় যেখানে developer natural language prompt দিয়ে AI-কে code তৈরি বা পরিবর্তন করতে বলে এবং অনেক সময় generated code-এর প্রতিটি detail নিজে না বুঝেই দ্রুত এগোয়। এটি prototype বা experiment-এ দ্রুত ফল দিতে পারে। কিন্তু production software-এর ক্ষেত্রে generated code যাচাই, test এবং বোঝা জরুরি।",
+          "en": "Vibe coding generally describes a workflow where a developer uses natural-language prompts to ask AI to generate or modify code, sometimes moving quickly without inspecting every implementation detail. It can be useful for prototypes and experiments. For production software, generated code still needs to be understood, reviewed, and tested."
+        },
+        "realWorldExample": {
+          "bn": "AI-কে বললে, “একটা login page বানাও”, সে UI ও code বানিয়ে দিতে পারে। কিন্তু authentication নিরাপদ কি না, session কীভাবে handle হচ্ছে, validation server-side আছে কি না—এসব যাচাই না করলে সুন্দর login page-ও বিপজ্জনক হতে পারে।",
+          "en": "If you ask AI to build a login page, it may generate the UI and code. But unless you verify authentication security, session handling, and server-side validation, a polished login page can still be unsafe."
+        },
+        "jsCode": "// AI-generated code must be reviewed\nfunction isValidAge(age) {\n  return age > 18; // Is 18 itself allowed? What about non-numbers?\n}\n\n// Better: define the rule explicitly\nfunction isAdult(age) {\n  return Number.isInteger(age) && age >= 18;\n}",
+        "whyItMatters": {
+          "bn": "Vibe coding দ্রুত শুরু করতে সাহায্য করতে পারে, কিন্তু requirement বোঝা ও ফল যাচাই করার দায়িত্ব developer-এরই থাকে।",
+          "en": "Vibe coding can help you start quickly, but the developer remains responsible for understanding requirements and verifying the result."
+        },
+        "commonMistake": {
+          "bn": "Prompt ভালো হলেই generated code production-ready হবে—এমন নয়।",
+          "en": "A good prompt does not guarantee production-ready code."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: AI-কে code লিখতে বলা যায়; কিন্তু code-এর দায় AI-এর ওপর ছেড়ে দেওয়া যায় না।",
+          "en": "Remember: you can ask AI to write code, but you cannot outsource responsibility for that code."
+        }
+      },
+      {
+        "id": "p2-t2",
+        "number": 2,
+        "titleBn": "AI কীভাবে Software Development পরিবর্তন করছে?",
+        "titleEn": "How is AI changing software development?",
+        "rawTitle": "2. AI কীভাবে Software Development পরিবর্তন করছে? (How is AI changing software development?)",
+        "explanation": {
+          "bn": "AI code completion, boilerplate generation, debugging hints, test drafting, documentation, refactoring suggestions এবং unfamiliar code ব্যাখ্যা করতে সাহায্য করছে। ফলে repetitive কাজ দ্রুত হতে পারে। তবে AI ভুল code, পুরোনো API, অসম্পূর্ণ edge-case handling বা security weakness-ও তৈরি করতে পারে। তাই productivity বাড়লেও engineering judgement-এর প্রয়োজন শেষ হয় না।",
+          "en": "AI is assisting with code completion, boilerplate generation, debugging suggestions, test drafting, documentation, refactoring ideas, and explaining unfamiliar code. This can speed up repetitive work. However, AI can also produce incorrect code, outdated APIs, incomplete edge-case handling, or security weaknesses. Productivity may increase, but engineering judgement remains necessary."
+        },
+        "realWorldExample": {
+          "bn": "AI দিয়ে test case-এর প্রথম draft বানানো যায়; এরপর developer-কে নিশ্চিত করতে হবে test-গুলো আসল business requirement এবং edge case cover করছে কি না।",
+          "en": "AI can draft test cases, but a developer must verify that they cover the real business requirements and edge cases."
+        },
+        "jsCode": "// Example: ask AI for tests, then validate the cases\nconst cases = [\n  { input: 0, expected: false },\n  { input: 17, expected: false },\n  { input: 18, expected: true },\n  { input: 25, expected: true }\n];",
+        "whyItMatters": {
+          "bn": "AI repetitive কাজ কমিয়ে developer-কে problem solving, architecture ও product decisions-এ বেশি সময় দিতে সাহায্য করতে পারে।",
+          "en": "AI can reduce repetitive work and give developers more time for problem-solving, architecture, and product decisions."
+        },
+        "commonMistake": {
+          "bn": "AI output-কে authoritative ধরে নেওয়া, না পড়ে copy-paste করা এবং test বাদ দেওয়া ঝুঁকিপূর্ণ।",
+          "en": "Treating AI output as authoritative, copy-pasting without review, and skipping tests are risky."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: AI একটি শক্তিশালী assistant; এটি requirement owner বা accountable engineer নয়।",
+          "en": "Remember: AI is a powerful assistant, not the owner of requirements or the accountable engineer."
+        }
+      },
+      {
+        "id": "p2-t3",
+        "number": 3,
+        "titleBn": "AI code লিখতে পারলে OOP ও fundamentals কেন শিখব?",
+        "titleEn": "Why learn OOP if AI can write code?",
+        "rawTitle": "3. AI code লিখতে পারলে OOP ও fundamentals কেন শিখব? (Why learn OOP if AI can write code?)",
+        "explanation": {
+          "bn": "AI code তৈরি করতে পারে, কিন্তু কোন design উপযুক্ত, কোন abstraction অপ্রয়োজনীয়, কোন dependency ঝুঁকিপূর্ণ, কোন business rule ভাঙছে—এসব বিচার করতে fundamentals দরকার। OOP শেখা মানে AI-এর সঙ্গে প্রতিযোগিতা করা নয়; বরং AI-এর output বুঝে সঠিক সিদ্ধান্ত নেওয়ার ক্ষমতা তৈরি করা।",
+          "en": "AI can generate code, but fundamentals help you judge whether a design is appropriate, an abstraction is unnecessary, a dependency is risky, or a business rule has been broken. Learning OOP is not about competing with AI; it is about developing the ability to understand AI output and make sound decisions."
+        },
+        "realWorldExample": {
+          "bn": "AI একটি payment service লিখে দিল। তুমি OOP ও architecture জানলে বুঝতে পারবে payment provider-কে interface দিয়ে আলাদা করা দরকার কি না, retry logic কোথায় থাকবে, আর payment status কে পরিবর্তন করতে পারবে।",
+          "en": "AI generates a payment service. With OOP and architecture knowledge, you can decide whether to isolate the payment provider behind an interface, where retry logic belongs, and who is allowed to change payment status."
+        },
+        "jsCode": "// Contract + interchangeable implementation\nclass PaymentGateway {\n  pay(amount) {\n    throw new Error('Implement pay()');\n  }\n}\nclass DemoGateway extends PaymentGateway {\n  pay(amount) { return { status: 'paid', amount }; }\n}",
+        "whyItMatters": {
+          "bn": "Fundamentals ছাড়া developer generated code-এর ফল বিচার করতে পারে না; তখন speed বাড়লেও risk বাড়তে পারে।",
+          "en": "Without fundamentals, a developer may be unable to evaluate generated code. Speed can rise while risk rises too."
+        },
+        "commonMistake": {
+          "bn": "OOP সব সমস্যার উত্তর নয়। AI-এর output যাচাই করতে OOP-এর পাশাপাশি algorithms, databases, networking, security ও testing-ও দরকার।",
+          "en": "OOP is not the answer to every problem. Evaluating AI output also requires algorithms, databases, networking, security, and testing."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: code generate করা skill; সঠিক code বেছে নেওয়া এবং তার দায় নেওয়া engineering।",
+          "en": "Remember: generating code is a skill; choosing the right code and owning its consequences is engineering."
+        }
+      },
+      {
+        "id": "p2-t4",
+        "number": 4,
+        "titleBn": "AI-generated code maintain করা কঠিন হতে পারে কেন?",
+        "titleEn": "Why can AI-generated projects become hard to maintain?",
+        "rawTitle": "4. AI-generated code maintain করা কঠিন হতে পারে কেন? (Why can AI-generated projects become hard to maintain?)",
+        "explanation": {
+          "bn": "AI একেক prompt-এ একেকভাবে solution তৈরি করতে পারে। পুরো project-এর architecture, naming convention, domain model ও existing patterns না মানলে codebase-এ অসামঞ্জস্য তৈরি হয়। একই কাজের জন্য duplicate service, অপ্রয়োজনীয় abstraction, অতিরিক্ত dependency বা inconsistent error handling দেখা দিতে পারে। তাই prompt-এর পাশাপাশি project context, coding standards, review এবং automated checks দরকার।",
+          "en": "AI may produce different solutions across prompts. If generated code ignores the project's architecture, naming conventions, domain model, and established patterns, the codebase can become inconsistent. Duplicate services, unnecessary abstractions, extra dependencies, and inconsistent error handling may appear. Project context, coding standards, review, and automated checks are therefore important."
+        },
+        "realWorldExample": {
+          "bn": "একই project-এ AI তিন জায়গায় তিন ধরনের API error response বানালে frontend-এর error handling জটিল হয়ে যাবে। একটি consistent response contract বজায় রাখা দরকার।",
+          "en": "If AI creates three different API error formats in the same project, frontend error handling becomes harder. A consistent response contract should be maintained."
+        },
+        "jsCode": "// Example of a consistent response shape\nconst success = (data) => ({ ok: true, data });\nconst failure = (message, code) => ({\n  ok: false,\n  error: { message, code }\n});",
+        "whyItMatters": {
+          "bn": "Consistent architecture future changes, onboarding এবং debugging সহজ করে।",
+          "en": "Consistent architecture makes future changes, onboarding, and debugging easier."
+        },
+        "commonMistake": {
+          "bn": "প্রতিটি feature-এর জন্য আলাদা নতুন pattern বানানো বা একই logic বারবার generate করা এড়িয়ে চলবে।",
+          "en": "Avoid inventing a new pattern for every feature or generating the same logic repeatedly."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: AI দিয়ে feature বানানোর আগে project-এর existing rules ও architecture বুঝিয়ে দাও।",
+          "en": "Remember: before asking AI to build a feature, give it the project's existing rules and architecture."
+        }
+      },
+      {
+        "id": "p2-t5",
+        "number": 5,
+        "titleBn": "AI যুগে একজন Software Engineer-এর আসল ভূমিকা কী?",
+        "titleEn": "What is the engineer's role in the AI era?",
+        "rawTitle": "5. AI যুগে একজন Software Engineer-এর আসল ভূমিকা কী? (What is the engineer's role in the AI era?)",
+        "explanation": {
+          "bn": "একজন engineer requirement পরিষ্কার করেন, problem ভাঙেন, trade-off বিচার করেন, architecture নির্বাচন করেন, data ও security রক্ষা করেন, test তৈরি করেন এবং production behaviour পর্যবেক্ষণ করেন। AI এসব কাজে সহায়তা করতে পারে, কিন্তু বাস্তব ব্যবহারকারী, ব্যবসার ঝুঁকি ও system-এর ফলাফলের দায় engineer ও organisation-এর।",
+          "en": "An engineer clarifies requirements, breaks down problems, evaluates trade-offs, chooses architecture, protects data and security, creates tests, and monitors production behavior. AI can assist with these tasks, but engineers and organizations remain responsible for users, business risks, and system outcomes."
+        },
+        "realWorldExample": {
+          "bn": "ধরো, AI একটি feature বানিয়েছে। Engineer যাচাই করবেন feature-টি requirement পূরণ করছে কি না, ভুল input-এ কী হয়, access control ঠিক আছে কি না, database migration নিরাপদ কি না এবং deployment-এর পর monitor করা যাবে কি না।",
+          "en": "Suppose AI has built a feature. The engineer checks whether it meets requirements, handles invalid input, enforces access control, migrates data safely, and can be monitored after deployment."
+        },
+        "jsCode": "// A small validation boundary\nfunction createUser(input) {\n  if (!input.email || !input.email.includes('@')) {\n    throw new Error('A valid email is required');\n  }\n  return { email: input.email.trim().toLowerCase() };\n}",
+        "whyItMatters": {
+          "bn": "Engineer-এর মূল্য শুধু typing speed নয়; judgement, communication, reliability ও problem-solving-এও।",
+          "en": "An engineer's value is not just typing speed; it also comes from judgement, communication, reliability, and problem-solving."
+        },
+        "commonMistake": {
+          "bn": "AI ব্যবহার করলেই engineering skill অপ্রয়োজনীয়—এমন নয়। বরং দুর্বল fundamentals থাকলে AI-এর ভুল ধরাও কঠিন।",
+          "en": "Using AI does not make engineering skills unnecessary. Weak fundamentals make it harder to detect AI mistakes."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: AI কাজ দ্রুত করতে পারে; engineer নিশ্চিত করেন কাজটি সঠিক, নিরাপদ ও maintainable কি না।",
+          "en": "Remember: AI can speed up the work; engineers help ensure the result is correct, safe, and maintainable."
+        }
+      }
+    ],
+    "quickRevisionHeading": "Part 02 — Quick Revision",
+    "quickRevision": {
+      "bn": [
+        "Vibe coding দ্রুত prototype বানাতে সাহায্য করে; production code review ও testing ছাড়া ছাড়ার অজুহাত নয়।",
+        "AI boilerplate, explanation ও test drafting-এ সহায়ক; output ভুলও হতে পারে।",
+        "OOP ও fundamentals AI-এর code বুঝতে, যাচাই করতে এবং improve করতে সাহায্য করে।",
+        "Maintainable code-এর জন্য consistency, architecture, tests এবং review দরকার।",
+        "Engineer-এর দায়িত্ব হলো requirement, quality, security ও production outcome-এর বিচার করা।"
+      ]
+    },
+    "discussionHeading": "Discussion Questions",
+    "discussionQuestions": {
+      "bn": [
+        "AI-generated code merge করার আগে কোন তিনটি বিষয় অবশ্যই যাচাই করবে?",
+        "একটি prototype ও production feature-এর quality expectation কেন আলাদা?",
+        "AI-এর সাহায্যে কাজ দ্রুত হলেও testing কেন বাদ দেওয়া যাবে না?"
+      ]
+    }
+  },
+  {
+    "id": "part-03",
+    "partCode": "PART 03",
+    "shortId": "p3",
+    "rawTitle": "PART 03 — OOP Core Fundamentals",
+    "rawSubtitle": "Classes, Objects, State, Behavior & Object Relationships | বাংলা + English",
+    "goal": {
+      "bn": "এই Part-এর লক্ষ্য: Four Pillars শেখার আগে OOP-এর vocabulary ও building blocks পরিষ্কার করা। উদাহরণগুলো JavaScript-এ, কারণ website-এ React ও JavaScript ব্যবহার করা হবে।"
+    },
+    "outcomesHeadingBn": "Learning Outcomes",
+    "learningOutcomes": {
+      "bn": [
+        "Class ও object-এর পার্থক্য বুঝবে।",
+        "Property, attribute, method, state ও behavior চিনতে পারবে।",
+        "Constructor ও instance তৈরির প্রক্রিয়া বুঝবে।",
+        "Object-এর identity ও lifecycle সম্পর্কে প্রাথমিক ধারণা পাবে।",
+        "Object কীভাবে অন্য object-এর সঙ্গে communicate করে তা বুঝবে."
+      ]
+    },
+    "topics": [
+      {
+        "id": "p3-t1",
+        "number": 1,
+        "titleBn": "Class কী?",
+        "titleEn": "What is a class?",
+        "rawTitle": "1. Class কী? (What is a class?)",
+        "explanation": {
+          "bn": "Class হলো object তৈরির একটি blueprint বা template। এতে object-এর কী ধরনের data থাকবে এবং কী ধরনের কাজ করতে পারবে তা define করা হয়। Class নিজে কোনো নির্দিষ্ট student বা car নয়; বরং একই ধরনের object তৈরির নিয়ম বা structure। JavaScript-এ class syntax ব্যবহার করে constructor ও method define করা যায়।",
+          "en": "A class is a blueprint or template for creating objects. It defines what kind of data an object may hold and what operations it can perform. A class is not a particular student or car; it describes the structure and behavior of objects of that kind. In JavaScript, class syntax can define constructors and methods."
+        },
+        "realWorldExample": {
+          "bn": "একটি Student class হলো student তৈরির ফর্মের মতো। ফর্মে name, studentId ও enroll() থাকার নিয়ম থাকতে পারে; কিন্তু নির্দিষ্ট একজন student হলো object।",
+          "en": "A Student class is like a form template. It may define name, studentId, and an enroll() operation; a particular student is an object."
+        },
+        "jsCode": "class Student {\n  constructor(name, studentId) {\n    this.name = name;\n    this.studentId = studentId;\n  }\n  introduce() {\n    return `I am ${this.name}`;\n  }\n}",
+        "whyItMatters": {
+          "bn": "Class একই ধরনের object-এর structure ও behavior এক জায়গায় define করতে সাহায্য করে।",
+          "en": "A class helps define the structure and behavior shared by objects of the same kind."
+        },
+        "commonMistake": {
+          "bn": "Class-কে database table বা object-কে row-এর সঙ্গে পুরোপুরি এক করে ফেলবে না। কিছু analogy কাজে লাগে, কিন্তু ধারণা দুটি এক নয়।",
+          "en": "Do not equate a class exactly with a database table or an object with a row. Analogies are useful, but the concepts are not identical."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: Class হলো blueprint; object হলো সেই blueprint অনুযায়ী তৈরি নির্দিষ্ট instance।",
+          "en": "Remember: a class is a blueprint; an object is a specific instance created from it."
+        }
+      },
+      {
+        "id": "p3-t2",
+        "number": 2,
+        "titleBn": "Object কী? Class ও Object-এর পার্থক্য কী?",
+        "titleEn": "What is an object? Class vs object",
+        "rawTitle": "2. Object কী? Class ও Object-এর পার্থক্য কী? (What is an object? Class vs object)",
+        "explanation": {
+          "bn": "Object হলো runtime-এ থাকা একটি নির্দিষ্ট entity, যার নিজের state ও behavior থাকতে পারে। একই class থেকে অনেক object তৈরি করা যায়, কিন্তু প্রতিটি object-এর state আলাদা হতে পারে। যেমন একই Student class থেকে Rafi ও Nila object তৈরি হলে তাদের name ও studentId আলাদা হবে।",
+          "en": "An object is a specific entity at runtime that can have its own state and behavior. Many objects can be created from one class, and each can hold different state. For example, Rafi and Nila can be separate objects created from the same Student class, each with a different name and student ID."
+        },
+        "realWorldExample": {
+          "bn": "একই ছাঁচে বানানো দুটি কেক দেখতে একই ধরনের হতে পারে, কিন্তু তারা আলাদা কেক। Class হলো ছাঁচের ধারণা, আর প্রতিটি cake হলো আলাদা object—যদিও analogy-টি শুধু বোঝার সুবিধার জন্য।",
+          "en": "Two cakes can be made from the same mold but remain separate cakes. The class is like the mold concept, and each cake is a separate object—just an analogy to help understanding."
+        },
+        "jsCode": "const s1 = new Student('Rafi', 'CSE-101');\nconst s2 = new Student('Nila', 'CSE-102');\nconsole.log(s1.introduce()); // I am Rafi\nconsole.log(s2.introduce()); // I am Nila",
+        "whyItMatters": {
+          "bn": "Class ও object আলাদা করে বুঝলে memory, instance data এবং object collaboration নিয়ে পরের বিষয়গুলো সহজ হয়।",
+          "en": "Separating the ideas of class and object makes later topics such as instance data, memory, and object collaboration easier to understand."
+        },
+        "commonMistake": {
+          "bn": "একটি class-এর সব object-এর property value একই হবে—এমন নয়।",
+          "en": "Do not assume every object created from a class has identical property values."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: class বলে object কেমন হবে; object হলো সেই class-এর বাস্তব instance।",
+          "en": "Remember: a class describes what an object is like; an object is an actual instance."
+        }
+      },
+      {
+        "id": "p3-t3",
+        "number": 3,
+        "titleBn": "Properties, Attributes ও Methods কী?",
+        "titleEn": "What are properties, attributes, and methods?",
+        "rawTitle": "3. Properties, Attributes ও Methods কী? (What are properties, attributes, and methods?)",
+        "explanation": {
+          "bn": "Property বা attribute দিয়ে object-এর data বা বৈশিষ্ট্য প্রকাশ করা হয়। Method হলো object-এর সঙ্গে যুক্ত function, যা কোনো কাজ করে বা object-এর state ব্যবহার/পরিবর্তন করতে পারে। Language ও context অনুযায়ী property এবং attribute শব্দের ব্যবহার কিছুটা ভিন্ন হতে পারে; beginner পর্যায়ে দুটিকে object-এর data field বোঝাতে প্রায় কাছাকাছি অর্থে ব্যবহার করা হয়।",
+          "en": "Properties or attributes represent an object's data or characteristics. A method is a function associated with an object that performs an operation or reads/changes the object's state. The words property and attribute can vary by language and context; at beginner level, they are often used similarly for an object's data fields."
+        },
+        "realWorldExample": {
+          "bn": "একটি Car object-এর brand, color ও speed হলো properties; accelerate() ও brake() হলো methods। গাড়ির speed শুধু একটি সংখ্যা নয়—এটি গাড়ির বর্তমান state-ও প্রকাশ করে।",
+          "en": "For a Car object, brand, color, and speed are properties; accelerate() and brake() are methods. Speed is not just a number—it also represents the car's current state."
+        },
+        "jsCode": "class Car {\n  constructor(brand) {\n    this.brand = brand;\n    this.speed = 0;\n  }\n  accelerate() { this.speed += 10; }\n  brake() { this.speed = Math.max(0, this.speed - 10); }\n}",
+        "whyItMatters": {
+          "bn": "Data ও সেই data-র ওপর কাজের নিয়মকে সম্পর্কিত জায়গায় রাখলে code বোঝা ও পরিবর্তন করা সহজ হতে পারে।",
+          "en": "Keeping data and the operations related to it close together can make code easier to understand and change."
+        },
+        "commonMistake": {
+          "bn": "একটি method-এর নাম action বোঝানো উচিত; আর property-এর নাম data বা state বোঝানো উচিত।",
+          "en": "A method name should communicate an action; a property name should communicate data or state."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: property বলে object-এর কী আছে; method বলে object কী করতে পারে।",
+          "en": "Remember: a property tells what an object has; a method tells what it can do."
+        }
+      },
+      {
+        "id": "p3-t4",
+        "number": 4,
+        "titleBn": "State ও Behavior কী?",
+        "titleEn": "What are state and behavior?",
+        "rawTitle": "4. State ও Behavior কী? (What are state and behavior?)",
+        "explanation": {
+          "bn": "State হলো কোনো নির্দিষ্ট সময়ে object-এর data-এর অবস্থা বা মান। Behavior হলো object কী কাজ করতে পারে বা কোনো event-এর প্রতিক্রিয়ায় কীভাবে আচরণ করে। Method-এর মাধ্যমে behavior implement করা হয়; method state পড়তে বা পরিবর্তন করতে পারে।",
+          "en": "State is the values of an object's data at a particular moment. Behavior is what the object can do or how it responds to an event. Behavior is implemented through methods, which may read or change state."
+        },
+        "realWorldExample": {
+          "bn": "MusicPlayer-এর state হতে পারে isPlaying=true, volume=50 এবং currentTrack='Song A'। তার behavior হলো play(), pause() ও changeVolume()।",
+          "en": "A MusicPlayer's state may include isPlaying=true, volume=50, and currentTrack='Song A'. Its behaviors include play(), pause(), and changeVolume()."
+        },
+        "jsCode": "class MusicPlayer {\n  constructor() {\n    this.isPlaying = false;\n    this.volume = 50;\n  }\n  play() { this.isPlaying = true; }\n  pause() { this.isPlaying = false; }\n}",
+        "whyItMatters": {
+          "bn": "State ও behavior আলাদা করে ভাবলে object-এর দায়িত্ব ও valid transition design করা সহজ হয়।",
+          "en": "Separating state and behavior helps you design an object's responsibilities and valid state transitions."
+        },
+        "commonMistake": {
+          "bn": "সব state public করে দিলে অন্য code object-কে invalid অবস্থায় নিয়ে যেতে পারে।",
+          "en": "If all state is exposed publicly, other code may put the object into an invalid state."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: state হলো এখন object-এর অবস্থা; behavior হলো object কী করতে পারে।",
+          "en": "Remember: state is an object's current condition; behavior is what it can do."
+        }
+      },
+      {
+        "id": "p3-t5",
+        "number": 5,
+        "titleBn": "Constructor কী এবং কেন ব্যবহার হয়?",
+        "titleEn": "What is a constructor?",
+        "rawTitle": "5. Constructor কী এবং কেন ব্যবহার হয়? (What is a constructor?)",
+        "explanation": {
+          "bn": "Constructor হলো object তৈরি হওয়ার সময় চালানো বিশেষ initialization method। JavaScript class-এ constructor() দিয়ে initial property set করা যায় এবং প্রয়োজনীয় input নেওয়া যায়। Constructor-এর কাজ হলো object-কে ব্যবহারযোগ্য প্রাথমিক অবস্থায় তৈরি করা।",
+          "en": "A constructor is a special initialization method that runs when an object is created. In a JavaScript class, constructor() can set initial properties and accept required input. Its job is to create an object in a usable initial state."
+        },
+        "realWorldExample": {
+          "bn": "নতুন User তৈরি করার সময় name ও email লাগলে constructor সেই তথ্য নিয়ে object-এর শুরুতে সঠিক state সেট করতে পারে।",
+          "en": "If creating a new User requires a name and email, the constructor can accept that information and set the object's initial state."
+        },
+        "jsCode": "class User {\n  constructor(name, email) {\n    this.name = name;\n    this.email = email;\n    this.isActive = true;\n  }\n}\nconst user = new User('Asha', 'asha@example.com');",
+        "whyItMatters": {
+          "bn": "Object তৈরি হওয়ার সঙ্গে সঙ্গেই প্রয়োজনীয় data initialize করা যায়; ফলে পরে অসম্পূর্ণ object নিয়ে কাজ করার ঝুঁকি কমে।",
+          "en": "It initializes required data at creation time, reducing the risk of working with incomplete objects."
+        },
+        "commonMistake": {
+          "bn": "Constructor-এ অতিরিক্ত কাজ, network request বা অনেক business workflow ঢুকিয়ে ফেলো না। initialization সহজ ও predictable রাখা ভালো।",
+          "en": "Avoid putting excessive work, network requests, or complex business workflows in constructors. Keep initialization simple and predictable."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: constructor object-কে তার প্রাথমিক ব্যবহারযোগ্য অবস্থায় নিয়ে আসে।",
+          "en": "Remember: a constructor puts an object into its initial usable state."
+        }
+      },
+      {
+        "id": "p3-t6",
+        "number": 6,
+        "titleBn": "Instance ও Object Lifecycle কী?",
+        "titleEn": "What are an instance and object lifecycle?",
+        "rawTitle": "6. Instance ও Object Lifecycle কী? (What are an instance and object lifecycle?)",
+        "explanation": {
+          "bn": "Instance বলতে কোনো class থেকে তৈরি নির্দিষ্ট object-কে বোঝায়। Object lifecycle হলো object তৈরি হওয়া, ব্যবহার হওয়া, state পরিবর্তন হওয়া এবং আর প্রয়োজন না থাকলে system-এর memory management-এর আওতায় চলে যাওয়ার সামগ্রিক সময়কাল। JavaScript-এ garbage collector unreachable object-এর memory পরে reclaim করতে পারে; developer সাধারণত সরাসরি memory free করেন না।",
+          "en": "An instance is a specific object created from a class. An object's lifecycle covers its creation, use, state changes, and eventual handling by the system's memory management when it is no longer needed. In JavaScript, the garbage collector may reclaim memory for unreachable objects; developers generally do not free memory directly."
+        },
+        "realWorldExample": {
+          "bn": "তুমি new User() দিয়ে user instance তৈরি করলে, সেটি variable বা অন্য object-এর মাধ্যমে ব্যবহৃত হয়। পরে কোথাও থেকে আর reference না থাকলে garbage collector ভবিষ্যতে memory reclaim করতে পারে।",
+          "en": "When you create a user instance with new User(), it is used through a variable or another object. If no references to it remain, the garbage collector may reclaim its memory later."
+        },
+        "jsCode": "const user = new User('Asha', 'asha@example.com');\nconsole.log(user.name);\n// When no reachable references remain,\n// the garbage collector may reclaim memory.",
+        "whyItMatters": {
+          "bn": "Instance ও lifecycle বুঝলে memory, resource management এবং long-running application-এর সমস্যা বুঝতে সুবিধা হয়।",
+          "en": "Understanding instances and lifecycle helps with memory, resource management, and long-running application issues."
+        },
+        "commonMistake": {
+          "bn": "Variable scope শেষ হলেই সব object সঙ্গে সঙ্গে destroy হয়—এমন নয়; অন্য reference থাকলে object reachable থাকতে পারে।",
+          "en": "An object is not necessarily destroyed as soon as a variable leaves scope; other references may keep it reachable."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: instance হলো নির্দিষ্ট object; lifecycle হলো তার তৈরি থেকে আর প্রয়োজন না থাকা পর্যন্ত যাত্রা।",
+          "en": "Remember: an instance is a specific object; its lifecycle is the journey from creation until it is no longer needed."
+        }
+      },
+      {
+        "id": "p3-t7",
+        "number": 7,
+        "titleBn": "Object কীভাবে একে অপরের সঙ্গে যোগাযোগ করে?",
+        "titleEn": "How do objects communicate?",
+        "rawTitle": "7. Object কীভাবে একে অপরের সঙ্গে যোগাযোগ করে? (How do objects communicate?)",
+        "explanation": {
+          "bn": "একটি object অন্য object-এর method call করতে পারে, data pass করতে পারে বা কোনো interface/contract-এর মাধ্যমে কাজ করাতে পারে। এতে এক object অন্যটির internal implementation না জেনেও প্রয়োজনীয় কাজ ব্যবহার করতে পারে। ভালো design-এ communication-এর নিয়ম পরিষ্কার থাকে এবং অপ্রয়োজনীয় dependency কমানো হয়।",
+          "en": "One object can call another object's method, pass data, or ask it to perform work through an interface or contract. This allows one object to use another's capability without knowing its internal implementation. Good design keeps communication rules clear and avoids unnecessary dependencies."
+        },
+        "realWorldExample": {
+          "bn": "OrderService order তৈরি করার পর EmailService-কে confirmation পাঠাতে বলতে পারে। OrderService-এর কাজ email কীভাবে পাঠানো হয় তা জানা নয়; তার প্রয়োজন শুধু notification capability।",
+          "en": "After creating an order, OrderService may ask EmailService to send a confirmation. OrderService does not need to know how email is delivered; it only needs a notification capability."
+        },
+        "jsCode": "class EmailService {\n  send(to, message) {\n    return `Sent to ${to}: ${message}`;\n  }\n}\nclass OrderService {\n  constructor(notifier) { this.notifier = notifier; }\n  confirm(order) {\n    return this.notifier.send(order.email, 'Order confirmed');\n  }\n}",
+        "whyItMatters": {
+          "bn": "Object communication বুঝলে dependency, coupling, interface এবং dependency injection-এর মতো advanced topic শেখা সহজ হয়।",
+          "en": "Understanding object communication prepares you for advanced topics such as dependencies, coupling, interfaces, and dependency injection."
+        },
+        "commonMistake": {
+          "bn": "একটি object যেন অন্য object-এর private/internal detail-এর ওপর অকারণে নির্ভর না করে।",
+          "en": "An object should not unnecessarily depend on another object's private or internal details."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: object একা সব কাজ করে না; তারা নির্দিষ্ট contract মেনে একে অপরের সহযোগিতা নেয়।",
+          "en": "Remember: objects do not do everything alone; they collaborate through clear contracts."
+        }
+      },
+      {
+        "id": "p3-t8",
+        "number": 8,
+        "titleBn": "OOP-এর basic concepts শেখার পর পরের ধাপ কী?",
+        "titleEn": "What comes after the fundamentals?",
+        "rawTitle": "8. OOP-এর basic concepts শেখার পর পরের ধাপ কী? (What comes after the fundamentals?)",
+        "explanation": {
+          "bn": "Class, object, property, method, state, behavior ও constructor বোঝার পর Four Pillars শেখা উচিত: Encapsulation, Abstraction, Inheritance এবং Polymorphism। এরপর object relationships, composition, coupling/cohesion, SOLID এবং design patterns শেখা যায়। এই ক্রমে গেলে প্রতিটি advanced principle-এর পেছনের প্রয়োজন বোঝা সহজ হয়।",
+          "en": "After understanding classes, objects, properties, methods, state, behavior, and constructors, the next step is the Four Pillars: Encapsulation, Abstraction, Inheritance, and Polymorphism. Then move to object relationships, composition, coupling/cohesion, SOLID, and design patterns. This sequence makes the motivation behind advanced principles easier to understand."
+        },
+        "realWorldExample": {
+          "bn": "একটি building-এর foundation না বুঝে interior design শেখা যেমন কঠিন, তেমনি object কীভাবে তৈরি ও কাজ করে না বুঝে SOLID বা design patterns শেখা মুখস্থবিদ্যায় পরিণত হতে পারে।",
+          "en": "Learning interior design without understanding a building's foundation is difficult. Similarly, learning SOLID or design patterns without understanding objects can turn into memorization."
+        },
+        "jsCode": "// Next step preview: encapsulation protects valid state\nclass Wallet {\n  #balance = 0;\n  deposit(amount) {\n    if (amount > 0) this.#balance += amount;\n  }\n  getBalance() { return this.#balance; }\n}",
+        "whyItMatters": {
+          "bn": "Foundation পরিষ্কার থাকলে পরের principle-গুলো বাস্তব সমস্যার সমাধান হিসেবে বোঝা যায়, শুধু definition হিসেবে নয়।",
+          "en": "With a strong foundation, later principles become solutions to real problems rather than definitions to memorize."
+        },
+        "commonMistake": {
+          "bn": "Four Pillars-এর নাম মুখস্থ করে সরাসরি design pattern-এ চলে যেও না; প্রতিটি ধারণার প্রয়োজন ও trade-off বুঝে নাও।",
+          "en": "Do not memorize the Four Pillars and jump straight to design patterns; understand the purpose and trade-offs of each concept."
+        },
+        "takeaway": {
+          "bn": "মনে রাখবে: আগে object বুঝো, তারপর object design-এর principle শেখো।",
+          "en": "Remember: understand objects first, then learn the principles for designing them."
+        }
+      }
+    ],
+    "quickRevisionHeading": "Part 03 — Quick Revision",
+    "quickRevision": {
+      "bn": [
+        "Class হলো blueprint; object হলো নির্দিষ্ট instance।",
+        "Properties/attributes data প্রকাশ করে; methods কাজ বা behavior প্রকাশ করে।",
+        "State হলো object-এর বর্তমান data; behavior হলো তার কাজ ও প্রতিক্রিয়া।",
+        "Constructor object-এর initial state তৈরি করে।",
+        "Object অন্য object-এর method বা contract ব্যবহার করে collaborate করতে পারে।",
+        "এই foundation-এর পর Four Pillars শেখা হবে পরবর্তী logical step।"
+      ]
+    },
+    "discussionHeading": "Discussion Questions",
+    "discussionQuestions": {
+      "bn": [
+        "একটি Student object-এর সম্ভাব্য তিনটি property ও দুটি method কী হতে পারে?",
+        "একটি object-এর state invalid হয়ে গেলে কী ধরনের bug তৈরি হতে পারে?",
+        "OrderService কেন সরাসরি email পাঠানোর implementation-এর ওপর নির্ভর না করাই ভালো?"
+      ]
+    }
+  }
+]
