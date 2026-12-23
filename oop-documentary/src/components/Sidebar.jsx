@@ -29,13 +29,19 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
     setSearchQuery,
     mobileMenuOpen,
     setMobileMenuOpen,
+    revisionChecks,
     t,
   } = useApp();
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const filteredTopics = useMemo(() => {
-    if (!activePart || activePart.isDesignPatternsCatalog || activePart.isArchitectureGuide) {
+    if (
+      !activePart ||
+      activePart.isDesignPatternsCatalog ||
+      activePart.isArchitectureGuide ||
+      activePart.isStructuredGuide
+    ) {
       return [];
     }
     if (!normalizedQuery) return activePart.topics;
@@ -107,6 +113,7 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
       />
 
       <aside
+        id="doc-sidebar"
         className={`sidebar-desktop ${mobileMenuOpen ? 'mobile-open' : ''}`}
         aria-label="Documentary navigation"
       >
@@ -167,6 +174,8 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
               ? `${part.patterns.length} ${t.patternsCountSuffix}`
               : part.isArchitectureGuide
               ? t.archCountLabel
+              : part.isStructuredGuide
+              ? `${part.sections.length} ${t.guideSectionsSuffix}`
               : `${part.topics.length} ${t.topicsCountSuffix}`;
             return (
               <button
@@ -252,6 +261,36 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
                 </div>
               ))
             )}
+          </div>
+        ) : activePart.isStructuredGuide ? (
+          <div className="sidebar-topics-list">
+            {activePart.sections
+              .filter((sec) => {
+                if (!normalizedQuery) return true;
+                return `${sec.shortLabel.bn} ${sec.shortLabel.en} ${sec.title.bn} ${sec.title.en}`
+                  .toLowerCase()
+                  .includes(normalizedQuery);
+              })
+              .map((sec) => {
+                const done = Boolean(revisionChecks[`${activePart.id}-sec-${sec.id}`]);
+                return (
+                  <a
+                    key={sec.id}
+                    href={`#${sec.id}`}
+                    className={`sidebar-topic-link ${activeSectionId === sec.id ? 'active' : ''}`}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <span className="sidebar-topic-num">
+                      {done ? (
+                        <CheckCircle2 size={13} style={{ color: 'var(--semantic-success)' }} />
+                      ) : (
+                        String(sec.partNumber).padStart(2, '0')
+                      )}
+                    </span>
+                    <span>{sec.shortLabel[lang]}</span>
+                  </a>
+                );
+              })}
           </div>
         ) : activePart.isArchitectureGuide ? (
           <div className="sidebar-topics-list">

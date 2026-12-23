@@ -5,6 +5,7 @@ import { PARTS_46_META_EN, TOPICS_46_META } from './parts46EnAndMeta.js';
 import { PART_05_DATA } from './part05Data.js';
 import { PART_07_DATA } from './patterns/index.js';
 import { PART_08_DATA } from './part08ArchitectureData.js';
+import { PART_09_DATA } from './nestjs/index.js';
 
 function estimateMinutes(topics) {
   const wordCount = topics.reduce((acc, topic) => {
@@ -233,4 +234,5 @@ export const PARTS = [
   buildPart46(part06Raw),
   PART_07_DATA,
   PART_08_DATA,
+  PART_09_DATA,
 ];

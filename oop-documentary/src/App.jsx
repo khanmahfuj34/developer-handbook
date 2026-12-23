@@ -18,9 +18,10 @@ import { PartNavigation } from './components/PartNavigation.jsx';
 import { DesignPatternsCatalog } from './components/patterns/DesignPatternsCatalog.jsx';
 import { PatternDetailView } from './components/patterns/PatternDetailView.jsx';
 import { ArchitectureView } from './components/architecture/ArchitectureView.jsx';
+import { StructuredGuideView } from './components/guide/StructuredGuideView.jsx';
 
 function DocumentaryShell() {
-  const { isHome, activePart, activePartId, activePattern, activePatternSlug, t } = useApp();
+  const { isHome, sidebarCollapsed, activePart, activePartId, activePattern, activePatternSlug, t } = useApp();
   const viewKey = isHome ? 'home' : `${activePartId}:${activePatternSlug || 'overview'}`;
   const progress = useReadingProgress(viewKey);
 
@@ -45,7 +46,7 @@ function DocumentaryShell() {
 
   const sectionIds = useMemo(() => {
     if (isHome) {
-      return ['hub-path', 'hub-categories', 'hub-upcoming'];
+      return ['learning-tracks', 'learning-journey', 'featured-tutorials', 'about-hub'];
     }
     if (activePart.isDesignPatternsCatalog) {
       if (activePattern) {
@@ -76,6 +77,9 @@ function DocumentaryShell() {
         'arch-conclusion',
         'arch-glossary',
       ];
+    }
+    if (activePart.isStructuredGuide) {
+      return ['guide-overview', ...activePart.sections.map((s) => s.id)];
     }
 
     const ids = ['outcomes', ...activePart.topics.map((topic) => topic.id)];
@@ -138,8 +142,8 @@ function DocumentaryShell() {
       <ReadingProgressBar progress={progress} />
       <Header progress={progress} />
 
-      <div className={`app-shell ${isHome ? 'home-layout' : ''}`}>
-        <Sidebar activeSectionId={activeSectionId} onExpandTopic={handleExpandTopic} />
+      <div className={`app-shell ${isHome ? 'home-layout' : sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
+        {!isHome && <Sidebar activeSectionId={activeSectionId} onExpandTopic={handleExpandTopic} />}
 
         <main id="main-content" key={viewKey} className={`main-content ${isHome ? 'home-main' : ''}`}>
           {isHome ? (
@@ -177,6 +181,15 @@ function DocumentaryShell() {
                 onExpandTopic={handleExpandTopic}
               />
               <ArchitectureView />
+              <PartNavigation />
+            </>
+          ) : activePart.isStructuredGuide ? (
+            <>
+              <MobileTableOfContents
+                activeSectionId={activeSectionId}
+                onExpandTopic={handleExpandTopic}
+              />
+              <StructuredGuideView />
               <PartNavigation />
             </>
           ) : (

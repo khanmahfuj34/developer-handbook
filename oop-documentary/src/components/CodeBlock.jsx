@@ -5,8 +5,13 @@ import { useApp } from '../context/AppContext.jsx';
 
 const LANG_LABELS = {
   javascript: 'JavaScript',
+  typescript: 'TypeScript',
   c: 'C',
   php: 'PHP',
+  sql: 'SQL',
+  json: 'JSON',
+  tree: 'Structure',
+  http: 'HTTP',
 };
 
 export function CodeBlock({ code, language = 'javascript', title }) {

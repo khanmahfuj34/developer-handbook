@@ -3,78 +3,61 @@ import {
   ArrowRight,
   Blocks,
   Compass,
-  Container,
-  Cpu,
-  Database,
   Landmark,
-  Layout,
-  Lock,
+  Layers,
   Server,
-  Shield,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext.jsx';
 
 const ICON_MAP = {
   blocks: Blocks,
-  landmark: Landmark,
-  shield: Shield,
+  shield: Layers,
   compass: Compass,
-  database: Database,
+  landmark: Landmark,
   server: Server,
-  layout: Layout,
-  container: Container,
-  cpu: Cpu,
-  lock: Lock,
 };
 
 export function CategoryCard({ category }) {
   const { lang, navigateToTarget, t } = useApp();
   const Icon = ICON_MAP[category.icon] || Blocks;
-  const isPlanned = category.status === 'planned';
+  const previewTopics = category.topics.slice(0, 3);
 
   return (
-    <article className={`category-card ${isPlanned ? 'is-planned' : ''}`}>
-      <div className="category-card-head">
-        <div className="category-icon-wrap" aria-hidden="true">
-          <Icon size={18} />
-        </div>
-        <span className={`category-meta-pill tabular ${isPlanned ? 'planned' : ''}`}>
-          {category.meta[lang]}
-        </span>
+    <article className="track-card">
+      <div className="track-card-top">
+        <Icon size={22} strokeWidth={1.75} className="track-card-icon" aria-hidden="true" />
+        <span className="track-level-label">{category.level[lang]}</span>
       </div>
 
-      <h3 className="category-card-title">{category.title[lang]}</h3>
-      <p className="category-card-desc">{category.description[lang]}</p>
+      <h3 className="track-card-title">{category.title[lang]}</h3>
+      <p className="track-card-desc">{category.description[lang]}</p>
 
-      <ul className="category-topic-list">
-        {category.topics.map((topic, idx) => (
+      <ul className="track-topic-list">
+        {previewTopics.map((topic, idx) => (
           <li key={idx}>
-            {isPlanned ? (
-              <span className="category-topic-static">{topic.label[lang]}</span>
-            ) : (
-              <button
-                type="button"
-                className="category-topic-btn"
-                onClick={() => navigateToTarget(topic.target)}
-              >
-                <span>{topic.label[lang]}</span>
-                <ArrowRight size={13} aria-hidden="true" />
-              </button>
-            )}
+            <button
+              type="button"
+              className="track-topic-btn"
+              onClick={() => navigateToTarget(topic.target)}
+            >
+              <span>{topic.label[lang]}</span>
+            </button>
           </li>
         ))}
       </ul>
 
-      {!isPlanned && (
+      <div className="track-card-footer">
+        <span className="track-meta tabular">{category.meta[lang]}</span>
         <button
           type="button"
-          className="category-explore-btn"
+          className="track-open-btn"
           onClick={() => navigateToTarget(category.primaryTarget)}
+          aria-label={`${t.hubOpenTrackBtn}: ${category.title[lang]}`}
         >
-          <span>{t.hubExploreBtn}</span>
-          <ArrowRight size={15} aria-hidden="true" />
+          <span>{t.hubOpenTrackBtn}</span>
+          <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
         </button>
-      )}
+      </div>
     </article>
   );
 }

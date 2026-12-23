@@ -40,6 +40,16 @@ function buildTocItems(activePart, activePattern, lang, t) {
     ];
   }
 
+  if (activePart.isStructuredGuide) {
+    return [
+      { id: 'guide-overview', label: t.tocOverview },
+      ...activePart.sections.map((s) => ({
+        id: s.id,
+        label: s.shortLabel[lang],
+      })),
+    ];
+  }
+
   const items = [
     {
       id: 'outcomes',

@@ -8,6 +8,7 @@ const AppContext = createContext(null);
 const STORAGE_KEYS = {
   lang: 'oop_doc_lang',
   theme: 'oop_doc_theme',
+  sidebarCollapsed: 'oop_doc_sidebar_collapsed',
   checks: 'oop_doc_revision_checks_v1',
   notes: 'oop_doc_discussion_notes_v1',
 };
@@ -68,6 +69,10 @@ export function AppProvider({ children }) {
   const [activePatternSlug, setActivePatternSlugState] = useState(getInitialPatternSlug);
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    const saved = readStorage(STORAGE_KEYS.sidebarCollapsed, '0');
+    return saved === '1';
+  });
 
   const [revisionChecks, setRevisionChecks] = useState(() =>
     readJsonStorage(STORAGE_KEYS.checks, {})
@@ -105,6 +110,16 @@ export function AppProvider({ children }) {
 
   const toggleTheme = useCallback(() => {
     setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  const toggleSidebarCollapsed = useCallback(() => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(STORAGE_KEYS.sidebarCollapsed, next ? '1' : '0');
+      } catch {}
+      return next;
+    });
   }, []);
 
   const goHome = useCallback((scrollToTop = true) => {
@@ -275,6 +290,11 @@ export function AppProvider({ children }) {
       if (part.capstone?.items?.en) {
         part.capstone.items.en.forEach((_, idx) => keys.push(`part-08-cap-${idx}`));
       }
+      if (part.isStructuredGuide) {
+        part.sections?.forEach((s) => keys.push(`${part.id}-sec-${s.id}`));
+        part.roadmap?.phases?.forEach((p) => keys.push(`${part.id}-phase-${p.phase}`));
+        part.project?.features?.en?.forEach((_, idx) => keys.push(`${part.id}-feat-${idx}`));
+      }
     }
     const completedCount = keys.filter((k) => Boolean(revisionChecks[k])).length;
     const totalCount = keys.length;
@@ -306,6 +326,8 @@ export function AppProvider({ children }) {
       setSearchQuery,
       mobileMenuOpen,
       setMobileMenuOpen,
+      sidebarCollapsed,
+      toggleSidebarCollapsed,
       revisionChecks,
       toggleRevisionCheck,
       resetPartRevision,
@@ -332,6 +354,8 @@ export function AppProvider({ children }) {
       navigateToTarget,
       searchQuery,
       mobileMenuOpen,
+      sidebarCollapsed,
+      toggleSidebarCollapsed,
       revisionChecks,
       toggleRevisionCheck,
       resetPartRevision,

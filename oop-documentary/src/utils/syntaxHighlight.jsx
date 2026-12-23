@@ -7,6 +7,13 @@ const JS_KEYWORDS = new Set([
   'typeof', 'instanceof', 'import', 'export', 'default', 'async', 'await', 'static', 'get', 'set',
 ]);
 
+const TS_KEYWORDS = new Set([
+  ...JS_KEYWORDS,
+  'interface', 'type', 'implements', 'readonly', 'private', 'public', 'protected',
+  'abstract', 'enum', 'namespace', 'as', 'from', 'void', 'string', 'number', 'boolean',
+  'any', 'unknown', 'never', 'declare', 'module', 'override', 'keyof',
+]);
+
 const C_KEYWORDS = new Set([
   'struct', 'typedef', 'const', 'static', 'extern', 'void', 'int', 'double', 'float',
   'char', 'bool', 'size_t', 'long', 'short', 'unsigned', 'signed', 'if', 'else',
@@ -23,17 +30,53 @@ const PHP_KEYWORDS = new Set([
   'echo', 'enum', 'declare', 'strict_types', 'InvalidArgumentException', 'RuntimeException',
 ]);
 
+const SQL_KEYWORDS = new Set([
+  'SELECT', 'INSERT', 'INTO', 'VALUES', 'UPDATE', 'DELETE', 'FROM', 'WHERE', 'AND', 'OR',
+  'ORDER', 'BY', 'LIMIT', 'JOIN', 'INNER', 'LEFT', 'RIGHT', 'ON', 'AS', 'CREATE', 'TABLE',
+  'NULL', 'NOT', 'TRUE', 'FALSE', 'SET', 'GROUP', 'HAVING', 'DISTINCT', 'ASC', 'DESC',
+]);
+
+const HTTP_METHODS = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']);
+
 const TOKEN_PATTERNS = {
   javascript:
     /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#[A-Za-z_]\w*|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b(?=\s*\()|\b[A-Za-z_]\w*\b|[{}()[\].,;:+\-*/%=<>!&|?]+)/g,
+  typescript:
+    /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|@[A-Za-z_]\w*|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b(?=\s*\()|\b[A-Za-z_]\w*\b|[{}()[\].,;:+\-*/%=<>!&|?]+)/g,
   c:
     /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|^\s*#\s*[a-z]+(?:[^\n]*)?|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?f?\b|\b[A-Za-z_]\w*\b(?=\s*\()|\b[A-Za-z_]\w*\b|[{}()[\].,;:+\-*/%=<>!&|?]+)/gm,
   php:
     /(<\?php|\?>|\/\/[^\n]*|\/\*[\s\S]*?\*\/|#(?!\[)[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\$[A-Za-z_]\w*|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b(?=\s*\()|\b[A-Za-z_]\w*\b|[{}()[\].,;:+\-*/%=<>!&|?@\\]+)/g,
+  sql:
+    /(--[^\n]*|'(?:''|[^'])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b|[().,;=<>!+\-*/]+)/g,
+  json:
+    /("(?:\\.|[^"\\])*"|\b(?:true|false|null)\b|-?\b\d+(?:\.\d+)?\b|[{}\[\]:,]+)/g,
 };
 
-function classifyToken(token, language) {
+function classifyToken(token, language, rest) {
   if (!token) return null;
+
+  if (language === 'json') {
+    if (token.startsWith('"')) {
+      return /^\s*:/.test(rest) ? 'tok-var' : 'tok-str';
+    }
+    if (token === 'true' || token === 'false' || token === 'null') {
+      return 'tok-kw';
+    }
+    if (/^-?\d/.test(token)) {
+      return 'tok-num';
+    }
+    return 'tok-op';
+  }
+
+  if (language === 'sql') {
+    if (token.startsWith('--')) return 'tok-cm';
+    if (token.startsWith("'")) return 'tok-str';
+    if (/^\d+(?:\.\d+)?$/.test(token)) return 'tok-num';
+    if (SQL_KEYWORDS.has(token.toUpperCase())) return 'tok-kw';
+    if (/^[().,;=<>!+\-*/]+$/.test(token)) return 'tok-op';
+    return null;
+  }
 
   if (language === 'php' && (token === '<?php' || token === '?>')) {
     return 'tok-tag';
@@ -46,6 +89,9 @@ function classifyToken(token, language) {
   }
   if (language === 'php' && token.startsWith('#') && !token.startsWith('#[')) {
     return 'tok-cm';
+  }
+  if (language === 'typescript' && /^@[A-Za-z_]\w*$/.test(token)) {
+    return 'tok-preproc';
   }
   if (token.startsWith('"') || token.startsWith("'") || token.startsWith('`')) {
     return 'tok-str';
@@ -61,7 +107,13 @@ function classifyToken(token, language) {
   }
 
   const kwSet =
-    language === 'c' ? C_KEYWORDS : language === 'php' ? PHP_KEYWORDS : JS_KEYWORDS;
+    language === 'c'
+      ? C_KEYWORDS
+      : language === 'php'
+      ? PHP_KEYWORDS
+      : language === 'typescript'
+      ? TS_KEYWORDS
+      : JS_KEYWORDS;
 
   if (kwSet.has(token)) {
     return 'tok-kw';
@@ -75,8 +127,8 @@ function classifyToken(token, language) {
   return null;
 }
 
-export function highlightLine(line, language, lineIdx) {
-  const regex = new RegExp(TOKEN_PATTERNS[language]?.source || TOKEN_PATTERNS.javascript.source, 'g');
+function highlightTreeLine(line, lineIdx) {
+  const regex = /([│├└─]+|#[^\n]*|[A-Za-z0-9._-]+\/)/g;
   const nodes = [];
   let lastIndex = 0;
   let match;
@@ -87,11 +139,77 @@ export function highlightLine(line, language, lineIdx) {
       nodes.push(line.slice(lastIndex, match.index));
     }
     const token = match[0];
-    let cls = classifyToken(token, language);
+    let cls = 'tok-type';
+    if (/^[│├└─]+$/.test(token)) cls = 'tok-cm';
+    else if (token.startsWith('#')) cls = 'tok-cm';
+    nodes.push(
+      <span key={`${lineIdx}-${tokenIdx++}`} className={cls}>
+        {token}
+      </span>
+    );
+    lastIndex = regex.lastIndex;
+  }
 
-    // Highlight function/method call names cleanly when not already a keyword or type
-    if (!cls && /^[A-Za-z_]\w*$/.test(token)) {
-      const rest = line.slice(regex.lastIndex);
+  if (lastIndex < line.length) {
+    nodes.push(line.slice(lastIndex));
+  }
+  return nodes.length > 0 ? nodes : ' ';
+}
+
+function highlightHttpLine(line, lineIdx) {
+  const trimmed = line.trim();
+  const match = /^([A-Z]+)(\s+)(\S+)(.*)$/.exec(trimmed);
+  if (match && HTTP_METHODS.has(match[1])) {
+    return [
+      <span key={`${lineIdx}-m`} className="tok-kw">
+        {match[1]}
+      </span>,
+      match[2],
+      <span key={`${lineIdx}-u`} className="tok-str">
+        {match[3]}
+      </span>,
+      match[4],
+    ];
+  }
+  const headerMatch = /^([A-Za-z-]+)(:\s*)(.*)$/.exec(line);
+  if (headerMatch) {
+    return [
+      <span key={`${lineIdx}-hk`} className="tok-var">
+        {headerMatch[1]}
+      </span>,
+      <span key={`${lineIdx}-hc`} className="tok-op">
+        {headerMatch[2]}
+      </span>,
+      headerMatch[3],
+    ];
+  }
+  return line || ' ';
+}
+
+export function highlightLine(line, language, lineIdx) {
+  if (language === 'tree') {
+    return highlightTreeLine(line, lineIdx);
+  }
+  if (language === 'http') {
+    return highlightHttpLine(line, lineIdx);
+  }
+
+  const pattern = TOKEN_PATTERNS[language] || TOKEN_PATTERNS.javascript;
+  const regex = new RegExp(pattern.source, 'g');
+  const nodes = [];
+  let lastIndex = 0;
+  let match;
+  let tokenIdx = 0;
+
+  while ((match = regex.exec(line)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(line.slice(lastIndex, match.index));
+    }
+    const token = match[0];
+    const rest = line.slice(regex.lastIndex);
+    let cls = classifyToken(token, language, rest);
+
+    if (!cls && language !== 'json' && language !== 'sql' && /^[A-Za-z_]\w*$/.test(token)) {
       if (/^\s*\(/.test(rest)) {
         cls = 'tok-fn';
       }
