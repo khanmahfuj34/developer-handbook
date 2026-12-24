@@ -120,6 +120,8 @@ async function verifyHtmlFiles() {
 }
 
 async function verifySitemapAndRobots() {
+  assert.equal(PUBLIC_SEO_ROUTES.length, 34, `Expected 34 canonical routes, got ${PUBLIC_SEO_ROUTES.length}`);
+
   const sitemap = await fs.readFile(path.join(DIST_DIR, 'sitemap.xml'), 'utf8');
   assert.ok(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>'), 'Bad XML header');
   assert.ok(sitemap.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'), 'Bad urlset');
@@ -128,10 +130,43 @@ async function verifySitemapAndRobots() {
   assert.equal(locs.length, PUBLIC_SEO_ROUTES.length, 'Sitemap URL count mismatch');
   assert.equal(new Set(locs).size, locs.length, 'Duplicate URLs in sitemap');
 
+  const forbidden = [
+    '/oop-foundation/',
+    '/oop-ai-era/',
+    '/oop-core-fundamentals/',
+    '/oop-four-pillars/',
+    '/oop-relationships/',
+    '/solid-principles/',
+  ];
+
   for (const loc of locs) {
     assert.ok(loc.startsWith(`${SITE_URL}/`), `Non-canonical origin in sitemap: ${loc}`);
     assert.ok(!loc.includes('?'), `Query parameter found in sitemap: ${loc}`);
     assert.ok(!loc.includes('404'), `404 URL found in sitemap: ${loc}`);
+    const pathname = new URL(loc).pathname;
+    for (const bad of forbidden) {
+      assert.notEqual(pathname, bad, `Forbidden/redirected URL found in sitemap: ${loc}`);
+    }
+  }
+
+  const redirects = await fs.readFile(path.join(DIST_DIR, '_redirects'), 'utf8');
+  assert.ok(!redirects.includes('/* /index.html'), '_redirects must not contain wildcard SPA loop rule');
+  const expectedRedirects = [
+    '/oop-foundation /oop/foundation/ 301',
+    '/oop-foundation/ /oop/foundation/ 301',
+    '/oop-ai-era /oop/ai-era/ 301',
+    '/oop-ai-era/ /oop/ai-era/ 301',
+    '/oop-core-fundamentals /oop/core-fundamentals/ 301',
+    '/oop-core-fundamentals/ /oop/core-fundamentals/ 301',
+    '/oop-four-pillars /oop/four-pillars/ 301',
+    '/oop-four-pillars/ /oop/four-pillars/ 301',
+    '/oop-relationships /oop/relationships/ 301',
+    '/oop-relationships/ /oop/relationships/ 301',
+    '/solid-principles /oop/solid-principles/ 301',
+    '/solid-principles/ /oop/solid-principles/ 301',
+  ];
+  for (const rule of expectedRedirects) {
+    assert.ok(redirects.includes(rule), `Missing 301 redirect rule: ${rule}`);
   }
 
   const robots = await fs.readFile(path.join(DIST_DIR, 'robots.txt'), 'utf8');
@@ -142,7 +177,7 @@ async function verifySitemapAndRobots() {
     'robots.txt missing canonical Sitemap line'
   );
 
-  return { sitemapUrls: locs.length };
+  return { sitemapUrls: locs.length, redirectRules: expectedRedirects.length };
 }
 
 async function verifyStaticServerResponses() {
@@ -170,8 +205,13 @@ async function verifyStaticServerResponses() {
 
   const tests = [
     { path: '/', status: 200, contains: 'Dev Knowledge Hub' },
-    { path: '/oop-foundation/', status: 200, contains: 'OOP Fundamentals' },
-    { path: '/solid-principles/', status: 200, contains: 'SOLID Principles' },
+    { path: '/oop/', status: 200, contains: 'OOP &amp; SOLID Principles' },
+    { path: '/oop/foundation/', status: 200, contains: 'OOP Fundamentals' },
+    { path: '/oop/ai-era/', status: 200, contains: 'OOP' },
+    { path: '/oop/core-fundamentals/', status: 200, contains: 'OOP Core Fundamentals' },
+    { path: '/oop/four-pillars/', status: 200, contains: 'Four Pillars' },
+    { path: '/oop/relationships/', status: 200, contains: 'OOP Relationships' },
+    { path: '/oop/solid-principles/', status: 200, contains: 'SOLID Principles' },
     { path: '/design-patterns/', status: 200, contains: '22 Software Design Patterns' },
     { path: '/design-patterns/factory-method/', status: 200, contains: 'Factory Method Pattern' },
     { path: '/software-architecture/', status: 200, contains: 'Software Architecture' },
@@ -179,6 +219,7 @@ async function verifyStaticServerResponses() {
     { path: '/sitemap.xml', status: 200, contains: '<urlset' },
     { path: '/robots.txt', status: 200, contains: 'Sitemap:' },
     { path: '/og-image.png', status: 200 },
+    { path: '/laravel-architecture/', status: 200, contains: 'Laravel 13 Complete Architecture' },
     { path: '/non-existent-route-check/', status: 404, contains: 'noindex, follow' },
   ];
 

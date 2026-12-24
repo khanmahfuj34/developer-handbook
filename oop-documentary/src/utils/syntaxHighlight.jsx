@@ -186,12 +186,119 @@ function highlightHttpLine(line, lineIdx) {
   return line || ' ';
 }
 
+function highlightBladeLine(line, lineIdx) {
+  const regex = /(@[A-Za-z_]+|\{\{|\}\}|<\/?[A-Za-z0-9-]+|>|\$[A-Za-z_]\w*)/g;
+  const nodes = [];
+  let lastIndex = 0;
+  let match;
+  let tokenIdx = 0;
+
+  while ((match = regex.exec(line)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(line.slice(lastIndex, match.index));
+    }
+    const token = match[0];
+    let cls = 'tok-tag';
+    if (token.startsWith('@')) cls = 'tok-kw';
+    else if (token === '{{' || token === '}}') cls = 'tok-op';
+    else if (token.startsWith('$')) cls = 'tok-var';
+    nodes.push(
+      <span key={`${lineIdx}-${tokenIdx++}`} className={cls}>
+        {token}
+      </span>
+    );
+    lastIndex = regex.lastIndex;
+  }
+
+  if (lastIndex < line.length) {
+    nodes.push(line.slice(lastIndex));
+  }
+  return nodes.length > 0 ? nodes : ' ';
+}
+
+function highlightBashLine(line, lineIdx) {
+  const trimmed = line.trim();
+  if (trimmed.startsWith('#')) {
+    return [
+      <span key={`${lineIdx}-cm`} className="tok-cm">
+        {line}
+      </span>,
+    ];
+  }
+  const regex = /(#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|--?[A-Za-z0-9_-]+|\b(?:php|artisan|composer|npm|cd|sudo)\b)/g;
+  const nodes = [];
+  let lastIndex = 0;
+  let match;
+  let tokenIdx = 0;
+
+  while ((match = regex.exec(line)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(line.slice(lastIndex, match.index));
+    }
+    const token = match[0];
+    let cls = 'tok-kw';
+    if (token.startsWith('#')) cls = 'tok-cm';
+    else if (token.startsWith('"') || token.startsWith("'")) cls = 'tok-str';
+    else if (token.startsWith('-')) cls = 'tok-op';
+    nodes.push(
+      <span key={`${lineIdx}-${tokenIdx++}`} className={cls}>
+        {token}
+      </span>
+    );
+    lastIndex = regex.lastIndex;
+  }
+
+  if (lastIndex < line.length) {
+    nodes.push(line.slice(lastIndex));
+  }
+  return nodes.length > 0 ? nodes : ' ';
+}
+
+function highlightEnvLine(line, lineIdx) {
+  const trimmed = line.trim();
+  if (!trimmed || trimmed.startsWith('#')) {
+    return trimmed.startsWith('#') ? (
+      <span key={`${lineIdx}-cm`} className="tok-cm">
+        {line}
+      </span>
+    ) : (
+      ' '
+    );
+  }
+  const match = /^([A-Za-z_][A-Za-z0-9_]*)(=)(.*)$/.exec(line);
+  if (!match) return line;
+  const val = match[3];
+  let valCls = 'tok-str';
+  if (/^(true|false|null)$/i.test(val.trim())) valCls = 'tok-kw';
+  else if (/^-?\d+(?:\.\d+)?$/.test(val.trim())) valCls = 'tok-num';
+  return [
+    <span key={`${lineIdx}-k`} className="tok-var">
+      {match[1]}
+    </span>,
+    <span key={`${lineIdx}-eq`} className="tok-op">
+      {match[2]}
+    </span>,
+    <span key={`${lineIdx}-v`} className={valCls}>
+      {val}
+    </span>,
+  ];
+}
+
 export function highlightLine(line, language, lineIdx) {
   if (language === 'tree') {
     return highlightTreeLine(line, lineIdx);
   }
   if (language === 'http') {
     return highlightHttpLine(line, lineIdx);
+  }
+  if (language === 'blade') {
+    return highlightBladeLine(line, lineIdx);
+  }
+  if (language === 'bash') {
+    return highlightBashLine(line, lineIdx);
+  }
+  if (language === 'env') {
+    return highlightEnvLine(line, lineIdx);
   }
 
   const pattern = TOKEN_PATTERNS[language] || TOKEN_PATTERNS.javascript;

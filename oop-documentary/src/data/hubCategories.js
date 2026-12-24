@@ -1,102 +1,57 @@
 import { PARTS } from './documentaryData.js';
-import { ALL_DESIGN_PATTERNS } from './patterns/index.js';
+import { ALL_DESIGN_PATTERNS } from '../topics/design-patterns/data/index.js';
+import { LARAVEL_UPCOMING_TOPIC } from '../topics/laravel-architecture/meta.js';
 
 export const KNOWLEDGE_AREAS = [
   {
-    id: 'programming',
-    icon: 'code',
+    id: 'oop-solid',
+    icon: 'blocks',
     status: 'active',
-    title: { bn: 'প্রোগ্রামিং ও সিএস', en: 'Programming & CS' },
+    title: { bn: 'OOP ও SOLID Principles', en: 'OOP & SOLID Principles' },
     desc: {
-      bn: 'ল্যাঙ্গুয়েজ ফান্ডামেন্টালস, OOP, সমস্যা সমাধান ও মূল ধারণা।',
-      en: 'Languages, core abstractions, problem solving, and CS foundations.',
+      bn: 'OOP-এর মূল ধারণা, Four Pillars, Relationships এবং SOLID Principles (SRP, OCP, LSP, ISP, DIP) একসাথে সাজানো।',
+      en: 'Core OOP concepts, Four Pillars, Relationships, and all five SOLID Principles unified in one structured track.',
     },
-    target: { partId: 'part-01' },
+    meta: { bn: '৬টি মডিউল, ৩৪টি টপিক', en: '6 Modules, 34 Topics' },
+    target: { hubId: 'oop' },
   },
   {
-    id: 'frontend',
-    icon: 'layout',
-    status: 'planned',
-    title: { bn: 'ফ্রন্টএন্ড ডেভেলপমেন্ট', en: 'Frontend Development' },
-    desc: {
-      bn: 'React, সেমান্টিক HTML, আধুনিক CSS, স্টেট ও ওয়েব পারফরম্যান্স।',
-      en: 'React, semantic HTML, CSS architecture, state, and performance.',
-    },
-  },
-  {
-    id: 'backend',
-    icon: 'server',
+    id: 'design-patterns',
+    icon: 'compass',
     status: 'active',
-    title: { bn: 'ব্যাকএন্ড ডেভেলপমেন্ট', en: 'Backend Development' },
+    title: { bn: 'Design Patterns', en: 'Design Patterns' },
     desc: {
-      bn: 'Node.js, NestJS, API ডিজাইন, মিডলওয়্যার, DI ও রিকোয়েস্ট লাইফসাইকেল।',
-      en: 'Node.js, NestJS, APIs, middleware, DI, and request lifecycle.',
+      bn: 'Creational, Structural ও Behavioral শ্রেণির ২২টি classic pattern, প্রতিটির UML diagram ও Before/After কোডসহ।',
+      en: 'All 22 classic Creational, Structural, and Behavioral patterns with custom SVG UML diagrams and real code.',
     },
-    target: { partId: 'part-09' },
+    meta: { bn: '২২টি প্যাটার্ন', en: '22 Patterns' },
+    target: { partId: 'part-07' },
   },
   {
-    id: 'database',
-    icon: 'database',
-    status: 'planned',
-    title: { bn: 'ডাটাবেস ইঞ্জিনিয়ারিং', en: 'Database Engineering' },
-    desc: {
-      bn: 'SQL, NoSQL, স্কিমা মডেলিং, ইনডেক্সিং ও ট্রানজেকশন।',
-      en: 'SQL, NoSQL, schema modeling, indexing, and transactions.',
-    },
-  },
-  {
-    id: 'architecture',
+    id: 'software-architecture',
     icon: 'landmark',
     status: 'active',
-    title: { bn: 'সফটওয়্যার আর্কিটেকচার', en: 'Software Architecture' },
+    title: { bn: 'Software Architecture', en: 'Software Architecture' },
     desc: {
-      bn: 'Layered, MVC, Clean, Hexagonal, DDD ও রক্ষণাবেক্ষণযোগ্য ডিজাইন।',
-      en: 'Layered, MVC, Clean, Hexagonal, DDD, and SOLID design.',
+      bn: 'Layered, MVC, Clean, Hexagonal, Monolith বনাম Microservices এবং DDD বাস্তব উদাহরণ ও interview Q&A সহ।',
+      en: 'Layered, MVC, Clean, Hexagonal, Monolith vs Microservices, and DDD with interview Q&A and roadmap.',
     },
+    meta: { bn: '১৮টি Q&A ও রোডম্যাপ', en: '18 Q&A & Roadmap' },
     target: { partId: 'part-08' },
   },
   {
-    id: 'system-design',
-    icon: 'network',
+    id: 'nestjs-architecture',
+    icon: 'server',
     status: 'active',
-    title: { bn: 'সিস্টেম ডিজাইন', en: 'System Design' },
+    title: { bn: 'NestJS Architecture', en: 'NestJS Architecture' },
     desc: {
-      bn: 'Monolith বনাম Microservices, CQRS, ইভেন্ট ও স্কেলেবল সিস্টেম।',
-      en: 'Monolith vs Microservices, CQRS, events, and scalability.',
+      bn: 'Modules, providers, Dependency Injection, ১২-ধাপের request lifecycle, folder structure ও execution flow।',
+      en: 'Modules, providers, Dependency Injection, 12-step request lifecycle, folder structure, and execution flow.',
     },
-    target: { partId: 'part-08', hash: 'arch-part-b' },
+    meta: { bn: '১৩টি পার্ট, ২০টি Q&A', en: '13 Parts, 20 Q&A' },
+    target: { partId: 'part-09' },
   },
-  {
-    id: 'devops',
-    icon: 'container',
-    status: 'planned',
-    title: { bn: 'ডেভঅপস ও ক্লাউড', en: 'DevOps & Cloud' },
-    desc: {
-      bn: 'Docker, CI/CD পাইপলাইন, ডিপ্লয়মেন্ট ও অবজারভেবিলিটি।',
-      en: 'Docker, CI/CD pipelines, deployments, and observability.',
-    },
-  },
-  {
-    id: 'cybersecurity',
-    icon: 'lock',
-    status: 'planned',
-    title: { bn: 'সাইবার সিকিউরিটি', en: 'Cybersecurity' },
-    desc: {
-      bn: 'ওয়েব সিকিউরিটি, অথেনটিকেশন, ইনপুট ভ্যালিডেশন ও OWASP মূলনীতি।',
-      en: 'Web security, authentication, validation, and OWASP basics.',
-    },
-  },
-  {
-    id: 'ai',
-    icon: 'cpu',
-    status: 'active',
-    title: { bn: 'এআই ইঞ্জিনিয়ারিং', en: 'AI Engineering' },
-    desc: {
-      bn: 'AI যুগের সফটওয়্যার ইঞ্জিনিয়ারিং, কোড রিভিউ ও ডিজাইন জাজমেন্ট।',
-      en: 'AI-era engineering, reviewing generated code, and core rigor.',
-    },
-    target: { partId: 'part-02' },
-  },
+  LARAVEL_UPCOMING_TOPIC,
 ];
 
 export const FEATURED_ARTICLES = [
@@ -168,6 +123,23 @@ export const FEATURED_ARTICLES = [
     duration: { bn: '১৪ মিনিট', en: '14 min read' },
     target: { partId: 'part-07', patternSlug: 'factory-method' },
   },
+  {
+    id: 'laravel-architecture-article',
+    visual: 'layers',
+    coverLabel: { bn: 'Laravel', en: 'Laravel' },
+    coverSub: { bn: 'আর্কিটেকচার', en: 'Architecture' },
+    category: { bn: 'PHP ব্যাকএন্ড', en: 'PHP Backend' },
+    title: {
+      bn: 'Laravel 13 Complete Architecture গাইড',
+      en: 'Laravel 13 Complete Architecture Guide',
+    },
+    excerpt: {
+      bn: 'MVC + Layered design, ১৫-ধাপের request lifecycle, REST API flow, security checklist ও deployment।',
+      en: 'MVC + Layered design, 15-step request lifecycle, REST API flow, security checklist, and deployment.',
+    },
+    duration: { bn: '৪৫ মিনিট', en: '45 min read' },
+    target: { partId: 'part-10' },
+  },
 ];
 
 export const FEATURED_TUTORIALS = FEATURED_ARTICLES;
@@ -206,7 +178,7 @@ export const LEARNING_ROADMAPS = [
       { bn: 'প্যাটার্নস', en: 'Patterns' },
       { bn: 'Clean ও DDD', en: 'Clean & DDD' },
     ],
-    target: { partId: 'part-01' },
+    target: { hubId: 'oop' },
   },
 ];
 
@@ -279,86 +251,49 @@ export const DEVELOPER_RESOURCES = [
   },
 ];
 
-// Active documentation handbooks (ordered to lead with broad engineering tracks)
+// Active documentation handbooks aligned with the 4 primary learning sections
 export const HUB_CATEGORIES = [
   {
-    id: 'nestjs-architecture',
+    id: 'oop-solid',
     status: 'active',
     order: 1,
-    icon: 'server',
+    icon: 'blocks',
     title: {
-      bn: 'NestJS Architecture',
-      en: 'NestJS Architecture',
+      bn: 'OOP & SOLID Principles',
+      en: 'OOP & SOLID Principles',
     },
     description: {
-      bn: 'TypeScript backend architecture, folder structure, request lifecycle, DI/IoC, CQRS ও ২০টি interview Q&A।',
-      en: 'Modular folders, 12-step request lifecycle, DI/IoC, CQRS, Clean Architecture, and 20 Q&A.',
+      bn: 'OOP fundamentals, AI যুগের দৃষ্টিভঙ্গি, Four Pillars, Relationships এবং ৫টি SOLID নীতিমালা এক ট্র্যাকে।',
+      en: 'Classes, the Four Pillars, object relationships, and all five SOLID Principles in one unified track.',
     },
     meta: {
-      bn: 'Part 09, 13 পার্ট',
-      en: 'Part 09, 13 Parts',
+      bn: '৬টি মডিউল, ৩৪টি টপিক',
+      en: '6 Modules, 34 Topics',
     },
     level: {
-      bn: 'ব্যাকএন্ড ট্র্যাক',
-      en: 'Backend Track',
+      bn: 'মৌলিক ভিত্তি',
+      en: 'Foundations',
     },
-    primaryTarget: { partId: 'part-09' },
+    primaryTarget: { hubId: 'oop' },
     topics: [
       {
-        label: { bn: 'Folder Structure & Modules', en: 'Folder Structure & Modules' },
-        target: { partId: 'part-09', hash: 'nest-part-2' },
+        label: { bn: 'Part 01: Understanding OOP', en: 'Part 01: Understanding OOP' },
+        target: { partId: 'part-01' },
       },
       {
-        label: { bn: 'Request Lifecycle (12 Steps)', en: 'Request Lifecycle (12 Steps)' },
-        target: { partId: 'part-09', hash: 'nest-part-3' },
+        label: { bn: 'Part 04: The Four Pillars', en: 'Part 04: The Four Pillars' },
+        target: { partId: 'part-04' },
       },
       {
-        label: { bn: 'DI, IoC & 20 Interview Q&A', en: 'DI, IoC & 20 Interview Q&A' },
-        target: { partId: 'part-09', hash: 'nest-part-11' },
-      },
-    ],
-  },
-  {
-    id: 'software-architecture',
-    status: 'active',
-    order: 2,
-    icon: 'landmark',
-    title: {
-      bn: 'Software Architecture',
-      en: 'Software Architecture',
-    },
-    description: {
-      bn: 'Layered, MVC, Clean, Hexagonal, Monolith vs Microservices, DDD, ১৮টি Interview Q&A ও capstone গাইড।',
-      en: 'Layered, MVC, Clean, Hexagonal, DDD, 18 interview Q&A, a 4-week roadmap, and capstone.',
-    },
-    meta: {
-      bn: 'Part 08, 18 Q&A',
-      en: 'Part 08, 18 Q&A',
-    },
-    level: {
-      bn: 'সিস্টেম ডিজাইন',
-      en: 'System Design',
-    },
-    primaryTarget: { partId: 'part-08' },
-    topics: [
-      {
-        label: { bn: 'Advanced OOP (Coupling, DI)', en: 'Advanced OOP (Coupling, DI)' },
-        target: { partId: 'part-08', hash: 'arch-part-a' },
-      },
-      {
-        label: { bn: 'Layered, MVC, Clean & DDD', en: 'Layered, MVC, Clean & DDD' },
-        target: { partId: 'part-08', hash: 'arch-part-b' },
-      },
-      {
-        label: { bn: 'Top 18 Interview Questions', en: 'Top 18 Interview Questions' },
-        target: { partId: 'part-08', hash: 'arch-interview' },
+        label: { bn: 'Part 06: SOLID Principles', en: 'Part 06: SOLID Principles' },
+        target: { partId: 'part-06' },
       },
     ],
   },
   {
     id: 'design-patterns',
     status: 'active',
-    order: 3,
+    order: 2,
     icon: 'compass',
     title: {
       bn: 'Design Patterns',
@@ -393,76 +328,113 @@ export const HUB_CATEGORIES = [
     ],
   },
   {
-    id: 'solid-principles',
+    id: 'software-architecture',
     status: 'active',
-    order: 4,
-    icon: 'shield',
+    order: 3,
+    icon: 'landmark',
     title: {
-      bn: 'SOLID Principles',
-      en: 'SOLID Principles',
+      bn: 'Software Architecture',
+      en: 'Software Architecture',
     },
     description: {
-      bn: 'একটি ধারাবাহিক shopping-cart গল্পে SRP, OCP, LSP, ISP ও DIP, প্রতিটির JS, C ও PHP উদাহরণসহ।',
-      en: 'Five maintainability principles taught through one story with JS, PHP, and C examples.',
+      bn: 'Layered, MVC, Clean, Hexagonal, Monolith vs Microservices, DDD, ১৮টি Interview Q&A ও capstone গাইড।',
+      en: 'Layered, MVC, Clean, Hexagonal, DDD, 18 interview Q&A, a 4-week roadmap, and capstone.',
     },
     meta: {
-      bn: 'Part 06, 5 Principle',
-      en: 'Part 06, 5 Principles',
+      bn: 'Part 08, 18 Q&A',
+      en: 'Part 08, 18 Q&A',
     },
     level: {
-      bn: 'ব্যবহারিক গাইড',
-      en: 'Practical Guide',
+      bn: 'সিস্টেম ডিজাইন',
+      en: 'System Design',
     },
-    primaryTarget: { partId: 'part-06' },
+    primaryTarget: { partId: 'part-08' },
     topics: [
       {
-        label: { bn: 'S: Single Responsibility (SRP)', en: 'S: Single Responsibility (SRP)' },
-        target: { partId: 'part-06', hash: 'p6-t1' },
+        label: { bn: 'Advanced OOP (Coupling, DI)', en: 'Advanced OOP (Coupling, DI)' },
+        target: { partId: 'part-08', hash: 'arch-part-a' },
       },
       {
-        label: { bn: 'O: Open/Closed (OCP)', en: 'O: Open/Closed (OCP)' },
-        target: { partId: 'part-06', hash: 'p6-t2' },
+        label: { bn: 'Layered, MVC, Clean & DDD', en: 'Layered, MVC, Clean & DDD' },
+        target: { partId: 'part-08', hash: 'arch-part-b' },
       },
       {
-        label: { bn: 'D: Dependency Inversion (DIP)', en: 'D: Dependency Inversion (DIP)' },
-        target: { partId: 'part-06', hash: 'p6-t5' },
+        label: { bn: 'Top 18 Interview Questions', en: 'Top 18 Interview Questions' },
+        target: { partId: 'part-08', hash: 'arch-interview' },
       },
     ],
   },
   {
-    id: 'oop-core',
+    id: 'nestjs-architecture',
     status: 'active',
-    order: 5,
-    icon: 'blocks',
+    order: 4,
+    icon: 'server',
     title: {
-      bn: 'OOP Core Concepts',
-      en: 'OOP Core Concepts',
+      bn: 'NestJS Architecture',
+      en: 'NestJS Architecture',
     },
     description: {
-      bn: 'OOP fundamentals, AI যুগে core rigor, Class/Object, Four Pillars এবং object relationships।',
-      en: 'Core programming foundations covering classes, the Four Pillars, and object relationships.',
+      bn: 'TypeScript backend architecture, folder structure, request lifecycle, DI/IoC, CQRS ও ২০টি interview Q&A।',
+      en: 'Modular folders, 12-step request lifecycle, DI/IoC, CQRS, Clean Architecture, and 20 Q&A.',
     },
     meta: {
-      bn: '5 পার্ট, 29 টপিক',
-      en: '5 Parts, 29 Topics',
+      bn: 'Part 09, 13 পার্ট',
+      en: 'Part 09, 13 Parts',
     },
     level: {
-      bn: 'মৌলিক ভিত্তি',
-      en: 'Foundations',
+      bn: 'ব্যাকএন্ড ট্র্যাক',
+      en: 'Backend Track',
     },
-    primaryTarget: { partId: 'part-01' },
+    primaryTarget: { partId: 'part-09' },
     topics: [
       {
-        label: { bn: 'Part 01: Understanding OOP', en: 'Part 01: Understanding OOP' },
-        target: { partId: 'part-01' },
+        label: { bn: 'Folder Structure & Modules', en: 'Folder Structure & Modules' },
+        target: { partId: 'part-09', hash: 'nest-part-2' },
       },
       {
-        label: { bn: 'Part 04: The Four Pillars', en: 'Part 04: The Four Pillars' },
-        target: { partId: 'part-04' },
+        label: { bn: 'Request Lifecycle (12 Steps)', en: 'Request Lifecycle (12 Steps)' },
+        target: { partId: 'part-09', hash: 'nest-part-3' },
       },
       {
-        label: { bn: 'Part 05: Relationships & Coupling', en: 'Part 05: Relationships & Coupling' },
-        target: { partId: 'part-05' },
+        label: { bn: 'DI, IoC & 20 Interview Q&A', en: 'DI, IoC & 20 Interview Q&A' },
+        target: { partId: 'part-09', hash: 'nest-part-11' },
+      },
+    ],
+  },
+  {
+    id: 'laravel-architecture',
+    status: 'active',
+    order: 5,
+    icon: 'layers',
+    title: {
+      bn: 'Laravel Architecture',
+      en: 'Laravel Architecture',
+    },
+    description: {
+      bn: 'Laravel 13-এর MVC + Layered Architecture, ১৫-ধাপের request lifecycle, REST API flow, security ও deployment।',
+      en: 'Laravel 13 MVC + Layered Architecture, 15-step request lifecycle, REST API flow, security, and deployment.',
+    },
+    meta: {
+      bn: 'Part 10, 18 পার্ট',
+      en: 'Part 10, 18 Parts',
+    },
+    level: {
+      bn: 'PHP ব্যাকএন্ড',
+      en: 'PHP Backend',
+    },
+    primaryTarget: { partId: 'part-10' },
+    topics: [
+      {
+        label: { bn: 'MVC & Layered Architecture', en: 'MVC & Layered Architecture' },
+        target: { partId: 'part-10', hash: 'laravel-part-03' },
+      },
+      {
+        label: { bn: '15-Step Request Lifecycle', en: '15-Step Request Lifecycle' },
+        target: { partId: 'part-10', hash: 'laravel-part-04' },
+      },
+      {
+        label: { bn: 'REST API Flow & Security', en: 'REST API Flow & Security' },
+        target: { partId: 'part-10', hash: 'laravel-part-09' },
       },
     ],
   },

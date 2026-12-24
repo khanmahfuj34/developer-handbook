@@ -14,17 +14,18 @@ export default defineConfig({
           if (normalized.includes('/node_modules/')) {
             return 'vendor';
           }
-          if (normalized.includes('/src/data/patterns/')) {
+          if (normalized.includes('/src/topics/design-patterns/data/')) {
             return 'data-patterns';
           }
-          if (normalized.includes('/src/data/nestjs/')) {
+          if (normalized.includes('/src/topics/nestjs-architecture/data/')) {
             return 'data-nestjs';
           }
+          if (normalized.includes('/src/topics/laravel-architecture/data/')) {
+            return 'data-laravel';
+          }
           if (
-            normalized.includes('/src/data/docxContent.json') ||
-            normalized.includes('/src/data/docxParts46.json') ||
-            normalized.includes('/src/data/part08ArchitectureData.js') ||
-            normalized.includes('/src/data/part05Data.js')
+            normalized.includes('/src/topics/oop-solid/data/') ||
+            normalized.includes('/src/topics/software-architecture/data/')
           ) {
             return 'data-core-docs';
           }

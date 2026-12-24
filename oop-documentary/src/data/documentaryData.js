@@ -1,11 +1,12 @@
-import docxContent from './docxContent.json';
-import docxParts46 from './docxParts46.json';
-import { PART_META_EN, TOPIC_TECH_DETAILS } from './techDetailsAndEn.js';
-import { PARTS_46_META_EN, TOPICS_46_META } from './parts46EnAndMeta.js';
-import { PART_05_DATA } from './part05Data.js';
-import { PART_07_DATA } from './patterns/index.js';
-import { PART_08_DATA } from './part08ArchitectureData.js';
-import { PART_09_DATA } from './nestjs/index.js';
+import docxContent from '../topics/oop-solid/data/docxContent.json';
+import docxParts46 from '../topics/oop-solid/data/docxParts46.json';
+import { PART_META_EN, TOPIC_TECH_DETAILS } from '../topics/oop-solid/data/techDetailsAndEn.js';
+import { PARTS_46_META_EN, TOPICS_46_META } from '../topics/oop-solid/data/parts46EnAndMeta.js';
+import { PART_05_DATA } from '../topics/oop-solid/data/part05Data.js';
+import { PART_07_DATA } from '../topics/design-patterns/data/index.js';
+import { PART_08_DATA } from '../topics/software-architecture/data/part08ArchitectureData.js';
+import { PART_09_DATA } from '../topics/nestjs-architecture/data/index.js';
+import { PART_10_DATA } from '../topics/laravel-architecture/data/index.js';
 
 function estimateMinutes(topics) {
   const wordCount = topics.reduce((acc, topic) => {
@@ -235,4 +236,5 @@ export const PARTS = [
   PART_07_DATA,
   PART_08_DATA,
   PART_09_DATA,
+  PART_10_DATA,
 ];

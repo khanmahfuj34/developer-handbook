@@ -2,7 +2,18 @@ import React, { useState } from 'react';
 import { ChevronDown, List } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 
-function buildTocItems(activePart, activePattern, lang, t) {
+function buildTocItems(activePart, activePattern, activeHubId, lang, t) {
+  if (activeHubId === 'oop') {
+    return [
+      { id: 'oop-overview', label: t.tocOopOverview },
+      { id: 'oop-core-modules', label: t.tocOopCore },
+      { id: 'oop-solid-module', label: t.tocOopSolid },
+      { id: 'oop-next-steps', label: t.tocOopNext },
+    ];
+  }
+
+  if (!activePart) return [];
+
   if (activePart.isDesignPatternsCatalog) {
     if (activePattern) {
       return [
@@ -78,8 +89,8 @@ function buildTocItems(activePart, activePattern, lang, t) {
 }
 
 export function TableOfContents({ activeSectionId, onExpandTopic }) {
-  const { lang, activePart, activePattern, t } = useApp();
-  const items = buildTocItems(activePart, activePattern, lang, t);
+  const { lang, activePart, activePattern, activeHubId, t } = useApp();
+  const items = buildTocItems(activePart, activePattern, activeHubId, lang, t);
 
   const handleSelect = (item) => {
     if (item.isTopic && onExpandTopic) {
@@ -110,9 +121,9 @@ export function TableOfContents({ activeSectionId, onExpandTopic }) {
 }
 
 export function MobileTableOfContents({ activeSectionId, onExpandTopic }) {
-  const { lang, activePart, activePattern, t } = useApp();
+  const { lang, activePart, activePattern, activeHubId, t } = useApp();
   const [open, setOpen] = useState(false);
-  const items = buildTocItems(activePart, activePattern, lang, t);
+  const items = buildTocItems(activePart, activePattern, activeHubId, lang, t);
 
   return (
     <div className="toc-mobile">

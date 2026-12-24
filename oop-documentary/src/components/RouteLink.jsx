@@ -21,7 +21,7 @@ export function RouteLink({ target = {}, onClick, children, ...rest }) {
       return;
     }
     event.preventDefault();
-    if (!target || !target.partId) {
+    if (!target || (!target.partId && !target.hubId)) {
       goHome(true);
     } else {
       navigateToTarget(target);

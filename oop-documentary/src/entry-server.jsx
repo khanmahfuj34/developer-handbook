@@ -12,6 +12,7 @@ export function renderRoute(routePath, baseUrl = '/') {
       <App
         initialRoute={{
           isNotFound: resolved.isNotFound,
+          hubId: resolved.hubId || null,
           partId: resolved.partId,
           patternSlug: resolved.patternSlug,
         }}

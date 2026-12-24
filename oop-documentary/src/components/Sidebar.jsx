@@ -19,13 +19,10 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
     lang,
     parts,
     isHome,
+    activeHubId,
     activePart,
     activePartId,
     activePatternSlug,
-    goHome,
-    selectPart,
-    selectPattern,
-    clearPattern,
     searchQuery,
     setSearchQuery,
     mobileMenuOpen,
@@ -39,6 +36,7 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
   const filteredTopics = useMemo(() => {
     if (
       !activePart ||
+      activeHubId === 'oop' ||
       activePart.isDesignPatternsCatalog ||
       activePart.isArchitectureGuide ||
       activePart.isStructuredGuide
@@ -81,11 +79,11 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
   }, [activePart, normalizedQuery]);
 
   const filteredParts = useMemo(() => {
-    if (!isHome || !normalizedQuery) return parts;
+    if ((!isHome && !activeHubId) || !normalizedQuery) return parts;
     return parts.filter((part) =>
       `${part.partCode} ${part.title.en} ${part.title.bn}`.toLowerCase().includes(normalizedQuery)
     );
-  }, [parts, isHome, normalizedQuery]);
+  }, [parts, isHome, activeHubId, normalizedQuery]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -168,7 +166,19 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
 
         <div className="sidebar-section-label">{t.sidebarPartsLabel}</div>
         <nav className="parts-nav" aria-label="Parts">
-          {(isHome ? filteredParts : parts).map((part) => {
+          <RouteLink
+            target={{ hubId: 'oop' }}
+            className={`part-card-btn accent-teal ${activeHubId === 'oop' ? 'active' : ''}`}
+            aria-current={activeHubId === 'oop' ? 'page' : undefined}
+          >
+            <div className="part-card-top">
+              <span className="part-code-badge">OOP + SOLID</span>
+              <span className="part-count">6 {t.oopModulesSuffix}</span>
+            </div>
+            <div className="part-card-title">{t.sidebarOopHubLabel}</div>
+          </RouteLink>
+
+          {(isHome || activeHubId ? filteredParts : parts).map((part) => {
             const isActive = part.id === activePartId;
             const countLabel = part.isDesignPatternsCatalog
               ? `${part.patterns.length} ${t.patternsCountSuffix}`
@@ -198,7 +208,28 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
 
         <div className="sidebar-divider" />
 
-        {isHome ? (
+        {activeHubId === 'oop' ? (
+          <div className="sidebar-topics-list">
+            {[
+              { id: 'oop-overview', label: t.tocOopOverview },
+              { id: 'oop-core-modules', label: t.tocOopCore },
+              { id: 'oop-solid-module', label: t.tocOopSolid },
+              { id: 'oop-next-steps', label: t.tocOopNext },
+            ].map((item, idx) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={`sidebar-topic-link ${activeSectionId === item.id ? 'active' : ''}`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <span className="sidebar-topic-num">
+                  {String(idx + 1).padStart(2, '0')}
+                </span>
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </div>
+        ) : isHome || !activePart ? (
           <div className="sidebar-topics-list">
             <a
               href="#hub-path"

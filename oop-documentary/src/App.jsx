@@ -6,24 +6,42 @@ import { useActiveSection } from './hooks/useActiveSection.js';
 import { ReadingProgressBar } from './components/ReadingProgressBar.jsx';
 import { Header } from './components/Header.jsx';
 import { Sidebar } from './components/Sidebar.jsx';
-import { HomePage } from './components/home/HomePage.jsx';
+import { HomePage } from './home/HomePage.jsx';
 import { NotFoundView } from './components/NotFoundView.jsx';
-import { PartHero } from './components/PartHero.jsx';
-import { TopicSection } from './components/TopicSection.jsx';
-import { QuickRevision } from './components/QuickRevision.jsx';
-import { ReferenceSummarySection } from './components/ReferenceSummarySection.jsx';
-import { SelfCheckSection } from './components/SelfCheckSection.jsx';
-import { DiscussionSection } from './components/DiscussionSection.jsx';
+import { PartHero } from './topics/oop-solid/components/PartHero.jsx';
+import { TopicSection } from './topics/oop-solid/components/TopicSection.jsx';
+import { QuickRevision } from './topics/oop-solid/components/QuickRevision.jsx';
+import { ReferenceSummarySection } from './topics/oop-solid/components/ReferenceSummarySection.jsx';
+import { SelfCheckSection } from './topics/oop-solid/components/SelfCheckSection.jsx';
+import { DiscussionSection } from './topics/oop-solid/components/DiscussionSection.jsx';
 import { MobileTableOfContents, TableOfContents } from './components/TableOfContents.jsx';
 import { PartNavigation } from './components/PartNavigation.jsx';
-import { DesignPatternsCatalog } from './components/patterns/DesignPatternsCatalog.jsx';
-import { PatternDetailView } from './components/patterns/PatternDetailView.jsx';
-import { ArchitectureView } from './components/architecture/ArchitectureView.jsx';
-import { StructuredGuideView } from './components/guide/StructuredGuideView.jsx';
+import { DesignPatternsCatalog } from './topics/design-patterns/components/DesignPatternsCatalog.jsx';
+import { PatternDetailView } from './topics/design-patterns/components/PatternDetailView.jsx';
+import { ArchitectureView } from './topics/software-architecture/components/ArchitectureView.jsx';
+import { StructuredGuideView } from './topics/nestjs-architecture/components/StructuredGuideView.jsx';
+import { LaravelArchitectureView } from './topics/laravel-architecture/components/LaravelArchitectureView.jsx';
+import { OopHubView } from './topics/oop-solid/components/OopHubView.jsx';
 
 function DocumentaryShell() {
-  const { isHome, isNotFound, sidebarCollapsed, activePart, activePartId, activePattern, activePatternSlug, t } = useApp();
-  const viewKey = isNotFound ? '404' : isHome ? 'home' : `${activePartId}:${activePatternSlug || 'overview'}`;
+  const {
+    isHome,
+    isOopHub,
+    isNotFound,
+    sidebarCollapsed,
+    activePart,
+    activePartId,
+    activePattern,
+    activePatternSlug,
+    t,
+  } = useApp();
+  const viewKey = isNotFound
+    ? '404'
+    : isHome
+    ? 'home'
+    : isOopHub
+    ? 'hub:oop'
+    : `${activePartId}:${activePatternSlug || 'overview'}`;
   const progress = useReadingProgress(viewKey);
 
   const [expandedTopics, setExpandedTopics] = useState(() => {
@@ -58,6 +76,12 @@ function DocumentaryShell() {
         'developer-resources',
         'about-hub',
       ];
+    }
+    if (isOopHub) {
+      return ['oop-overview', 'oop-core-modules', 'oop-solid-module', 'oop-next-steps'];
+    }
+    if (!activePart) {
+      return [];
     }
     if (activePart.isDesignPatternsCatalog) {
       if (activePattern) {
@@ -107,7 +131,7 @@ function DocumentaryShell() {
       ids.push('discussion-questions');
     }
     return ids;
-  }, [isNotFound, isHome, activePart, activePattern]);
+  }, [isNotFound, isHome, isOopHub, activePart, activePattern]);
 
   const activeSectionId = useActiveSection(sectionIds, viewKey);
 
@@ -179,6 +203,14 @@ function DocumentaryShell() {
                 </button>
               </footer>
             </>
+          ) : isOopHub ? (
+            <>
+              <MobileTableOfContents
+                activeSectionId={activeSectionId}
+                onExpandTopic={handleExpandTopic}
+              />
+              <OopHubView />
+            </>
           ) : activePart.isDesignPatternsCatalog ? (
             <>
               <MobileTableOfContents
@@ -199,6 +231,15 @@ function DocumentaryShell() {
                 onExpandTopic={handleExpandTopic}
               />
               <ArchitectureView />
+              <PartNavigation />
+            </>
+          ) : activePart.isLaravelGuide ? (
+            <>
+              <MobileTableOfContents
+                activeSectionId={activeSectionId}
+                onExpandTopic={handleExpandTopic}
+              />
+              <LaravelArchitectureView />
               <PartNavigation />
             </>
           ) : activePart.isStructuredGuide ? (

@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
-import { HUB_CATEGORIES } from '../data/hubCategories.js';
+import { HUB_CATEGORIES, KNOWLEDGE_AREAS } from '../data/hubCategories.js';
 import { RouteLink } from './RouteLink.jsx';
 
 export function Header({ progress }) {
@@ -38,6 +38,11 @@ export function Header({ progress }) {
 
   const activeCategories = useMemo(
     () => HUB_CATEGORIES.filter((c) => c.status === 'active').sort((a, b) => a.order - b.order),
+    []
+  );
+
+  const upcomingAreas = useMemo(
+    () => KNOWLEDGE_AREAS.filter((area) => area.status === 'upcoming'),
     []
   );
 
@@ -197,6 +202,20 @@ export function Header({ progress }) {
                       <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
                     </RouteLink>
                   ))}
+
+                  {upcomingAreas.map((area) => (
+                    <div
+                      key={area.id}
+                      role="menuitem"
+                      aria-disabled="true"
+                      className="hub-dropdown-item is-upcoming"
+                    >
+                      <span className="hub-dropdown-item-text">
+                        <strong>{area.title[lang]}</strong>
+                      </span>
+                      <span className="knowledge-upcoming-badge">{t.hubUpcomingBadge}</span>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
@@ -337,6 +356,17 @@ export function Header({ progress }) {
                 <span>{category.title[lang]}</span>
                 <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
               </RouteLink>
+            ))}
+
+            {upcomingAreas.map((area) => (
+              <div
+                key={area.id}
+                aria-disabled="true"
+                className="hub-mobile-track-btn is-upcoming"
+              >
+                <span>{area.title[lang]}</span>
+                <span className="knowledge-upcoming-badge">{t.hubUpcomingBadge}</span>
+              </div>
             ))}
           </div>
         </nav>
