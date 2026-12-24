@@ -5,15 +5,22 @@ import {
   BookOpen,
   Boxes,
   Check,
+  CheckCircle2,
   Code2,
   Compass,
+  Container,
+  Cpu,
+  Database,
   FileText,
   Landmark,
   Layers,
+  Layout,
+  Network,
   Play,
   Search,
   Server,
   Shapes,
+  Webhook,
   Workflow,
   X,
 } from 'lucide-react';
@@ -21,6 +28,7 @@ import { useApp } from '../context/AppContext.jsx';
 import {
   DEVELOPER_RESOURCES,
   FEATURED_ARTICLES,
+  FUTURE_DOMAINS,
   HUB_CATEGORIES,
   KNOWLEDGE_AREAS,
   LEARNING_ROADMAPS,
@@ -48,6 +56,17 @@ const RESOURCE_ICON_MAP = {
   boxes: Boxes,
   bookopen: BookOpen,
   code: Code2,
+};
+
+const FUTURE_ICON_MAP = {
+  layout: Layout,
+  server: Server,
+  database: Database,
+  webhook: Webhook,
+  network: Network,
+  checkcircle: CheckCircle2,
+  container: Container,
+  cpu: Cpu,
 };
 
 export function HomePage() {
@@ -338,7 +357,42 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Section 7: About Strip */}
+      {/* Section 7: Future Development */}
+      <section id="future-development" className="landing-section">
+        <div className="landing-section-head">
+          <div>
+            <h2 className="landing-section-title">{t.hubFutureHeading}</h2>
+            <p className="landing-section-sub">{t.hubFutureSub}</p>
+          </div>
+        </div>
+
+        <div className="future-domains-grid">
+          {FUTURE_DOMAINS.map((domain) => {
+            const Icon = FUTURE_ICON_MAP[domain.icon] || Layers;
+            return (
+              <article
+                key={domain.id}
+                className="future-domain-card"
+                aria-label={`${domain.title[lang]} (${t.hubFutureBadge})`}
+              >
+                <div className="future-domain-top">
+                  <Icon
+                    size={18}
+                    strokeWidth={1.75}
+                    className="knowledge-icon is-muted"
+                    aria-hidden="true"
+                  />
+                  <span className="knowledge-upcoming-badge">{t.hubFutureBadge}</span>
+                </div>
+                <h3 className="future-domain-title">{domain.title[lang]}</h3>
+                <p className="future-domain-desc">{domain.desc[lang]}</p>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Section 8: About Strip */}
       <AboutSection />
     </div>
   );

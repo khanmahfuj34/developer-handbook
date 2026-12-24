@@ -64,6 +64,9 @@ export const UI_STRINGS = {
     hubResourcesHeading: 'ডেভেলপার রিসোর্স',
     hubResourcesSub: 'দৈনন্দিন ব্যবহারের চিটশিট, ইন্টারভিউ প্রশ্নোত্তর ব্যাংক, প্রজেক্ট ব্লুপ্রিন্ট এবং গ্লসারি।',
     hubOpenResourceBtn: 'দেখুন',
+    hubFutureHeading: 'ভবিষ্যৎ পরিকল্পনা (Future Development)',
+    hubFutureSub: 'Dev Knowledge Hub-এ ধাপে ধাপে যুক্ত হতে যাওয়া পরবর্তী ইঞ্জিনিয়ারিং ডোমেইনসমূহ।',
+    hubFutureBadge: 'Future',
     hubAboutHeading: 'এই প্ল্যাটফর্ম সম্পর্কে',
     hubAboutLead: 'Dev Knowledge Hub একটি modern software engineering knowledge platform, যেখানে বাংলা ও English দুই ভাষাতেই বাস্তবমুখী tutorial, architecture handbook এবং interview-focused guide সাজানো হয়েছে।',
     hubAboutItems: [
@@ -267,6 +270,9 @@ export const UI_STRINGS = {
     hubResourcesHeading: 'Developer Resources',
     hubResourcesSub: 'Practical cheatsheets, interview Q&A banks, project blueprints, and quick references.',
     hubOpenResourceBtn: 'Open',
+    hubFutureHeading: 'Future Development',
+    hubFutureSub: 'Planned software engineering domains scheduled for upcoming releases.',
+    hubFutureBadge: 'Future',
     hubAboutHeading: 'About Dev Knowledge Hub',
     hubAboutLead: 'Dev Knowledge Hub is built as a calm, editorial software engineering platform bringing bilingual articles, structured documentation, and practical references together.',
     hubAboutItems: [

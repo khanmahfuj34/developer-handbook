@@ -1,8 +1,9 @@
 import React from 'react';
-import { ArrowLeft, ArrowRight, ArrowUp, Award } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Award } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { PART_LABELS_FOR_LINKS, RELATED_GUIDES_BY_PART } from '../data/seoRoutes.js';
 import { RouteLink } from './RouteLink.jsx';
+import { SiteFooter } from './SiteFooter.jsx';
 
 export function PartNavigation() {
   const { lang, parts, activePart, activePartIndex, t } = useApp();
@@ -68,17 +69,7 @@ export function PartNavigation() {
         )}
       </div>
 
-      <footer className="site-footer">
-        <span>{t.footerText}</span>
-        <button
-          type="button"
-          className="icon-action-btn"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        >
-          <ArrowUp size={14} />
-          <span>{t.backToTop}</span>
-        </button>
-      </footer>
+      <SiteFooter showBackToTop />
     </section>
   );
 }

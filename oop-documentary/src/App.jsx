@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowUp } from 'lucide-react';
 import { AppProvider, useApp } from './context/AppContext.jsx';
 import { useReadingProgress } from './hooks/useReadingProgress.js';
 import { useActiveSection } from './hooks/useActiveSection.js';
@@ -16,6 +15,7 @@ import { SelfCheckSection } from './topics/oop-solid/components/SelfCheckSection
 import { DiscussionSection } from './topics/oop-solid/components/DiscussionSection.jsx';
 import { MobileTableOfContents, TableOfContents } from './components/TableOfContents.jsx';
 import { PartNavigation } from './components/PartNavigation.jsx';
+import { SiteFooter } from './components/SiteFooter.jsx';
 import { DesignPatternsCatalog } from './topics/design-patterns/components/DesignPatternsCatalog.jsx';
 import { PatternDetailView } from './topics/design-patterns/components/PatternDetailView.jsx';
 import { ArchitectureView } from './topics/software-architecture/components/ArchitectureView.jsx';
@@ -74,6 +74,7 @@ function DocumentaryShell() {
         'learning-paths',
         'popular-docs',
         'developer-resources',
+        'future-development',
         'about-hub',
       ];
     }
@@ -184,24 +185,12 @@ function DocumentaryShell() {
           {isNotFound ? (
             <>
               <NotFoundView />
-              <footer className="site-footer">
-                <span>{t.footerText}</span>
-              </footer>
+              <SiteFooter showBackToTop={false} />
             </>
           ) : isHome ? (
             <>
               <HomePage />
-              <footer className="site-footer">
-                <span>{t.footerText}</span>
-                <button
-                  type="button"
-                  className="icon-action-btn"
-                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                >
-                  <ArrowUp size={14} />
-                  <span>{t.backToTop}</span>
-                </button>
-              </footer>
+              <SiteFooter showBackToTop />
             </>
           ) : isOopHub ? (
             <>

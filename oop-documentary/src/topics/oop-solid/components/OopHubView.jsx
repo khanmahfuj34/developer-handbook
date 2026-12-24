@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import {
   ArrowRight,
-  ArrowUp,
   Blocks,
   ChevronRight,
   Clock,
@@ -10,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../../context/AppContext.jsx';
 import { RouteLink } from '../../../components/RouteLink.jsx';
+import { SiteFooter } from '../../../components/SiteFooter.jsx';
 
 const CORE_OOP_IDS = ['part-01', 'part-02', 'part-03', 'part-04', 'part-05'];
 
@@ -232,17 +232,7 @@ export function OopHubView() {
         </nav>
       </section>
 
-      <footer className="site-footer">
-        <span>{t.footerText}</span>
-        <button
-          type="button"
-          className="icon-action-btn"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        >
-          <ArrowUp size={14} />
-          <span>{t.backToTop}</span>
-        </button>
-      </footer>
+      <SiteFooter showBackToTop />
     </div>
   );
 }

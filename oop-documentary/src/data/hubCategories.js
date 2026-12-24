@@ -54,6 +54,81 @@ export const KNOWLEDGE_AREAS = [
   LARAVEL_UPCOMING_TOPIC,
 ];
 
+export const FUTURE_DOMAINS = [
+  {
+    id: 'frontend-engineering',
+    icon: 'layout',
+    title: { bn: 'Frontend Engineering', en: 'Frontend Engineering' },
+    desc: {
+      bn: 'React, Next.js, Rendering, State Management, Performance।',
+      en: 'React, Next.js, Rendering, State Management, Performance.',
+    },
+  },
+  {
+    id: 'backend-engineering',
+    icon: 'server',
+    title: { bn: 'Backend Engineering', en: 'Backend Engineering' },
+    desc: {
+      bn: 'Node.js, Express, NestJS internals, Laravel internals, API Engineering।',
+      en: 'Node.js, Express, NestJS internals, Laravel internals, API Engineering.',
+    },
+  },
+  {
+    id: 'database-engineering',
+    icon: 'database',
+    title: { bn: 'Database Engineering', en: 'Database Engineering' },
+    desc: {
+      bn: 'SQL, NoSQL, Indexing, Transactions, Query Optimization।',
+      en: 'SQL, NoSQL, Indexing, Transactions, Query Optimization.',
+    },
+  },
+  {
+    id: 'api-integration',
+    icon: 'webhook',
+    title: { bn: 'API & Integration Engineering', en: 'API & Integration Engineering' },
+    desc: {
+      bn: 'REST, Authentication, OAuth, Webhooks, API Security।',
+      en: 'REST, Authentication, OAuth, Webhooks, API Security.',
+    },
+  },
+  {
+    id: 'distributed-systems',
+    icon: 'network',
+    title: { bn: 'Distributed Systems', en: 'Distributed Systems' },
+    desc: {
+      bn: 'Redis, Message Queues, Event-driven Architecture, Concurrency।',
+      en: 'Redis, Message Queues, Event-driven Architecture, Concurrency.',
+    },
+  },
+  {
+    id: 'testing-quality',
+    icon: 'checkcircle',
+    title: { bn: 'Testing & Quality Engineering', en: 'Testing & Quality Engineering' },
+    desc: {
+      bn: 'Unit, Integration, E2E, Automation, QA।',
+      en: 'Unit, Integration, E2E, Automation, QA.',
+    },
+  },
+  {
+    id: 'devops-cloud',
+    icon: 'container',
+    title: { bn: 'DevOps & Cloud Engineering', en: 'DevOps & Cloud Engineering' },
+    desc: {
+      bn: 'Docker, CI/CD, Linux, Nginx, Cloud Deployment।',
+      en: 'Docker, CI/CD, Linux, Nginx, Cloud Deployment.',
+    },
+  },
+  {
+    id: 'ai-engineering',
+    icon: 'cpu',
+    title: { bn: 'AI Engineering', en: 'AI Engineering' },
+    desc: {
+      bn: 'LLM, RAG, Agents, Tool Calling, MCP।',
+      en: 'LLM, RAG, Agents, Tool Calling, MCP.',
+    },
+  },
+];
+
 export const FEATURED_ARTICLES = [
   {
     id: 'nestjs-architecture',

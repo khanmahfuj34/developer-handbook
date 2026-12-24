@@ -1,4 +1,5 @@
 import { ALL_DESIGN_PATTERNS, DESIGN_PATTERN_CATEGORIES } from '../topics/design-patterns/data/index.js';
+import { CREATOR_PROFILE } from './creatorProfile.js';
 
 export const SITE_URL = 'https://developerhandbook.pages.dev';
 export const SITE_NAME = 'Dev Knowledge Hub';
@@ -284,7 +285,13 @@ const HOME_SEO_ENTRY = {
       '@type': 'Person',
       name: AUTHOR_NAME,
       url: AUTHOR_URL,
-      sameAs: [AUTHOR_URL, REPO_URL],
+      sameAs: Array.from(
+        new Set([
+          AUTHOR_URL,
+          REPO_URL,
+          ...CREATOR_PROFILE.links.map((link) => link.href).filter(Boolean),
+        ])
+      ),
     },
   ],
 };
