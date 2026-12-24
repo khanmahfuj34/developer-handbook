@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import {
   BookOpen,
   CheckCircle2,
@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
+import { useSidebarActiveScroll } from '../hooks/useSidebarActiveScroll.js';
 import { RouteLink } from './RouteLink.jsx';
 
 export function Sidebar({ activeSectionId, onExpandTopic }) {
@@ -27,9 +28,22 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
     setSearchQuery,
     mobileMenuOpen,
     setMobileMenuOpen,
+    sidebarCollapsed,
     revisionChecks,
     t,
   } = useApp();
+
+  const sidebarRef = useRef(null);
+  const activeChapterKey =
+    activeHubId === 'oop' ? 'hub:oop' : activePartId ? `part:${activePartId}` : null;
+
+  useSidebarActiveScroll({
+    containerRef: sidebarRef,
+    activeChapterKey,
+    isDesktopExpanded: !sidebarCollapsed,
+    isMobileDrawerOpen: mobileMenuOpen,
+    topOffset: 12,
+  });
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -113,6 +127,7 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
 
       <aside
         id="doc-sidebar"
+        ref={sidebarRef}
         className={`sidebar-desktop ${mobileMenuOpen ? 'mobile-open' : ''}`}
         aria-label="Documentary navigation"
       >
@@ -170,6 +185,7 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
             target={{ hubId: 'oop' }}
             className={`part-card-btn accent-teal ${activeHubId === 'oop' ? 'active' : ''}`}
             aria-current={activeHubId === 'oop' ? 'page' : undefined}
+            data-chapter-active={activeHubId === 'oop' ? 'true' : undefined}
           >
             <div className="part-card-top">
               <span className="part-code-badge">OOP + SOLID</span>
@@ -193,6 +209,7 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
                 target={{ partId: part.id }}
                 className={`part-card-btn accent-${part.accent} ${isActive ? 'active' : ''}`}
                 aria-current={isActive ? 'true' : undefined}
+                data-chapter-active={isActive ? 'true' : undefined}
               >
                 <div className="part-card-top">
                   <span className="part-code-badge">{part.partCode}</span>
