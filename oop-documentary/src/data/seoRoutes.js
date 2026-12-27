@@ -13,7 +13,7 @@ const PART_SEO_DEFINITIONS = [
     partId: 'part-01',
     path: '/oop/foundation/',
     breadcrumbLabel: 'Understanding OOP',
-    title: 'OOP Fundamentals Explained: Objects, Classes & Concepts | Dev Hub',
+    title: 'OOP Fundamentals: Objects, Classes & Concepts | Dev Hub',
     description:
       'Learn Object-Oriented Programming from scratch in Bengali and English with real-world examples, JavaScript, C, and PHP code comparisons, and revision notes.',
     keywords: [
@@ -24,6 +24,8 @@ const PART_SEO_DEFINITIONS = [
     ],
     articleSection: 'OOP & SOLID Principles',
     parentHub: 'oop',
+    datePublished: '2026-12-23',
+    dateModified: '2026-12-24',
   },
   {
     partId: 'part-02',
@@ -40,12 +42,14 @@ const PART_SEO_DEFINITIONS = [
     ],
     articleSection: 'OOP & SOLID Principles',
     parentHub: 'oop',
+    datePublished: '2026-12-23',
+    dateModified: '2026-12-24',
   },
   {
     partId: 'part-03',
     path: '/oop/core-fundamentals/',
     breadcrumbLabel: 'OOP Core Fundamentals',
-    title: 'OOP Core Fundamentals: State, Behavior & Constructors | Dev Hub',
+    title: 'OOP Core Fundamentals: State, Behavior & Methods | Dev Hub',
     description:
       'Deep dive into classes, objects, constructors, attributes, methods, and message passing across JavaScript, C, and PHP with bilingual explanations.',
     keywords: [
@@ -56,12 +60,14 @@ const PART_SEO_DEFINITIONS = [
     ],
     articleSection: 'OOP & SOLID Principles',
     parentHub: 'oop',
+    datePublished: '2026-12-23',
+    dateModified: '2026-12-24',
   },
   {
     partId: 'part-04',
     path: '/oop/four-pillars/',
     breadcrumbLabel: 'Four Pillars of OOP',
-    title: 'Four Pillars of OOP: Encapsulation, Inheritance & More | Dev Hub',
+    title: 'Four Pillars of OOP: Encapsulation & Inheritance | Dev Hub',
     description:
       'Master Encapsulation, Abstraction, Inheritance, and Polymorphism with practical JavaScript, PHP, and C code examples, common mistakes, and self-checks.',
     keywords: [
@@ -72,12 +78,14 @@ const PART_SEO_DEFINITIONS = [
     ],
     articleSection: 'OOP & SOLID Principles',
     parentHub: 'oop',
+    datePublished: '2026-12-23',
+    dateModified: '2026-12-24',
   },
   {
     partId: 'part-05',
     path: '/oop/relationships/',
     breadcrumbLabel: 'OOP Relationships',
-    title: 'OOP Relationships: Composition, Aggregation & Coupling | Dev Hub',
+    title: 'OOP Relationships: Composition & Coupling Guide | Dev Hub',
     description:
       'Compare Association, Aggregation, Composition, Inheritance, Dependency, and Cohesion in OOP with clear bilingual explanations and multi-language code.',
     keywords: [
@@ -88,6 +96,8 @@ const PART_SEO_DEFINITIONS = [
     ],
     articleSection: 'OOP & SOLID Principles',
     parentHub: 'oop',
+    datePublished: '2026-12-23',
+    dateModified: '2026-12-24',
   },
   {
     partId: 'part-06',
@@ -104,12 +114,14 @@ const PART_SEO_DEFINITIONS = [
     ],
     articleSection: 'OOP & SOLID Principles - SOLID',
     parentHub: 'oop',
+    datePublished: '2026-12-23',
+    dateModified: '2026-12-24',
   },
   {
     partId: 'part-07',
     path: '/design-patterns/',
     breadcrumbLabel: 'Design Patterns',
-    title: '22 Software Design Patterns with UML & Code Examples | Dev Hub',
+    title: 'Design Patterns: 22 Classic Patterns with UML | Dev Hub',
     description:
       'Complete catalog of 22 classic Creational, Structural, and Behavioral Design Patterns with custom SVG UML diagrams, flow visuals, and JS, PHP, and C code.',
     keywords: [
@@ -119,6 +131,8 @@ const PART_SEO_DEFINITIONS = [
       'Gang of Four patterns',
     ],
     articleSection: 'Design Patterns',
+    datePublished: '2026-12-23',
+    dateModified: '2026-12-24',
   },
   {
     partId: 'part-08',
@@ -135,12 +149,14 @@ const PART_SEO_DEFINITIONS = [
       'MVC Layered DDD',
     ],
     articleSection: 'Software Architecture',
+    datePublished: '2026-12-23',
+    dateModified: '2026-12-24',
   },
   {
     partId: 'part-09',
     path: '/nestjs-architecture/',
     breadcrumbLabel: 'NestJS Architecture',
-    title: 'NestJS Architecture, Folder Structure & Request Lifecycle | Dev Hub',
+    title: 'NestJS Architecture, DI & Request Lifecycle Guide | Dev Hub',
     description:
       'Complete TypeScript backend guide covering NestJS modular architecture, folder structure, 12-step request lifecycle, DI/IoC, CQRS, and 20 interview Q&A.',
     keywords: [
@@ -151,12 +167,14 @@ const PART_SEO_DEFINITIONS = [
       'NestJS folder structure',
     ],
     articleSection: 'Backend Development',
+    datePublished: '2026-12-23',
+    dateModified: '2026-12-24',
   },
   {
     partId: 'part-10',
     path: '/laravel-architecture/',
     breadcrumbLabel: 'Laravel Architecture',
-    title: 'Laravel 13 Complete Architecture: Lifecycle to Production | Dev Hub',
+    title: 'Laravel 13 Architecture, Lifecycle & REST API | Dev Hub',
     description:
       'Beginner-to-production Laravel 13 architecture guide covering MVC, Layered design, 15-step request lifecycle, folder structure, REST API flow, security, and deployment.',
     keywords: [
@@ -167,6 +185,8 @@ const PART_SEO_DEFINITIONS = [
       'Backend Development',
     ],
     articleSection: 'Backend Development',
+    datePublished: '2026-12-24',
+    dateModified: '2026-12-24',
   },
 ];
 
@@ -231,7 +251,16 @@ function buildBreadcrumbJsonLd(items) {
   };
 }
 
-function buildArticleJsonLd({ title, description, canonical, keywords, articleSection }) {
+function buildArticleJsonLd({
+  title,
+  description,
+  canonical,
+  keywords,
+  articleSection,
+  datePublished,
+  dateModified,
+}) {
+  const author = buildAuthorNode();
   return {
     '@context': 'https://schema.org',
     '@type': 'TechArticle',
@@ -246,7 +275,10 @@ function buildArticleJsonLd({ title, description, canonical, keywords, articleSe
     image: OG_IMAGE_URL,
     articleSection,
     keywords: keywords.join(', '),
-    author: buildAuthorNode(),
+    datePublished,
+    dateModified,
+    author,
+    publisher: author,
     isPartOf: {
       '@type': 'WebSite',
       name: SITE_NAME,
@@ -262,12 +294,13 @@ const HOME_SEO_ENTRY = {
   patternSlug: null,
   title: 'Dev Knowledge Hub: Learn Software Engineering & Architecture',
   description:
-    'A bilingual (Bangla & English) software engineering knowledge platform covering backend development, NestJS, software architecture, system design, SOLID, and OOP.',
+    'Bilingual programming guides covering OOP, SOLID, 22 Design Patterns, Software Architecture, NestJS, and Laravel with UML diagrams and code examples.',
+  ogImageAlt:
+    'Dev Knowledge Hub - Programming, OOP, SOLID, Design Patterns, Software Architecture, NestJS & Laravel',
   canonical: `${SITE_URL}/`,
+  lastmod: '2026-12-24',
   robots: 'index, follow',
   ogType: 'website',
-  priority: '1.0',
-  changefreq: 'weekly',
   jsonLd: [
     {
       '@context': 'https://schema.org',
@@ -276,7 +309,7 @@ const HOME_SEO_ENTRY = {
       alternateName: 'Developer Handbook',
       url: `${SITE_URL}/`,
       description:
-        'A bilingual (Bangla & English) software engineering knowledge platform covering programming, backend development, NestJS, software architecture, design patterns, and SOLID principles.',
+        'Bilingual programming guides covering OOP, SOLID, 22 Design Patterns, Software Architecture, NestJS, and Laravel with UML diagrams and code examples.',
       inLanguage: ['bn', 'en'],
       author: buildAuthorNode(),
     },
@@ -301,30 +334,32 @@ const OOP_HUB_SEO_ENTRY = {
   hubId: 'oop',
   partId: null,
   patternSlug: null,
-  title: 'OOP & SOLID Principles Complete Guide: Classes to DIP | Dev Hub',
+  title: 'OOP & SOLID Principles Guide: Classes to DIP | Dev Hub',
   description: clampDescription(
     'Master Object-Oriented Programming and SOLID Principles in Bengali and English across 6 structured modules covering the Four Pillars, relationships, SRP, OCP, and DIP.'
   ),
   canonical: `${SITE_URL}/oop/`,
+  lastmod: '2026-12-24',
   robots: 'index, follow',
   ogType: 'website',
-  priority: '0.9',
-  changefreq: 'monthly',
   jsonLd: [
     {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
-      name: 'OOP & SOLID Principles Complete Guide',
+      name: 'OOP & SOLID Principles Guide',
       description:
         'Structured bilingual learning hub uniting Object-Oriented Programming (Parts 01-05) and SOLID Principles (Part 06) with JavaScript, PHP, and C examples.',
       url: `${SITE_URL}/oop/`,
       inLanguage: ['bn', 'en'],
+      datePublished: '2026-12-24',
+      dateModified: '2026-12-24',
       isPartOf: {
         '@type': 'WebSite',
         name: SITE_NAME,
         url: `${SITE_URL}/`,
       },
       author: buildAuthorNode(),
+      publisher: buildAuthorNode(),
     },
     buildBreadcrumbJsonLd([
       { name: 'Home', url: `${SITE_URL}/` },
@@ -355,16 +390,9 @@ const PART_SEO_ENTRIES = PART_SEO_DEFINITIONS.map((def) => {
     title: def.title,
     description: clampDescription(def.description),
     canonical,
+    lastmod: def.dateModified,
     robots: 'index, follow',
     ogType: 'article',
-    priority:
-      def.partId === 'part-10' ||
-      def.partId === 'part-09' ||
-      def.partId === 'part-08' ||
-      def.partId === 'part-07'
-        ? '0.9'
-        : '0.8',
-    changefreq: 'monthly',
     jsonLd: [
       buildArticleJsonLd({
         title: def.title,
@@ -372,6 +400,8 @@ const PART_SEO_ENTRIES = PART_SEO_DEFINITIONS.map((def) => {
         canonical,
         keywords: def.keywords,
         articleSection: def.articleSection,
+        datePublished: def.datePublished,
+        dateModified: def.dateModified,
       }),
       buildBreadcrumbJsonLd(breadcrumbItems),
     ],
@@ -386,7 +416,11 @@ const PATTERN_SEO_ENTRIES = ALL_DESIGN_PATTERNS.map((pat) => {
   const path = `/design-patterns/${pat.slug}/`;
   const canonical = `${SITE_URL}${path}`;
   const catLabel = CATEGORY_NAME_MAP[pat.category] || 'Design Pattern';
-  const title = `${pat.name.en} Pattern (${catLabel}): UML & Code | Dev Hub`;
+  const fullTitle = `${pat.name.en} Pattern (${catLabel}): UML & Code | Dev Hub`;
+  const title =
+    fullTitle.length <= 60
+      ? fullTitle
+      : `${pat.name.en} Pattern: UML & Code | Dev Hub`;
   const rawDesc = `Learn the ${pat.name.en} ${catLabel.toLowerCase()} design pattern: ${pat.shortSummary.en} Includes UML diagram, Before/After comparison, and JS, PHP, and C code.`;
   const description = clampDescription(rawDesc);
 
@@ -398,10 +432,9 @@ const PATTERN_SEO_ENTRIES = ALL_DESIGN_PATTERNS.map((pat) => {
     title,
     description,
     canonical,
+    lastmod: '2026-12-24',
     robots: 'index, follow',
     ogType: 'article',
-    priority: '0.7',
-    changefreq: 'monthly',
     jsonLd: [
       buildArticleJsonLd({
         title,
@@ -409,6 +442,8 @@ const PATTERN_SEO_ENTRIES = ALL_DESIGN_PATTERNS.map((pat) => {
         canonical,
         keywords: [pat.name.en, `${pat.name.en} pattern`, `${catLabel} design pattern`, 'Design Patterns UML'],
         articleSection: `Design Patterns - ${catLabel}`,
+        datePublished: '2026-12-23',
+        dateModified: '2026-12-24',
       }),
       buildBreadcrumbJsonLd([
         { name: 'Home', url: `${SITE_URL}/` },
@@ -438,7 +473,7 @@ export const NOT_FOUND_SEO = {
   title: '404 Page Not Found | Dev Knowledge Hub',
   description:
     'The requested documentation page could not be found. Browse OOP & SOLID Principles, Design Patterns, Software Architecture, NestJS, and Laravel guides.',
-  canonical: `${SITE_URL}/`,
+  canonical: null,
   robots: 'noindex, follow',
   ogType: 'website',
   jsonLd: [],

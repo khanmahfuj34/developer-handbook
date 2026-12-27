@@ -47,7 +47,7 @@ export function DesignPatternsCatalog() {
             <a
               href={activePart.sourceUrl}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="hero-meta-pill source-link-pill"
             >
               <ExternalLink size={12} />

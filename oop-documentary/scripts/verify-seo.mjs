@@ -35,6 +35,7 @@ async function verifyHtmlFiles() {
   const titles = new Set();
   const descriptions = new Set();
   const canonicals = new Set();
+  const ogAlts = new Set();
   const referencedAssets = new Set();
   let jsonLdCount = 0;
 
@@ -55,12 +56,15 @@ async function verifyHtmlFiles() {
     assert.equal(h1Matches.length, 1, `${route.path}: expected 1 <h1>, found ${h1Matches.length}`);
 
     const title = unescapeAttr(extractTag(html, /<title>([^<]+)<\/title>/));
-    assert.ok(title && title.length >= 25, `${route.path}: missing/short <title>`);
+    assert.ok(title && title.length >= 25 && title.length <= 60, `${route.path}: title length ${title?.length} out of [25, 60]: "${title}"`);
     assert.ok(!titles.has(title), `${route.path}: duplicate title "${title}"`);
     titles.add(title);
 
     const desc = unescapeAttr(extractTag(html, /<meta name="description" content="([^"]+)"/));
-    assert.ok(desc && desc.length >= 80, `${route.path}: missing/short meta description`);
+    assert.ok(desc && desc.length >= 80 && desc.length <= 160, `${route.path}: description length ${desc?.length} out of [80, 160]`);
+    if (route.path === '/') {
+      assert.ok(desc.length >= 145 && desc.length <= 155, `/: homepage description length ${desc.length} out of [145, 155]`);
+    }
     assert.ok(!descriptions.has(desc), `${route.path}: duplicate description on ${route.path}`);
     descriptions.add(desc);
 
@@ -76,6 +80,13 @@ async function verifyHtmlFiles() {
     assert.ok(html.includes('property="og:description"'), `${route.path}: missing og:description`);
     assert.ok(html.includes('property="og:url"'), `${route.path}: missing og:url`);
     assert.ok(html.includes('property="og:image"'), `${route.path}: missing og:image`);
+    assert.ok(html.includes('property="og:locale" content="en_US"'), `${route.path}: og:locale must be en_US`);
+    assert.ok(html.includes('property="og:locale:alternate" content="bn_BD"'), `${route.path}: og:locale:alternate must be bn_BD`);
+    const ogAlt = unescapeAttr(extractTag(html, /<meta property="og:image:alt" content="([^"]+)"/));
+    const twAlt = unescapeAttr(extractTag(html, /<meta name="twitter:image:alt" content="([^"]+)"/));
+    assert.ok(ogAlt && ogAlt === twAlt, `${route.path}: missing or mismatched og/twitter image alt`);
+    assert.ok(!ogAlts.has(ogAlt), `${route.path}: duplicate og:image:alt "${ogAlt}"`);
+    ogAlts.add(ogAlt);
     assert.ok(html.includes('name="twitter:card"'), `${route.path}: missing twitter:card`);
     assert.ok(html.includes('name="twitter:title"'), `${route.path}: missing twitter:title`);
     assert.ok(html.includes('rel="manifest"'), `${route.path}: missing webmanifest link`);
@@ -90,6 +101,11 @@ async function verifyHtmlFiles() {
     items.forEach((node) => {
       assert.equal(node['@context'], 'https://schema.org', `${route.path}: bad JSON-LD context`);
       assert.ok(node['@type'], `${route.path}: missing JSON-LD @type`);
+      if (node['@type'] === 'TechArticle') {
+        assert.match(String(node.datePublished || ''), /^\d{4}-\d{2}-\d{2}$/, `${route.path}: bad/missing datePublished`);
+        assert.match(String(node.dateModified || ''), /^\d{4}-\d{2}-\d{2}$/, `${route.path}: bad/missing dateModified`);
+        assert.ok(node.publisher && node.publisher['@type'] && node.publisher.name, `${route.path}: missing publisher`);
+      }
     });
     jsonLdCount += items.length;
 
@@ -106,6 +122,8 @@ async function verifyHtmlFiles() {
     notFoundHtml.includes('content="noindex, follow"'),
     '404.html must include noindex, follow'
   );
+  assert.ok(!notFoundHtml.includes('rel="canonical"'), '404.html must NOT include a canonical link');
+  assert.ok(!notFoundHtml.includes('property="og:url"'), '404.html must NOT include og:url');
   assert.equal((notFoundHtml.match(/<h1\b[^>]*>/g) || []).length, 1, '404.html must have one <h1>');
 
   // Verify all referenced static assets + og-image exist in dist/
@@ -125,9 +143,14 @@ async function verifySitemapAndRobots() {
   const sitemap = await fs.readFile(path.join(DIST_DIR, 'sitemap.xml'), 'utf8');
   assert.ok(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>'), 'Bad XML header');
   assert.ok(sitemap.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'), 'Bad urlset');
+  assert.ok(!sitemap.includes('<changefreq>'), 'Sitemap must omit ignored <changefreq>');
+  assert.ok(!sitemap.includes('<priority>'), 'Sitemap must omit ignored <priority>');
 
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  const lastmods = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
   assert.equal(locs.length, PUBLIC_SEO_ROUTES.length, 'Sitemap URL count mismatch');
+  assert.equal(lastmods.length, PUBLIC_SEO_ROUTES.length, 'Sitemap lastmod count mismatch');
+  lastmods.forEach((lm) => assert.match(lm, /^\d{4}-\d{2}-\d{2}$/, `Invalid lastmod: ${lm}`));
   assert.equal(new Set(locs).size, locs.length, 'Duplicate URLs in sitemap');
 
   const forbidden = [
@@ -168,6 +191,10 @@ async function verifySitemapAndRobots() {
   for (const rule of expectedRedirects) {
     assert.ok(redirects.includes(rule), `Missing 301 redirect rule: ${rule}`);
   }
+
+  const headersFile = await fs.readFile(path.join(DIST_DIR, '_headers'), 'utf8');
+  assert.ok(headersFile.includes('application/xml; charset=utf-8'), '_headers missing sitemap UTF-8 Content-Type');
+  assert.ok(headersFile.includes('text/plain; charset=utf-8'), '_headers missing robots.txt UTF-8 Content-Type');
 
   const robots = await fs.readFile(path.join(DIST_DIR, 'robots.txt'), 'utf8');
   assert.ok(robots.includes('User-agent: *'), 'robots.txt missing User-agent');
@@ -212,7 +239,7 @@ async function verifyStaticServerResponses() {
     { path: '/oop/four-pillars/', status: 200, contains: 'Four Pillars' },
     { path: '/oop/relationships/', status: 200, contains: 'OOP Relationships' },
     { path: '/oop/solid-principles/', status: 200, contains: 'SOLID Principles' },
-    { path: '/design-patterns/', status: 200, contains: '22 Software Design Patterns' },
+    { path: '/design-patterns/', status: 200, contains: 'Design Patterns: 22 Classic Patterns' },
     { path: '/design-patterns/factory-method/', status: 200, contains: 'Factory Method Pattern' },
     { path: '/software-architecture/', status: 200, contains: 'Software Architecture' },
     { path: '/nestjs-architecture/', status: 200, contains: 'NestJS Architecture' },

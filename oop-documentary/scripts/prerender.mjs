@@ -25,9 +25,7 @@ function buildSitemapXml(routes) {
     .map(
       (route) => `  <url>
     <loc>${route.canonical}</loc>
-    <lastmod>${TODAY}</lastmod>
-    <changefreq>${route.changefreq}</changefreq>
-    <priority>${route.priority}</priority>
+    <lastmod>${route.lastmod || TODAY}</lastmod>
   </url>`
     )
     .join('\n');
