@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App.jsx';
 import { resolveRouteFromLocation } from './data/seoRoutes.js';
 import { preloadRouteResources } from './utils/routeLoader.js';
+import { initGA } from './utils/analytics.js';
 import './styles/global.css';
 
 async function bootstrap() {
@@ -14,6 +15,7 @@ async function bootstrap() {
   );
 
   await preloadRouteResources(initialResolved);
+  initGA();
 
   const tree = (
     <React.StrictMode>

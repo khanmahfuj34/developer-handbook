@@ -10,6 +10,7 @@ import {
   resolveRouteFromLocation,
 } from '../data/seoRoutes.js';
 import { applyClientSeo } from '../utils/seoHead.js';
+import { initGA, trackPageView } from '../utils/analytics.js';
 
 const AppContext = createContext(null);
 
@@ -199,6 +200,23 @@ export function AppProvider({ children, initialRoute = null }) {
       patternSlug: activePatternSlug,
     });
     applyClientSeo(seo);
+
+    initGA();
+    const trackedPath = isNotFound
+      ? `${window.location.pathname}${window.location.search}`
+      : getRoutePathForTarget(
+          {
+            hubId: activeHubId,
+            partId: activePartId,
+            patternSlug: activePatternSlug,
+          },
+          getBaseUrl()
+        );
+    trackPageView({
+      path: trackedPath,
+      title: seo.title,
+      location: window.location.href,
+    });
   }, [isNotFound, activeHubId, activePartId, activePatternSlug]);
 
   const commitRouteTransition = useCallback(
