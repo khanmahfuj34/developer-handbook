@@ -3,9 +3,11 @@ import { renderToString } from 'react-dom/server';
 import App from './App.jsx';
 import { getSeoForState, resolveRouteFromLocation } from './data/seoRoutes.js';
 import { buildHeadMarkup } from './utils/seoHead.js';
+import { preloadRouteResources } from './utils/routeLoader.js';
 
-export function renderRoute(routePath, baseUrl = '/') {
+export async function renderRoute(routePath, baseUrl = '/') {
   const resolved = resolveRouteFromLocation(routePath, '', baseUrl);
+  await preloadRouteResources(resolved);
   const seo = getSeoForState(resolved);
   const appHtml = renderToString(
     <React.StrictMode>

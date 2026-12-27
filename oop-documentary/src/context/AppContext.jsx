@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef } from 'react';
-import { PARTS } from '../data/documentaryData.js';
-import { PATTERN_BY_SLUG } from '../topics/design-patterns/data/index.js';
+import { PARTS_MANIFEST, OVERALL_PROGRESS_KEYS } from '../data/partsManifest.js';
+import { PATTERN_SLUG_SET } from '../topics/design-patterns/data/patternSeoMeta.js';
+import { getCachedPart, getCachedPattern } from '../data/documentaryData.js';
+import { isRouteReady, preloadRouteResources } from '../utils/routeLoader.js';
 import { UI_STRINGS } from '../data/uiStrings.js';
 import {
   getRoutePathForTarget,
@@ -69,9 +71,23 @@ function getInitialRouteState(initialRoute) {
   };
 }
 
+const BENGALI_FONT_URL =
+  'https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap';
+
+function ensureBengaliFontLoaded() {
+  if (typeof document === 'undefined') return;
+  if (document.getElementById('font-hind-siliguri')) return;
+  const link = document.createElement('link');
+  link.id = 'font-hind-siliguri';
+  link.rel = 'stylesheet';
+  link.href = BENGALI_FONT_URL;
+  document.head.appendChild(link);
+}
+
 export function AppProvider({ children, initialRoute = null }) {
   const initialResolved = useMemo(() => getInitialRouteState(initialRoute), [initialRoute]);
   const hasHydratedRef = useRef(false);
+  const navSeqRef = useRef(0);
 
   // Deterministic defaults for SSR + first client render to avoid hydration mismatch
   const [lang, setLangState] = useState('en');
@@ -80,6 +96,8 @@ export function AppProvider({ children, initialRoute = null }) {
   const [activePartId, setActivePartIdState] = useState(initialResolved.partId);
   const [activePatternSlug, setActivePatternSlugState] = useState(initialResolved.patternSlug);
   const [isNotFound, setIsNotFound] = useState(initialResolved.isNotFound);
+  const [resourceVersion, setResourceVersion] = useState(0);
+  const [isRouteLoading, setIsRouteLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -137,11 +155,41 @@ export function AppProvider({ children, initialRoute = null }) {
 
   useEffect(() => {
     document.documentElement.setAttribute('lang', lang);
+    if (lang === 'bn') {
+      ensureBengaliFontLoaded();
+    }
     if (!hasHydratedRef.current) return;
     try {
       window.localStorage.setItem(STORAGE_KEYS.lang, lang);
     } catch {}
   }, [lang]);
+
+  useEffect(() => {
+    const currentRoute = {
+      isNotFound,
+      hubId: activeHubId,
+      partId: activePartId,
+      patternSlug: activePatternSlug,
+    };
+    if (isRouteReady(currentRoute)) return undefined;
+    let cancelled = false;
+    setIsRouteLoading(true);
+    preloadRouteResources(currentRoute)
+      .then(() => {
+        if (!cancelled) {
+          setResourceVersion((v) => v + 1);
+          setIsRouteLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setIsRouteLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isNotFound, activeHubId, activePartId, activePatternSlug]);
 
   useEffect(() => {
     const seo = getSeoForState({
@@ -153,6 +201,77 @@ export function AppProvider({ children, initialRoute = null }) {
     applyClientSeo(seo);
   }, [isNotFound, activeHubId, activePartId, activePatternSlug]);
 
+  const commitRouteTransition = useCallback(
+    async ({
+      isNotFound: nextNotFound = false,
+      hubId: nextHubId = null,
+      partId: nextPartId = null,
+      patternSlug: nextPatternSlug = null,
+      hash = '',
+      pushHistory = true,
+      scrollToTop = true,
+    }) => {
+      const nextRoute = {
+        isNotFound: nextNotFound,
+        hubId: nextHubId,
+        partId: nextPartId,
+        patternSlug: nextPatternSlug,
+      };
+      const seq = ++navSeqRef.current;
+      setMobileMenuOpen(false);
+
+      if (!isRouteReady(nextRoute)) {
+        setIsRouteLoading(true);
+        try {
+          await preloadRouteResources(nextRoute);
+        } catch {
+          if (seq === navSeqRef.current) {
+            setIsRouteLoading(false);
+          }
+          return;
+        }
+        if (seq !== navSeqRef.current) return;
+        setResourceVersion((v) => v + 1);
+        setIsRouteLoading(false);
+      }
+
+      setIsNotFound(nextNotFound);
+      setActiveHubIdState(nextHubId);
+      setActivePartIdState(nextPartId);
+      setActivePatternSlugState(nextPatternSlug);
+
+      if (pushHistory) {
+        try {
+          const nextUrl = getRoutePathForTarget(
+            { hubId: nextHubId, partId: nextPartId, patternSlug: nextPatternSlug, hash },
+            getBaseUrl()
+          );
+          window.history.pushState(
+            { hubId: nextHubId, partId: nextPartId, pattern: nextPatternSlug },
+            '',
+            nextUrl
+          );
+        } catch {}
+      }
+
+      if (hash && typeof window !== 'undefined') {
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            const el = document.getElementById(hash);
+            if (el) {
+              el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }, 120);
+        });
+      } else if (scrollToTop && typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    []
+  );
+
   useEffect(() => {
     const onPopState = () => {
       const next = resolveRouteFromLocation(
@@ -160,14 +279,18 @@ export function AppProvider({ children, initialRoute = null }) {
         window.location.search,
         getBaseUrl()
       );
-      setIsNotFound(next.isNotFound);
-      setActiveHubIdState(next.hubId);
-      setActivePartIdState(next.partId);
-      setActivePatternSlugState(next.patternSlug);
+      commitRouteTransition({
+        isNotFound: next.isNotFound,
+        hubId: next.hubId,
+        partId: next.partId,
+        patternSlug: next.patternSlug,
+        pushHistory: false,
+        scrollToTop: false,
+      });
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-  }, []);
+  }, [commitRouteTransition]);
 
   const setLang = useCallback((nextLang) => {
     setLangState(nextLang === 'en' ? 'en' : 'bn');
@@ -187,125 +310,96 @@ export function AppProvider({ children, initialRoute = null }) {
     });
   }, []);
 
-  const goHome = useCallback((scrollToTop = true) => {
-    setIsNotFound(false);
-    setActiveHubIdState(null);
-    setActivePartIdState(null);
-    setActivePatternSlugState(null);
-    setMobileMenuOpen(false);
-    try {
-      const nextUrl = getRoutePathForTarget({}, getBaseUrl());
-      window.history.pushState({ hubId: null, partId: null, pattern: null }, '', nextUrl);
-    } catch {}
-    if (scrollToTop && typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, []);
-
-  const selectHub = useCallback((hubId, scrollToTop = true) => {
-    setIsNotFound(false);
-    setActiveHubIdState(hubId);
-    setActivePartIdState(null);
-    setActivePatternSlugState(null);
-    setMobileMenuOpen(false);
-    try {
-      const nextUrl = getRoutePathForTarget({ hubId }, getBaseUrl());
-      window.history.pushState({ hubId, partId: null, pattern: null }, '', nextUrl);
-    } catch {}
-    if (scrollToTop && typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, []);
-
-  const selectPart = useCallback((partId, scrollToTop = true) => {
-    setIsNotFound(false);
-    setActiveHubIdState(null);
-    setActivePartIdState(partId);
-    setActivePatternSlugState(null);
-    setMobileMenuOpen(false);
-    try {
-      const nextUrl = getRoutePathForTarget({ partId }, getBaseUrl());
-      window.history.pushState({ hubId: null, partId, pattern: null }, '', nextUrl);
-    } catch {}
-    if (scrollToTop && typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, []);
-
-  const selectPattern = useCallback((slug, scrollToTop = true) => {
-    if (!PATTERN_BY_SLUG[slug]) return;
-    setIsNotFound(false);
-    setActiveHubIdState(null);
-    setActivePartIdState('part-07');
-    setActivePatternSlugState(slug);
-    setMobileMenuOpen(false);
-    try {
-      const nextUrl = getRoutePathForTarget({ partId: 'part-07', patternSlug: slug }, getBaseUrl());
-      window.history.pushState({ hubId: null, partId: 'part-07', pattern: slug }, '', nextUrl);
-    } catch {}
-    if (scrollToTop && typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, []);
-
-  const clearPattern = useCallback((scrollToTop = true) => {
-    setIsNotFound(false);
-    setActiveHubIdState(null);
-    setActivePartIdState('part-07');
-    setActivePatternSlugState(null);
-    setMobileMenuOpen(false);
-    try {
-      const nextUrl = getRoutePathForTarget({ partId: 'part-07' }, getBaseUrl());
-      window.history.pushState({ hubId: null, partId: 'part-07', pattern: null }, '', nextUrl);
-    } catch {}
-    if (scrollToTop && typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, []);
-
-  const navigateToTarget = useCallback((target) => {
-    if (!target || (!target.partId && !target.hubId)) {
-      goHome(true);
-      return;
-    }
-    const { hubId = null, partId = null, patternSlug = null, hash = '' } = target;
-    const nextHubId = hubId || null;
-    const nextPartId = nextHubId ? null : partId || null;
-    const validPattern =
-      nextPartId === 'part-07' && patternSlug && PATTERN_BY_SLUG[patternSlug] ? patternSlug : null;
-    setIsNotFound(false);
-    setActiveHubIdState(nextHubId);
-    setActivePartIdState(nextPartId);
-    setActivePatternSlugState(validPattern);
-    setMobileMenuOpen(false);
-
-    try {
-      const nextUrl = getRoutePathForTarget(
-        { hubId: nextHubId, partId: nextPartId, patternSlug: validPattern, hash },
-        getBaseUrl()
-      );
-      window.history.pushState(
-        { hubId: nextHubId, partId: nextPartId, pattern: validPattern },
-        '',
-        nextUrl
-      );
-    } catch {}
-
-    if (hash && typeof window !== 'undefined') {
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          const el = document.getElementById(hash);
-          if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          } else {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        }, 120);
+  const goHome = useCallback(
+    (scrollToTop = true) => {
+      commitRouteTransition({
+        isNotFound: false,
+        hubId: null,
+        partId: null,
+        patternSlug: null,
+        scrollToTop,
       });
-    } else if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, [goHome]);
+    },
+    [commitRouteTransition]
+  );
+
+  const selectHub = useCallback(
+    (hubId, scrollToTop = true) => {
+      commitRouteTransition({
+        isNotFound: false,
+        hubId,
+        partId: null,
+        patternSlug: null,
+        scrollToTop,
+      });
+    },
+    [commitRouteTransition]
+  );
+
+  const selectPart = useCallback(
+    (partId, scrollToTop = true) => {
+      commitRouteTransition({
+        isNotFound: false,
+        hubId: null,
+        partId,
+        patternSlug: null,
+        scrollToTop,
+      });
+    },
+    [commitRouteTransition]
+  );
+
+  const selectPattern = useCallback(
+    (slug, scrollToTop = true) => {
+      if (!PATTERN_SLUG_SET.has(slug)) return;
+      commitRouteTransition({
+        isNotFound: false,
+        hubId: null,
+        partId: 'part-07',
+        patternSlug: slug,
+        scrollToTop,
+      });
+    },
+    [commitRouteTransition]
+  );
+
+  const clearPattern = useCallback(
+    (scrollToTop = true) => {
+      commitRouteTransition({
+        isNotFound: false,
+        hubId: null,
+        partId: 'part-07',
+        patternSlug: null,
+        scrollToTop,
+      });
+    },
+    [commitRouteTransition]
+  );
+
+  const navigateToTarget = useCallback(
+    (target) => {
+      if (!target || (!target.partId && !target.hubId)) {
+        goHome(true);
+        return;
+      }
+      const { hubId = null, partId = null, patternSlug = null, hash = '' } = target;
+      const nextHubId = hubId || null;
+      const nextPartId = nextHubId ? null : partId || null;
+      const validPattern =
+        nextPartId === 'part-07' && patternSlug && PATTERN_SLUG_SET.has(patternSlug)
+          ? patternSlug
+          : null;
+      commitRouteTransition({
+        isNotFound: false,
+        hubId: nextHubId,
+        partId: nextPartId,
+        patternSlug: validPattern,
+        hash,
+        scrollToTop: true,
+      });
+    },
+    [commitRouteTransition, goHome]
+  );
 
   const toggleRevisionCheck = useCallback((key) => {
     setRevisionChecks((prev) => {
@@ -346,41 +440,27 @@ export function AppProvider({ children, initialRoute = null }) {
   const isOopHub = !isNotFound && activeHubId === 'oop';
 
   const activePart = useMemo(
-    () => (!isNotFound && !activeHubId && activePartId ? PARTS.find((p) => p.id === activePartId) || PARTS[0] : null),
-    [isNotFound, activeHubId, activePartId]
+    () =>
+      !isNotFound && !activeHubId && activePartId ? getCachedPart(activePartId) : null,
+    [isNotFound, activeHubId, activePartId, resourceVersion]
   );
 
   const activePartIndex = useMemo(
-    () => (activePart ? PARTS.findIndex((p) => p.id === activePart.id) : -1),
-    [activePart]
+    () =>
+      !isNotFound && !activeHubId && activePartId
+        ? PARTS_MANIFEST.findIndex((p) => p.id === activePartId)
+        : -1,
+    [isNotFound, activeHubId, activePartId]
   );
 
   const activePattern = useMemo(
-    () => (activePatternSlug ? PATTERN_BY_SLUG[activePatternSlug] || null : null),
-    [activePatternSlug]
+    () => (activePatternSlug ? getCachedPattern(activePatternSlug) : null),
+    [activePatternSlug, resourceVersion]
   );
 
   const overallProgress = useMemo(() => {
-    const keys = [];
-    for (const part of PARTS) {
-      if (part.quickRevision?.en) {
-        part.quickRevision.en.forEach((_, idx) => keys.push(`${part.id}-${idx}`));
-      }
-      if (part.partD?.weeks) {
-        part.partD.weeks.forEach((w) => keys.push(`part-08-week-${w.id}`));
-      }
-      if (part.capstone?.items?.en) {
-        part.capstone.items.en.forEach((_, idx) => keys.push(`part-08-cap-${idx}`));
-      }
-      if (part.isStructuredGuide) {
-        part.sections?.forEach((s) => keys.push(`${part.id}-sec-${s.id}`));
-        part.roadmap?.phases?.forEach((p) => keys.push(`${part.id}-phase-${p.phase}`));
-        part.project?.features?.en?.forEach((_, idx) => keys.push(`${part.id}-feat-${idx}`));
-        part.securityChecklist?.forEach((item) => keys.push(`${part.id}-sec-check-${item.id}`));
-      }
-    }
-    const completedCount = keys.filter((k) => Boolean(revisionChecks[k])).length;
-    const totalCount = keys.length;
+    const totalCount = OVERALL_PROGRESS_KEYS.length;
+    const completedCount = OVERALL_PROGRESS_KEYS.filter((k) => Boolean(revisionChecks[k])).length;
     const percent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
     return { completedCount, totalCount, percent };
   }, [revisionChecks]);
@@ -393,10 +473,12 @@ export function AppProvider({ children, initialRoute = null }) {
       setLang,
       theme,
       toggleTheme,
-      parts: PARTS,
+      parts: PARTS_MANIFEST,
       isHome,
       isOopHub,
       isNotFound,
+      isRouteLoading,
+      resourceVersion,
       activeHubId,
       activePart,
       activePartId,
@@ -431,6 +513,8 @@ export function AppProvider({ children, initialRoute = null }) {
       isHome,
       isOopHub,
       isNotFound,
+      isRouteLoading,
+      resourceVersion,
       activeHubId,
       activePart,
       activePartId,

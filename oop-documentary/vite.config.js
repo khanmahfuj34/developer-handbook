@@ -14,7 +14,11 @@ export default defineConfig({
           if (normalized.includes('/node_modules/')) {
             return 'vendor';
           }
-          if (normalized.includes('/src/topics/design-patterns/data/')) {
+          if (
+            normalized.includes('/src/topics/design-patterns/data/') &&
+            !normalized.endsWith('/patternSeoMeta.js') &&
+            !normalized.endsWith('/catalogMeta.js')
+          ) {
             return 'data-patterns';
           }
           if (normalized.includes('/src/topics/nestjs-architecture/data/')) {
@@ -23,11 +27,23 @@ export default defineConfig({
           if (normalized.includes('/src/topics/laravel-architecture/data/')) {
             return 'data-laravel';
           }
+          if (normalized.includes('/src/topics/software-architecture/data/')) {
+            return 'data-architecture';
+          }
           if (
-            normalized.includes('/src/topics/oop-solid/data/') ||
-            normalized.includes('/src/topics/software-architecture/data/')
+            normalized.endsWith('/src/topics/oop-solid/data/docxContent.json') ||
+            normalized.endsWith('/src/topics/oop-solid/data/techDetailsAndEn.js')
           ) {
-            return 'data-core-docs';
+            return 'data-oop-123';
+          }
+          if (
+            normalized.endsWith('/src/topics/oop-solid/data/docxParts46.json') ||
+            normalized.endsWith('/src/topics/oop-solid/data/parts46EnAndMeta.js')
+          ) {
+            return 'data-oop-46';
+          }
+          if (normalized.endsWith('/src/topics/oop-solid/data/part05Data.js')) {
+            return 'data-oop-05';
           }
           return undefined;
         },

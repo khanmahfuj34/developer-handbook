@@ -246,6 +246,8 @@ async function verifyStaticServerResponses() {
     { path: '/sitemap.xml', status: 200, contains: '<urlset' },
     { path: '/robots.txt', status: 200, contains: 'Sitemap:' },
     { path: '/og-image.png', status: 200 },
+    { path: '/icon-192.png', status: 200 },
+    { path: '/icon-512.png', status: 200 },
     { path: '/laravel-architecture/', status: 200, contains: 'Laravel 13 Complete Architecture' },
     { path: '/non-existent-route-check/', status: 404, contains: 'noindex, follow' },
   ];
@@ -266,11 +268,64 @@ async function verifyStaticServerResponses() {
   return { testedEndpoints: tests.length };
 }
 
+async function verifyPerformanceAndPwa() {
+  const indexHtml = await fs.readFile(path.join(DIST_DIR, 'index.html'), 'utf8');
+
+  // Assert zero eager modulepreload links to data-* chunks on /
+  const preloadMatches = [...indexHtml.matchAll(/<link[^>]+rel="modulepreload"[^>]+href="([^"]+)"/g)].map(
+    (m) => m[1]
+  );
+  const eagerDataPreloads = preloadMatches.filter((href) => href.includes('/assets/data-'));
+  assert.equal(
+    eagerDataPreloads.length,
+    0,
+    `dist/index.html must not eagerly modulepreload data chunks, found: ${eagerDataPreloads.join(', ')}`
+  );
+
+  // Assert non-blocking Google Fonts & no static Hind Siliguri stylesheet outside <script>
+  assert.ok(
+    indexHtml.includes('media="print"') && indexHtml.includes("onload=\"this.media='all'\""),
+    'dist/index.html must load Google Fonts non-blocking with media="print" onload'
+  );
+  const htmlWithoutScripts = indexHtml.replace(/<script[\s\S]*?<\/script>/g, '');
+  assert.ok(
+    !htmlWithoutScripts.includes('Hind+Siliguri'),
+    'dist/index.html must not statically load Hind Siliguri outside the conditional script'
+  );
+
+  // Verify PWA icons exist, have valid PNG magic + exact IHDR dimensions, and are registered in manifest
+  const pngMagic = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const expectedIcons = [
+    { file: 'icon-192.png', size: 192 },
+    { file: 'icon-512.png', size: 512 },
+  ];
+  for (const ic of expectedIcons) {
+    const buf = await fs.readFile(path.join(DIST_DIR, ic.file));
+    assert.ok(buf.subarray(0, 8).equals(pngMagic), `${ic.file}: invalid PNG magic bytes`);
+    const width = buf.readUInt32BE(16);
+    const height = buf.readUInt32BE(20);
+    assert.equal(width, ic.size, `${ic.file}: expected width ${ic.size}, got ${width}`);
+    assert.equal(height, ic.size, `${ic.file}: expected height ${ic.size}, got ${height}`);
+  }
+
+  const manifest = JSON.parse(await fs.readFile(path.join(DIST_DIR, 'site.webmanifest'), 'utf8'));
+  const iconSrcs = (manifest.icons || []).map((i) => i.src);
+  assert.ok(iconSrcs.includes('/icon-192.png'), 'site.webmanifest missing /icon-192.png');
+  assert.ok(iconSrcs.includes('/icon-512.png'), 'site.webmanifest missing /icon-512.png');
+
+  return {
+    homeModulePreloads: preloadMatches.length,
+    eagerDataPreloads: eagerDataPreloads.length,
+    pwaIcons: expectedIcons.length,
+  };
+}
+
 async function main() {
   const htmlStats = await verifyHtmlFiles();
   const xmlStats = await verifySitemapAndRobots();
+  const pwaStats = await verifyPerformanceAndPwa();
   const httpStats = await verifyStaticServerResponses();
-  console.log('SEO verification PASSED:', { ...htmlStats, ...xmlStats, ...httpStats });
+  console.log('SEO verification PASSED:', { ...htmlStats, ...xmlStats, ...pwaStats, ...httpStats });
 }
 
 main().catch((err) => {

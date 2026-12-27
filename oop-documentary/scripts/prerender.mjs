@@ -61,7 +61,7 @@ async function main() {
 
   let renderedCount = 0;
   for (const route of PUBLIC_SEO_ROUTES) {
-    const { appHtml, headHtml } = renderRoute(route.path, BASE_URL);
+    const { appHtml, headHtml } = await renderRoute(route.path, BASE_URL);
     if (!appHtml || appHtml.length < 200) {
       throw new Error(`Prerendered HTML unexpectedly short for ${route.path} (${appHtml?.length || 0} chars)`);
     }
@@ -78,7 +78,7 @@ async function main() {
   }
 
   // Prerender true 404.html (noindex, follow)
-  const notFound = renderRoute('/404.html', BASE_URL);
+  const notFound = await renderRoute('/404.html', BASE_URL);
   const notFoundHtml = injectAppHtml(
     replaceSeoHead(template, notFound.headHtml),
     notFound.appHtml

@@ -4,37 +4,33 @@ import { useReadingProgress } from './hooks/useReadingProgress.js';
 import { useActiveSection } from './hooks/useActiveSection.js';
 import { ReadingProgressBar } from './components/ReadingProgressBar.jsx';
 import { Header } from './components/Header.jsx';
-import { Sidebar } from './components/Sidebar.jsx';
-import { HomePage } from './home/HomePage.jsx';
-import { NotFoundView } from './components/NotFoundView.jsx';
-import { PartHero } from './topics/oop-solid/components/PartHero.jsx';
-import { TopicSection } from './topics/oop-solid/components/TopicSection.jsx';
-import { QuickRevision } from './topics/oop-solid/components/QuickRevision.jsx';
-import { ReferenceSummarySection } from './topics/oop-solid/components/ReferenceSummarySection.jsx';
-import { SelfCheckSection } from './topics/oop-solid/components/SelfCheckSection.jsx';
-import { DiscussionSection } from './topics/oop-solid/components/DiscussionSection.jsx';
-import { MobileTableOfContents, TableOfContents } from './components/TableOfContents.jsx';
-import { PartNavigation } from './components/PartNavigation.jsx';
 import { SiteFooter } from './components/SiteFooter.jsx';
-import { DesignPatternsCatalog } from './topics/design-patterns/components/DesignPatternsCatalog.jsx';
-import { PatternDetailView } from './topics/design-patterns/components/PatternDetailView.jsx';
-import { ArchitectureView } from './topics/software-architecture/components/ArchitectureView.jsx';
-import { StructuredGuideView } from './topics/nestjs-architecture/components/StructuredGuideView.jsx';
-import { LaravelArchitectureView } from './topics/laravel-architecture/components/LaravelArchitectureView.jsx';
-import { OopHubView } from './topics/oop-solid/components/OopHubView.jsx';
+import { getCachedDocChrome, getCachedView, getRouteViewKey } from './utils/routeLoader.js';
+
+function RouteLoadingFallback({ lang }) {
+  return (
+    <div className="route-loading-fallback" role="status" aria-live="polite">
+      <p>{lang === 'bn' ? 'ডকুমেন্টেশন লোড হচ্ছে...' : 'Loading documentation...'}</p>
+    </div>
+  );
+}
 
 function DocumentaryShell() {
   const {
+    lang,
     isHome,
     isOopHub,
     isNotFound,
+    resourceVersion,
     sidebarCollapsed,
+    activeHubId,
     activePart,
     activePartId,
     activePattern,
     activePatternSlug,
     t,
   } = useApp();
+
   const viewKey = isNotFound
     ? '404'
     : isHome
@@ -43,6 +39,23 @@ function DocumentaryShell() {
     ? 'hub:oop'
     : `${activePartId}:${activePatternSlug || 'overview'}`;
   const progress = useReadingProgress(viewKey);
+
+  const routeViewKey = getRouteViewKey({
+    isNotFound,
+    hubId: activeHubId,
+    partId: activePartId,
+    patternSlug: activePatternSlug,
+  });
+
+  const ActiveView = useMemo(
+    () => getCachedView(routeViewKey),
+    [routeViewKey, resourceVersion]
+  );
+
+  const docChrome = useMemo(
+    () => (!isHome && !isNotFound ? getCachedDocChrome() : null),
+    [isHome, isNotFound, resourceVersion]
+  );
 
   const [expandedTopics, setExpandedTopics] = useState(() => {
     const init = {};
@@ -61,7 +74,7 @@ function DocumentaryShell() {
       next[topic.id] = true;
     });
     setExpandedTopics(next);
-  }, [activePartId]);
+  }, [activePartId, activePart]);
 
   const sectionIds = useMemo(() => {
     if (isNotFound) {
@@ -170,6 +183,89 @@ function DocumentaryShell() {
     [activePart, expandedTopics]
   );
 
+  const SidebarComp = docChrome?.Sidebar || null;
+  const TableOfContentsComp = docChrome?.TableOfContents || null;
+  const MobileTableOfContentsComp = docChrome?.MobileTableOfContents || null;
+  const PartNavigationComp = docChrome?.PartNavigation || null;
+
+  const mobileToc = MobileTableOfContentsComp ? (
+    <MobileTableOfContentsComp
+      activeSectionId={activeSectionId}
+      onExpandTopic={handleExpandTopic}
+    />
+  ) : null;
+
+  const partNavigation = PartNavigationComp ? <PartNavigationComp /> : null;
+
+  const renderMainContent = () => {
+    if (!ActiveView) {
+      return <RouteLoadingFallback lang={lang} />;
+    }
+    if (isNotFound) {
+      return (
+        <>
+          <ActiveView />
+          <SiteFooter showBackToTop={false} />
+        </>
+      );
+    }
+    if (isHome) {
+      return (
+        <>
+          <ActiveView />
+          <SiteFooter showBackToTop />
+        </>
+      );
+    }
+    if (isOopHub) {
+      return (
+        <>
+          {mobileToc}
+          <ActiveView />
+        </>
+      );
+    }
+    if (!activePart) {
+      return <RouteLoadingFallback lang={lang} />;
+    }
+    if (activePart.isDesignPatternsCatalog) {
+      return (
+        <>
+          {mobileToc}
+          {activePattern ? <ActiveView pattern={activePattern} /> : <ActiveView />}
+          {partNavigation}
+        </>
+      );
+    }
+    if (
+      activePart.isArchitectureGuide ||
+      activePart.isLaravelGuide ||
+      activePart.isStructuredGuide
+    ) {
+      return (
+        <>
+          {mobileToc}
+          <ActiveView />
+          {partNavigation}
+        </>
+      );
+    }
+    return (
+      <>
+        <ActiveView
+          activePart={activePart}
+          expandedTopics={expandedTopics}
+          allExpanded={allExpanded}
+          onExpandAll={handleExpandAll}
+          onCollapseAll={handleCollapseAll}
+          onToggleTopic={handleToggleTopic}
+          mobileToc={mobileToc}
+        />
+        {partNavigation}
+      </>
+    );
+  };
+
   return (
     <>
       <a href="#main-content" className="skip-link">
@@ -178,103 +274,28 @@ function DocumentaryShell() {
       <ReadingProgressBar progress={progress} />
       <Header progress={progress} />
 
-      <div className={`app-shell ${isHome || isNotFound ? 'home-layout' : sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
-        {!isHome && !isNotFound && <Sidebar activeSectionId={activeSectionId} onExpandTopic={handleExpandTopic} />}
+      <div
+        className={`app-shell ${
+          isHome || isNotFound ? 'home-layout' : sidebarCollapsed ? 'sidebar-collapsed' : ''
+        }`}
+      >
+        {!isHome && !isNotFound && SidebarComp && (
+          <SidebarComp activeSectionId={activeSectionId} onExpandTopic={handleExpandTopic} />
+        )}
 
-        <main id="main-content" key={viewKey} className={`main-content ${isHome || isNotFound ? 'home-main' : ''}`}>
-          {isNotFound ? (
-            <>
-              <NotFoundView />
-              <SiteFooter showBackToTop={false} />
-            </>
-          ) : isHome ? (
-            <>
-              <HomePage />
-              <SiteFooter showBackToTop />
-            </>
-          ) : isOopHub ? (
-            <>
-              <MobileTableOfContents
-                activeSectionId={activeSectionId}
-                onExpandTopic={handleExpandTopic}
-              />
-              <OopHubView />
-            </>
-          ) : activePart.isDesignPatternsCatalog ? (
-            <>
-              <MobileTableOfContents
-                activeSectionId={activeSectionId}
-                onExpandTopic={handleExpandTopic}
-              />
-              {activePattern ? (
-                <PatternDetailView pattern={activePattern} />
-              ) : (
-                <DesignPatternsCatalog />
-              )}
-              <PartNavigation />
-            </>
-          ) : activePart.isArchitectureGuide ? (
-            <>
-              <MobileTableOfContents
-                activeSectionId={activeSectionId}
-                onExpandTopic={handleExpandTopic}
-              />
-              <ArchitectureView />
-              <PartNavigation />
-            </>
-          ) : activePart.isLaravelGuide ? (
-            <>
-              <MobileTableOfContents
-                activeSectionId={activeSectionId}
-                onExpandTopic={handleExpandTopic}
-              />
-              <LaravelArchitectureView />
-              <PartNavigation />
-            </>
-          ) : activePart.isStructuredGuide ? (
-            <>
-              <MobileTableOfContents
-                activeSectionId={activeSectionId}
-                onExpandTopic={handleExpandTopic}
-              />
-              <StructuredGuideView />
-              <PartNavigation />
-            </>
-          ) : (
-            <>
-              <PartHero
-                allExpanded={allExpanded}
-                onExpandAll={handleExpandAll}
-                onCollapseAll={handleCollapseAll}
-              />
-
-              <MobileTableOfContents
-                activeSectionId={activeSectionId}
-                onExpandTopic={handleExpandTopic}
-              />
-
-              <section className="topics-stack" aria-label="Topics">
-                {activePart.topics.map((topic) => (
-                  <TopicSection
-                    key={topic.id}
-                    topic={topic}
-                    isExpanded={expandedTopics[topic.id] !== false}
-                    onToggle={handleToggleTopic}
-                  />
-                ))}
-              </section>
-
-              <ReferenceSummarySection />
-              <QuickRevision />
-              <SelfCheckSection />
-              <DiscussionSection />
-              <PartNavigation />
-            </>
-          )}
+        <main
+          id="main-content"
+          key={viewKey}
+          className={`main-content ${isHome || isNotFound ? 'home-main' : ''}`}
+        >
+          {renderMainContent()}
         </main>
 
-        {!isHome && !isNotFound && (
-          <TableOfContents activeSectionId={activeSectionId} onExpandTopic={handleExpandTopic} />
+        {!isHome && !isNotFound && TableOfContentsComp && (
+          <TableOfContentsComp
+            activeSectionId={activeSectionId}
+            onExpandTopic={handleExpandTopic}
+          />
         )}
       </div>
     </>

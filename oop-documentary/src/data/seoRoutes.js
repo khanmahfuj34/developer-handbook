@@ -1,4 +1,4 @@
-import { ALL_DESIGN_PATTERNS, DESIGN_PATTERN_CATEGORIES } from '../topics/design-patterns/data/index.js';
+import { PATTERN_SEO_INDEX, PATTERN_SLUG_SET } from '../topics/design-patterns/data/patternSeoMeta.js';
 import { CREATOR_PROFILE } from './creatorProfile.js';
 
 export const SITE_URL = 'https://developerhandbook.pages.dev';
@@ -408,20 +408,22 @@ const PART_SEO_ENTRIES = PART_SEO_DEFINITIONS.map((def) => {
   };
 });
 
-const CATEGORY_NAME_MAP = Object.fromEntries(
-  DESIGN_PATTERN_CATEGORIES.map((c) => [c.id, c.shortLabel.en])
-);
+const CATEGORY_NAME_MAP = {
+  creational: 'Creational',
+  structural: 'Structural',
+  behavioral: 'Behavioral',
+};
 
-const PATTERN_SEO_ENTRIES = ALL_DESIGN_PATTERNS.map((pat) => {
+const PATTERN_SEO_ENTRIES = PATTERN_SEO_INDEX.map((pat) => {
   const path = `/design-patterns/${pat.slug}/`;
   const canonical = `${SITE_URL}${path}`;
   const catLabel = CATEGORY_NAME_MAP[pat.category] || 'Design Pattern';
-  const fullTitle = `${pat.name.en} Pattern (${catLabel}): UML & Code | Dev Hub`;
+  const fullTitle = `${pat.nameEn} Pattern (${catLabel}): UML & Code | Dev Hub`;
   const title =
     fullTitle.length <= 60
       ? fullTitle
-      : `${pat.name.en} Pattern: UML & Code | Dev Hub`;
-  const rawDesc = `Learn the ${pat.name.en} ${catLabel.toLowerCase()} design pattern: ${pat.shortSummary.en} Includes UML diagram, Before/After comparison, and JS, PHP, and C code.`;
+      : `${pat.nameEn} Pattern: UML & Code | Dev Hub`;
+  const rawDesc = `Learn the ${pat.nameEn} ${catLabel.toLowerCase()} design pattern: ${pat.shortSummaryEn} Includes UML diagram, Before/After comparison, and JS, PHP, and C code.`;
   const description = clampDescription(rawDesc);
 
   return {
@@ -440,7 +442,7 @@ const PATTERN_SEO_ENTRIES = ALL_DESIGN_PATTERNS.map((pat) => {
         title,
         description,
         canonical,
-        keywords: [pat.name.en, `${pat.name.en} pattern`, `${catLabel} design pattern`, 'Design Patterns UML'],
+        keywords: [pat.nameEn, `${pat.nameEn} pattern`, `${catLabel} design pattern`, 'Design Patterns UML'],
         articleSection: `Design Patterns - ${catLabel}`,
         datePublished: '2026-12-23',
         dateModified: '2026-12-24',
@@ -448,7 +450,7 @@ const PATTERN_SEO_ENTRIES = ALL_DESIGN_PATTERNS.map((pat) => {
       buildBreadcrumbJsonLd([
         { name: 'Home', url: `${SITE_URL}/` },
         { name: 'Design Patterns', url: `${SITE_URL}/design-patterns/` },
-        { name: pat.name.en, url: canonical },
+        { name: pat.nameEn, url: canonical },
       ]),
     ],
   };
@@ -529,7 +531,7 @@ export function resolveRouteFromLocation(pathname = '/', search = '', baseUrl = 
     const validPattern =
       queryPart === 'part-07' &&
       queryPattern &&
-      ALL_DESIGN_PATTERNS.some((p) => p.slug === queryPattern)
+      PATTERN_SLUG_SET.has(queryPattern)
         ? queryPattern
         : null;
     return {

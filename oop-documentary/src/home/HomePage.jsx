@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Blocks,
@@ -32,7 +32,6 @@ import {
   HUB_CATEGORIES,
   KNOWLEDGE_AREAS,
   LEARNING_ROADMAPS,
-  buildGlobalSearchIndex,
 } from '../data/hubCategories.js';
 import { CategoryCard } from './CategoryCard.jsx';
 import { FeaturedTutorialCard } from '../articles/FeaturedTutorialCard.jsx';
@@ -72,12 +71,24 @@ const FUTURE_ICON_MAP = {
 export function HomePage() {
   const { lang, navigateToTarget, t } = useApp();
   const [query, setQuery] = useState('');
+  const [searchIndex, setSearchIndex] = useState(null);
+  const searchLoadRef = useRef(null);
 
-  const searchIndex = useMemo(() => buildGlobalSearchIndex(), []);
+  const ensureSearchIndex = useCallback(() => {
+    if (searchIndex || searchLoadRef.current) return;
+    searchLoadRef.current = import('../data/searchIndexLoader.js')
+      .then((mod) => mod.loadGlobalSearchIndex())
+      .then((entries) => {
+        setSearchIndex(entries);
+      })
+      .catch(() => {
+        searchLoadRef.current = null;
+      });
+  }, [searchIndex]);
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return [];
+    if (!q || !searchIndex) return [];
     return searchIndex
       .filter((item) =>
         `${item.titleEn} ${item.titleBn} ${item.snippetEn} ${item.snippetBn} ${item.badge}`
@@ -157,7 +168,12 @@ export function HomePage() {
               type="search"
               className="landing-search-input"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onFocus={ensureSearchIndex}
+              onChange={(e) => {
+                const next = e.target.value;
+                setQuery(next);
+                if (next.trim()) ensureSearchIndex();
+              }}
               placeholder={t.hubSearchPlaceholder}
               autoComplete="off"
             />
@@ -175,7 +191,11 @@ export function HomePage() {
 
           {query.trim() && (
             <div className="hub-search-results" role="region" aria-live="polite">
-              {searchResults.length === 0 ? (
+              {searchIndex === null ? (
+                <p className="empty-search">
+                  {lang === 'bn' ? 'সার্চ ইনডেক্স লোড হচ্ছে...' : 'Loading search index...'}
+                </p>
+              ) : searchResults.length === 0 ? (
                 <p className="empty-search">{t.noSearchResults}</p>
               ) : (
                 searchResults.map((item) => (

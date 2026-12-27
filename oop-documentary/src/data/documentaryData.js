@@ -1,13 +1,3 @@
-import docxContent from '../topics/oop-solid/data/docxContent.json';
-import docxParts46 from '../topics/oop-solid/data/docxParts46.json';
-import { PART_META_EN, TOPIC_TECH_DETAILS } from '../topics/oop-solid/data/techDetailsAndEn.js';
-import { PARTS_46_META_EN, TOPICS_46_META } from '../topics/oop-solid/data/parts46EnAndMeta.js';
-import { PART_05_DATA } from '../topics/oop-solid/data/part05Data.js';
-import { PART_07_DATA } from '../topics/design-patterns/data/index.js';
-import { PART_08_DATA } from '../topics/software-architecture/data/part08ArchitectureData.js';
-import { PART_09_DATA } from '../topics/nestjs-architecture/data/index.js';
-import { PART_10_DATA } from '../topics/laravel-architecture/data/index.js';
-
 function estimateMinutes(topics) {
   const wordCount = topics.reduce((acc, topic) => {
     const text = [
@@ -26,7 +16,7 @@ function estimateMinutes(topics) {
   return Math.max(8, Math.round(wordCount / 145));
 }
 
-function buildPart123(part) {
+function buildPart123(part, PART_META_EN, TOPIC_TECH_DETAILS) {
   const metaEn = PART_META_EN[part.id];
   if (!metaEn) {
     throw new Error(`Missing English metadata for ${part.id}`);
@@ -90,7 +80,7 @@ function buildPart123(part) {
   };
 }
 
-function buildPart46(part) {
+function buildPart46(part, PARTS_46_META_EN, TOPICS_46_META) {
   const metaEn = PARTS_46_META_EN[part.id];
   if (!metaEn) {
     throw new Error(`Missing English metadata for ${part.id}`);
@@ -225,16 +215,133 @@ function buildPart46(part) {
   return built;
 }
 
-const parts123 = docxContent.map(buildPart123);
-const [part04Raw, part06Raw] = docxParts46;
+const PART_CACHE = new Map();
+const IN_FLIGHT = new Map();
+let PATTERN_MAP_CACHE = null;
 
-export const PARTS = [
-  ...parts123,
-  buildPart46(part04Raw),
-  PART_05_DATA,
-  buildPart46(part06Raw),
-  PART_07_DATA,
-  PART_08_DATA,
-  PART_09_DATA,
-  PART_10_DATA,
+const ORDERED_PART_IDS = [
+  'part-01',
+  'part-02',
+  'part-03',
+  'part-04',
+  'part-05',
+  'part-06',
+  'part-07',
+  'part-08',
+  'part-09',
+  'part-10',
 ];
+
+function dedupeLoad(key, loader) {
+  if (IN_FLIGHT.has(key)) return IN_FLIGHT.get(key);
+  const promise = Promise.resolve()
+    .then(loader)
+    .finally(() => {
+      IN_FLIGHT.delete(key);
+    });
+  IN_FLIGHT.set(key, promise);
+  return promise;
+}
+
+export function getCachedPart(partId) {
+  return partId ? PART_CACHE.get(partId) || null : null;
+}
+
+export function getCachedPattern(slug) {
+  return slug && PATTERN_MAP_CACHE ? PATTERN_MAP_CACHE[slug] || null : null;
+}
+
+export async function loadPartData(partId) {
+  if (!partId) return null;
+  if (PART_CACHE.has(partId)) {
+    return PART_CACHE.get(partId);
+  }
+
+  if (partId === 'part-01' || partId === 'part-02' || partId === 'part-03') {
+    await dedupeLoad('group:oop-123', async () => {
+      if (PART_CACHE.has('part-01') && PART_CACHE.has('part-02') && PART_CACHE.has('part-03')) {
+        return;
+      }
+      const [contentMod, metaMod] = await Promise.all([
+        import('../topics/oop-solid/data/docxContent.json'),
+        import('../topics/oop-solid/data/techDetailsAndEn.js'),
+      ]);
+      const docxContent = contentMod.default || contentMod;
+      const { PART_META_EN, TOPIC_TECH_DETAILS } = metaMod;
+      for (const raw of docxContent) {
+        const built = buildPart123(raw, PART_META_EN, TOPIC_TECH_DETAILS);
+        PART_CACHE.set(built.id, built);
+      }
+    });
+    return PART_CACHE.get(partId) || null;
+  }
+
+  if (partId === 'part-04' || partId === 'part-06') {
+    await dedupeLoad('group:oop-46', async () => {
+      if (PART_CACHE.has('part-04') && PART_CACHE.has('part-06')) {
+        return;
+      }
+      const [contentMod, metaMod] = await Promise.all([
+        import('../topics/oop-solid/data/docxParts46.json'),
+        import('../topics/oop-solid/data/parts46EnAndMeta.js'),
+      ]);
+      const docxParts46 = contentMod.default || contentMod;
+      const { PARTS_46_META_EN, TOPICS_46_META } = metaMod;
+      const [part04Raw, part06Raw] = docxParts46;
+      const part04 = buildPart46(part04Raw, PARTS_46_META_EN, TOPICS_46_META);
+      const part06 = buildPart46(part06Raw, PARTS_46_META_EN, TOPICS_46_META);
+      PART_CACHE.set(part04.id, part04);
+      PART_CACHE.set(part06.id, part06);
+    });
+    return PART_CACHE.get(partId) || null;
+  }
+
+  if (partId === 'part-05') {
+    return dedupeLoad('part:part-05', async () => {
+      const mod = await import('../topics/oop-solid/data/part05Data.js');
+      PART_CACHE.set('part-05', mod.PART_05_DATA);
+      return mod.PART_05_DATA;
+    });
+  }
+
+  if (partId === 'part-07') {
+    return dedupeLoad('part:part-07', async () => {
+      const mod = await import('../topics/design-patterns/data/index.js');
+      PATTERN_MAP_CACHE = mod.PATTERN_BY_SLUG;
+      PART_CACHE.set('part-07', mod.PART_07_DATA);
+      return mod.PART_07_DATA;
+    });
+  }
+
+  if (partId === 'part-08') {
+    return dedupeLoad('part:part-08', async () => {
+      const mod = await import('../topics/software-architecture/data/part08ArchitectureData.js');
+      PART_CACHE.set('part-08', mod.PART_08_DATA);
+      return mod.PART_08_DATA;
+    });
+  }
+
+  if (partId === 'part-09') {
+    return dedupeLoad('part:part-09', async () => {
+      const mod = await import('../topics/nestjs-architecture/data/index.js');
+      PART_CACHE.set('part-09', mod.PART_09_DATA);
+      return mod.PART_09_DATA;
+    });
+  }
+
+  if (partId === 'part-10') {
+    return dedupeLoad('part:part-10', async () => {
+      const mod = await import('../topics/laravel-architecture/data/index.js');
+      PART_CACHE.set('part-10', mod.PART_10_DATA);
+      return mod.PART_10_DATA;
+    });
+  }
+
+  return null;
+}
+
+export async function loadAllParts() {
+  const uniqueLoads = ['part-01', 'part-04', 'part-05', 'part-07', 'part-08', 'part-09', 'part-10'];
+  await Promise.all(uniqueLoads.map((id) => loadPartData(id)));
+  return ORDERED_PART_IDS.map((id) => PART_CACHE.get(id)).filter(Boolean);
+}

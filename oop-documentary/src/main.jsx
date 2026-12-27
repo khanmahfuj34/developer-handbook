@@ -1,17 +1,42 @@
 import React from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App.jsx';
+import { resolveRouteFromLocation } from './data/seoRoutes.js';
+import { preloadRouteResources } from './utils/routeLoader.js';
 import './styles/global.css';
 
-const container = document.getElementById('root');
-const tree = (
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+async function bootstrap() {
+  const container = document.getElementById('root');
+  const initialResolved = resolveRouteFromLocation(
+    window.location.pathname,
+    window.location.search,
+    import.meta.env?.BASE_URL || '/'
+  );
 
-if (container.hasChildNodes() && container.innerHTML.trim().length > 0 && !container.innerHTML.includes('<!--APP_HTML-->')) {
-  hydrateRoot(container, tree);
-} else {
-  createRoot(container).render(tree);
+  await preloadRouteResources(initialResolved);
+
+  const tree = (
+    <React.StrictMode>
+      <App
+        initialRoute={{
+          isNotFound: initialResolved.isNotFound,
+          hubId: initialResolved.hubId || null,
+          partId: initialResolved.partId,
+          patternSlug: initialResolved.patternSlug,
+        }}
+      />
+    </React.StrictMode>
+  );
+
+  if (
+    container.hasChildNodes() &&
+    container.innerHTML.trim().length > 0 &&
+    !container.innerHTML.includes('<!--APP_HTML-->')
+  ) {
+    hydrateRoot(container, tree);
+  } else {
+    createRoot(container).render(tree);
+  }
 }
+
+bootstrap();

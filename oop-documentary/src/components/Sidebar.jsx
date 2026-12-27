@@ -197,12 +197,12 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
           {(isHome || activeHubId ? filteredParts : parts).map((part) => {
             const isActive = part.id === activePartId;
             const countLabel = part.isDesignPatternsCatalog
-              ? `${part.patterns.length} ${t.patternsCountSuffix}`
+              ? `${part.patternCount ?? part.patterns?.length ?? 0} ${t.patternsCountSuffix}`
               : part.isArchitectureGuide
               ? t.archCountLabel
               : part.isStructuredGuide
-              ? `${part.sections.length} ${t.guideSectionsSuffix}`
-              : `${part.topics.length} ${t.topicsCountSuffix}`;
+              ? `${part.sectionCount ?? part.sections?.length ?? 0} ${t.guideSectionsSuffix}`
+              : `${part.topicCount ?? part.topics?.length ?? 0} ${t.topicsCountSuffix}`;
             return (
               <RouteLink
                 key={part.id}

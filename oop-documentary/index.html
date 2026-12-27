@@ -18,9 +18,22 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      />
+    </noscript>
     <script>
       (function () {
         try {
@@ -30,6 +43,13 @@
           var savedLang = localStorage.getItem('oop_doc_lang');
           var lang = savedLang === 'en' || savedLang === 'bn' ? savedLang : 'en';
           document.documentElement.setAttribute('lang', lang);
+          if (lang === 'bn' && !document.getElementById('font-hind-siliguri')) {
+            var bnLink = document.createElement('link');
+            bnLink.id = 'font-hind-siliguri';
+            bnLink.rel = 'stylesheet';
+            bnLink.href = 'https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap';
+            document.head.appendChild(bnLink);
+          }
         } catch (e) {}
       })();
     </script>
