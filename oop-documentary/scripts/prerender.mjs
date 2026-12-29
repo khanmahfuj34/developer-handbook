@@ -9,11 +9,19 @@ const SSR_ENTRY = path.join(SSR_DIR, 'entry-server.js');
 const BASE_URL = process.env.GITHUB_ACTIONS ? '/developer-handbook/' : '/';
 const TODAY = new Date().toISOString().slice(0, 10);
 
+const BN_FONT_MARKUP = `<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" />
+    <link id="font-hind-siliguri" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" /></noscript>`;
+
 function replaceSeoHead(template, headHtml) {
-  return template.replace(
-    /<!--SEO_HEAD-->[\s\S]*?<!--\/SEO_HEAD-->/,
-    headHtml
-  );
+  return template.replace(/<!--SEO_HEAD-->[\s\S]*?<!--\/SEO_HEAD-->/, headHtml);
+}
+
+function injectLangAndFont(html, lang) {
+  const isBn = lang === 'bn';
+  let out = html.replace('<html lang="en"', `<html lang="${isBn ? 'bn' : 'en'}"`);
+  out = out.replace('<!--BN_FONT-->', isBn ? BN_FONT_MARKUP : '');
+  return out;
 }
 
 function injectAppHtml(template, appHtml) {
@@ -22,16 +30,23 @@ function injectAppHtml(template, appHtml) {
 
 function buildSitemapXml(routes) {
   const urls = routes
-    .map(
-      (route) => `  <url>
+    .map((route) => {
+      const altLinks = route.alternates
+        ? `
+    <xhtml:link rel="alternate" hreflang="en" href="${route.alternates.en}" />
+    <xhtml:link rel="alternate" hreflang="bn" href="${route.alternates.bn}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${route.alternates.xDefault}" />`
+        : '';
+      return `  <url>
     <loc>${route.canonical}</loc>
-    <lastmod>${route.lastmod || TODAY}</lastmod>
-  </url>`
-    )
+    <lastmod>${route.lastmod || TODAY}</lastmod>${altLinks}
+  </url>`;
+    })
     .join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls}
 </urlset>
 `;
@@ -61,12 +76,14 @@ async function main() {
 
   let renderedCount = 0;
   for (const route of PUBLIC_SEO_ROUTES) {
-    const { appHtml, headHtml } = await renderRoute(route.path, BASE_URL);
+    const { appHtml, headHtml, lang } = await renderRoute(route.path, BASE_URL);
     if (!appHtml || appHtml.length < 200) {
-      throw new Error(`Prerendered HTML unexpectedly short for ${route.path} (${appHtml?.length || 0} chars)`);
+      throw new Error(
+        `Prerendered HTML unexpectedly short for ${route.path} (${appHtml?.length || 0} chars)`
+      );
     }
 
-    const html = injectAppHtml(replaceSeoHead(template, headHtml), appHtml);
+    const html = injectAppHtml(injectLangAndFont(replaceSeoHead(template, headHtml), lang), appHtml);
     const outPath =
       route.path === '/'
         ? path.join(DIST_DIR, 'index.html')
@@ -77,31 +94,27 @@ async function main() {
     renderedCount += 1;
   }
 
-  // Prerender true 404.html (noindex, follow)
+  // Prerender true 404.html (noindex, follow, no canonical, no hreflang)
   const notFound = await renderRoute('/404.html', BASE_URL);
   const notFoundHtml = injectAppHtml(
-    replaceSeoHead(template, notFound.headHtml),
+    injectLangAndFont(replaceSeoHead(template, notFound.headHtml), 'en'),
     notFound.appHtml
   );
   await fs.writeFile(path.join(DIST_DIR, '404.html'), notFoundHtml, 'utf8');
 
-  // Generate sitemap.xml & robots.txt
+  // Generate multilingual sitemap.xml & robots.txt
   await fs.writeFile(
     path.join(DIST_DIR, 'sitemap.xml'),
     buildSitemapXml(PUBLIC_SEO_ROUTES),
     'utf8'
   );
-  await fs.writeFile(
-    path.join(DIST_DIR, 'robots.txt'),
-    buildRobotsTxt(SITE_URL),
-    'utf8'
-  );
+  await fs.writeFile(path.join(DIST_DIR, 'robots.txt'), buildRobotsTxt(SITE_URL), 'utf8');
 
   // Clean up temporary SSR bundle
   await fs.rm(SSR_DIR, { recursive: true, force: true });
 
   console.log(
-    `Prerendered ${renderedCount} public routes + 404.html + sitemap.xml + robots.txt (base=${BASE_URL})`
+    `Prerendered ${renderedCount} bilingual routes (EN + BN) + 404.html + multilingual sitemap.xml + robots.txt (site=${SITE_URL}, base=${BASE_URL})`
   );
 }
 

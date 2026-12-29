@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
+import { SUBTOPICS_BY_PART } from '../data/seoRoutes.js';
 import { useSidebarActiveScroll } from '../hooks/useSidebarActiveScroll.js';
 import { RouteLink } from './RouteLink.jsx';
 
@@ -24,6 +25,7 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
     activePart,
     activePartId,
     activePatternSlug,
+    activeSubtopicSlug,
     searchQuery,
     setSearchQuery,
     mobileMenuOpen,
@@ -309,58 +311,108 @@ export function Sidebar({ activeSectionId, onExpandTopic }) {
           </div>
         ) : activePart.isStructuredGuide ? (
           <div className="sidebar-topics-list">
-            {activePart.sections
-              .filter((sec) => {
-                if (!normalizedQuery) return true;
-                return `${sec.shortLabel.bn} ${sec.shortLabel.en} ${sec.title.bn} ${sec.title.en}`
-                  .toLowerCase()
-                  .includes(normalizedQuery);
-              })
-              .map((sec) => {
-                const done = Boolean(revisionChecks[`${activePart.id}-sec-${sec.id}`]);
-                return (
-                  <a
-                    key={sec.id}
-                    href={`#${sec.id}`}
-                    className={`sidebar-topic-link ${activeSectionId === sec.id ? 'active' : ''}`}
-                    onClick={() => setMobileMenuOpen(false)}
+            {SUBTOPICS_BY_PART[activePart.id]?.length > 0 && (
+              <div className="sidebar-cat-group">
+                <div className="sidebar-cat-label">
+                  {lang === 'bn' ? 'ডেডিকেটেড টপিক' : 'Focused Guides'}
+                </div>
+                <RouteLink
+                  target={{ partId: activePart.id }}
+                  className={`sidebar-pattern-btn ${!activeSubtopicSlug ? 'active' : ''}`}
+                >
+                  <Layers size={14} style={{ flexShrink: 0 }} />
+                  <span>{lang === 'bn' ? 'সম্পূর্ণ গাইড' : 'Full Guide'}</span>
+                </RouteLink>
+                {SUBTOPICS_BY_PART[activePart.id].map((sub) => (
+                  <RouteLink
+                    key={sub.subtopicSlug}
+                    target={{ partId: activePart.id, subtopicSlug: sub.subtopicSlug }}
+                    className={`sidebar-pattern-btn ${activeSubtopicSlug === sub.subtopicSlug ? 'active' : ''}`}
                   >
-                    <span className="sidebar-topic-num">
-                      {done ? (
-                        <CheckCircle2 size={13} style={{ color: 'var(--semantic-success)' }} />
-                      ) : (
-                        String(sec.partNumber).padStart(2, '0')
-                      )}
-                    </span>
-                    <span>{sec.shortLabel[lang]}</span>
-                  </a>
-                );
-              })}
+                    <BookOpen size={13} style={{ flexShrink: 0 }} />
+                    <span>{lang === 'bn' ? sub.breadcrumbLabelBn : sub.breadcrumbLabel}</span>
+                  </RouteLink>
+                ))}
+              </div>
+            )}
+            {!activeSubtopicSlug &&
+              activePart.sections
+                .filter((sec) => {
+                  if (!normalizedQuery) return true;
+                  return `${sec.shortLabel.bn} ${sec.shortLabel.en} ${sec.title.bn} ${sec.title.en}`
+                    .toLowerCase()
+                    .includes(normalizedQuery);
+                })
+                .map((sec) => {
+                  const done = Boolean(revisionChecks[`${activePart.id}-sec-${sec.id}`]);
+                  return (
+                    <a
+                      key={sec.id}
+                      href={`#${sec.id}`}
+                      className={`sidebar-topic-link ${activeSectionId === sec.id ? 'active' : ''}`}
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      <span className="sidebar-topic-num">
+                        {done ? (
+                          <CheckCircle2 size={13} style={{ color: 'var(--semantic-success)' }} />
+                        ) : (
+                          String(sec.partNumber).padStart(2, '0')
+                        )}
+                      </span>
+                      <span>{sec.shortLabel[lang]}</span>
+                    </a>
+                  );
+                })}
           </div>
         ) : activePart.isArchitectureGuide ? (
           <div className="sidebar-topics-list">
-            {[
-              { id: 'arch-outcomes', label: t.tocArchOutcomes },
-              { id: 'arch-part-a', label: t.tocArchPartA },
-              { id: 'arch-part-b', label: t.tocArchPartB },
-              { id: 'arch-interview', label: t.tocArchInterview },
-              { id: 'arch-roadmap', label: t.tocArchRoadmap },
-              { id: 'arch-capstone', label: t.tocArchCapstone },
-              { id: 'arch-conclusion', label: t.tocArchConclusion },
-              { id: 'arch-glossary', label: t.tocArchGlossary },
-            ].map((item, idx) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                className={`sidebar-topic-link ${activeSectionId === item.id ? 'active' : ''}`}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <span className="sidebar-topic-num">
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-                <span>{item.label}</span>
-              </a>
-            ))}
+            {SUBTOPICS_BY_PART['part-08']?.length > 0 && (
+              <div className="sidebar-cat-group">
+                <div className="sidebar-cat-label">
+                  {lang === 'bn' ? 'ডেডিকেটেড টপিক' : 'Focused Guides'}
+                </div>
+                <RouteLink
+                  target={{ partId: 'part-08' }}
+                  className={`sidebar-pattern-btn ${!activeSubtopicSlug ? 'active' : ''}`}
+                >
+                  <Layers size={14} style={{ flexShrink: 0 }} />
+                  <span>{lang === 'bn' ? 'সম্পূর্ণ গাইড' : 'Full Guide'}</span>
+                </RouteLink>
+                {SUBTOPICS_BY_PART['part-08'].map((sub) => (
+                  <RouteLink
+                    key={sub.subtopicSlug}
+                    target={{ partId: 'part-08', subtopicSlug: sub.subtopicSlug }}
+                    className={`sidebar-pattern-btn ${activeSubtopicSlug === sub.subtopicSlug ? 'active' : ''}`}
+                  >
+                    <BookOpen size={13} style={{ flexShrink: 0 }} />
+                    <span>{lang === 'bn' ? sub.breadcrumbLabelBn : sub.breadcrumbLabel}</span>
+                  </RouteLink>
+                ))}
+              </div>
+            )}
+            {!activeSubtopicSlug &&
+              [
+                { id: 'arch-outcomes', label: t.tocArchOutcomes },
+                { id: 'arch-part-a', label: t.tocArchPartA },
+                { id: 'arch-part-b', label: t.tocArchPartB },
+                { id: 'arch-interview', label: t.tocArchInterview },
+                { id: 'arch-roadmap', label: t.tocArchRoadmap },
+                { id: 'arch-capstone', label: t.tocArchCapstone },
+                { id: 'arch-conclusion', label: t.tocArchConclusion },
+                { id: 'arch-glossary', label: t.tocArchGlossary },
+              ].map((item, idx) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  className={`sidebar-topic-link ${activeSectionId === item.id ? 'active' : ''}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <span className="sidebar-topic-num">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span>{item.label}</span>
+                </a>
+              ))}
           </div>
         ) : (
           <>

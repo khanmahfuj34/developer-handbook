@@ -6,10 +6,21 @@ let DOC_CHROME_CACHE = null;
 let IN_FLIGHT_CHROME = null;
 
 export function getRouteViewKey(route = {}) {
-  const { isNotFound = false, hubId = null, partId = null, patternSlug = null } = route;
+  const {
+    isNotFound = false,
+    hubId = null,
+    partId = null,
+    patternSlug = null,
+    subtopicSlug = null,
+  } = route;
   if (isNotFound) return 'not-found';
   if (!hubId && !partId) return 'home';
   if (hubId === 'oop') return 'hub-oop';
+  if (partId && subtopicSlug) {
+    if (partId === 'part-09') return 'subtopic-nestjs';
+    if (partId === 'part-08') return 'subtopic-architecture';
+    if (partId === 'part-10') return 'subtopic-laravel';
+  }
   if (partId === 'part-07') {
     return patternSlug ? 'pattern-detail' : 'patterns-catalog';
   }
@@ -82,16 +93,34 @@ function loadViewComponent(viewKey) {
           (m) => m.ArchitectureView
         );
       break;
+    case 'subtopic-architecture':
+      loader = () =>
+        import('../topics/software-architecture/components/ArchitectureSubtopicView.jsx').then(
+          (m) => m.ArchitectureSubtopicView
+        );
+      break;
     case 'nestjs':
       loader = () =>
         import('../topics/nestjs-architecture/components/StructuredGuideView.jsx').then(
           (m) => m.StructuredGuideView
         );
       break;
+    case 'subtopic-nestjs':
+      loader = () =>
+        import('../topics/nestjs-architecture/components/NestJsSubtopicView.jsx').then(
+          (m) => m.NestJsSubtopicView
+        );
+      break;
     case 'laravel':
       loader = () =>
         import('../topics/laravel-architecture/components/LaravelArchitectureView.jsx').then(
           (m) => m.LaravelArchitectureView
+        );
+      break;
+    case 'subtopic-laravel':
+      loader = () =>
+        import('../topics/laravel-architecture/components/LaravelSubtopicView.jsx').then(
+          (m) => m.LaravelSubtopicView
         );
       break;
     default:

@@ -3,9 +3,10 @@ import { useApp } from '../context/AppContext.jsx';
 import { getRoutePathForTarget } from '../data/seoRoutes.js';
 
 export function RouteLink({ target = {}, onClick, children, ...rest }) {
-  const { goHome, navigateToTarget } = useApp();
+  const { lang, goHome, navigateToTarget } = useApp();
   const baseUrl = import.meta.env?.BASE_URL || '/';
-  const href = getRoutePathForTarget(target, baseUrl);
+  const resolvedTarget = { ...target, lang: target?.lang ?? lang };
+  const href = getRoutePathForTarget(resolvedTarget, baseUrl);
 
   const handleClick = (event) => {
     if (onClick) onClick(event);
@@ -22,9 +23,9 @@ export function RouteLink({ target = {}, onClick, children, ...rest }) {
     }
     event.preventDefault();
     if (!target || (!target.partId && !target.hubId)) {
-      goHome(true);
+      goHome(true, resolvedTarget.lang);
     } else {
-      navigateToTarget(target);
+      navigateToTarget(resolvedTarget);
     }
   };
 

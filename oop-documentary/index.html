@@ -34,14 +34,15 @@
         href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       />
     </noscript>
+    <!--BN_FONT-->
     <script>
       (function () {
         try {
           var savedTheme = localStorage.getItem('oop_doc_theme');
           var theme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'light';
           document.documentElement.setAttribute('data-theme', theme);
-          var savedLang = localStorage.getItem('oop_doc_lang');
-          var lang = savedLang === 'en' || savedLang === 'bn' ? savedLang : 'en';
+          var path = window.location.pathname || '/';
+          var lang = /^\/bn(\/|$)/.test(path) ? 'bn' : 'en';
           document.documentElement.setAttribute('lang', lang);
           if (lang === 'bn' && !document.getElementById('font-hind-siliguri')) {
             var bnLink = document.createElement('link');

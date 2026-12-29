@@ -65,7 +65,7 @@ function LaravelTable({ table, lang }) {
   );
 }
 
-function LaravelTopicBlock({ topic, lang }) {
+export function LaravelTopicBlock({ topic, lang }) {
   return (
     <div id={topic.id} className="guide-topic">
       <h3 className="guide-topic-title">{topic.heading[lang]}</h3>
@@ -152,7 +152,7 @@ function LaravelTopicBlock({ topic, lang }) {
   );
 }
 
-function LaravelCommandReference({ groups, warning, lang, t }) {
+export function LaravelCommandReference({ groups, warning, lang, t }) {
   const [groupFilter, setGroupFilter] = useState('all');
   const [query, setQuery] = useState('');
   const [copiedCmd, setCopiedCmd] = useState('');

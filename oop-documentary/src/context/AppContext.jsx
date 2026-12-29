@@ -5,17 +5,18 @@ import { getCachedPart, getCachedPattern } from '../data/documentaryData.js';
 import { isRouteReady, preloadRouteResources } from '../utils/routeLoader.js';
 import { UI_STRINGS } from '../data/uiStrings.js';
 import {
+  SUBTOPIC_ID_TO_PATH,
   getRoutePathForTarget,
   getSeoForState,
   resolveRouteFromLocation,
 } from '../data/seoRoutes.js';
 import { applyClientSeo } from '../utils/seoHead.js';
+import { buildFaqPageJsonLd } from '../utils/faqSchema.js';
 import { initGA, trackPageView } from '../utils/analytics.js';
 
 const AppContext = createContext(null);
 
 const STORAGE_KEYS = {
-  lang: 'oop_doc_lang',
   theme: 'oop_doc_theme',
   sidebarCollapsed: 'oop_doc_sidebar_collapsed',
   checks: 'oop_doc_revision_checks_v1',
@@ -50,9 +51,11 @@ function getInitialRouteState(initialRoute) {
   if (initialRoute) {
     return {
       isNotFound: Boolean(initialRoute.isNotFound),
+      lang: initialRoute.lang === 'bn' ? 'bn' : 'en',
       hubId: initialRoute.hubId || null,
       partId: initialRoute.partId || null,
       patternSlug: initialRoute.patternSlug || null,
+      subtopicSlug: initialRoute.subtopicSlug || null,
       needsCanonicalReplace: false,
     };
   }
@@ -65,9 +68,11 @@ function getInitialRouteState(initialRoute) {
   }
   return {
     isNotFound: false,
+    lang: 'en',
     hubId: null,
     partId: null,
     patternSlug: null,
+    subtopicSlug: null,
     needsCanonicalReplace: false,
   };
 }
@@ -90,12 +95,13 @@ export function AppProvider({ children, initialRoute = null }) {
   const hasHydratedRef = useRef(false);
   const navSeqRef = useRef(0);
 
-  // Deterministic defaults for SSR + first client render to avoid hydration mismatch
-  const [lang, setLangState] = useState('en');
+  // URL is the single source of truth for lang so SSR & client hydration match 100%
+  const [lang, setLangState] = useState(initialResolved.lang);
   const [theme, setThemeState] = useState('light');
   const [activeHubId, setActiveHubIdState] = useState(initialResolved.hubId);
   const [activePartId, setActivePartIdState] = useState(initialResolved.partId);
   const [activePatternSlug, setActivePatternSlugState] = useState(initialResolved.patternSlug);
+  const [activeSubtopicSlug, setActiveSubtopicSlugState] = useState(initialResolved.subtopicSlug);
   const [isNotFound, setIsNotFound] = useState(initialResolved.isNotFound);
   const [resourceVersion, setResourceVersion] = useState(0);
   const [isRouteLoading, setIsRouteLoading] = useState(false);
@@ -105,11 +111,7 @@ export function AppProvider({ children, initialRoute = null }) {
   const [revisionChecks, setRevisionChecks] = useState({});
   const [discussionNotes, setDiscussionNotes] = useState({});
 
-  // Hydrate persisted user preferences after mount
   useEffect(() => {
-    const savedLang = readStorage(STORAGE_KEYS.lang, 'en');
-    if (savedLang === 'en' || savedLang === 'bn') setLangState(savedLang);
-
     const savedTheme = readStorage(STORAGE_KEYS.theme, 'light');
     if (savedTheme === 'light' || savedTheme === 'dark') setThemeState(savedTheme);
 
@@ -120,31 +122,42 @@ export function AppProvider({ children, initialRoute = null }) {
     setDiscussionNotes(readJsonStorage(STORAGE_KEYS.notes, {}));
 
     // Upgrade legacy query URLs (?part=part-09) and flat OOP/SOLID URLs to clean canonical paths
-    if (initialResolved.needsCanonicalReplace && typeof window !== 'undefined') {
-      const nextUrl = getRoutePathForTarget(
-        {
-          hubId: initialResolved.hubId,
-          partId: initialResolved.partId,
-          patternSlug: initialResolved.patternSlug,
-          hash: window.location.hash,
-        },
+    if (typeof window !== 'undefined') {
+      const liveResolved = resolveRouteFromLocation(
+        window.location.pathname,
+        window.location.search,
         getBaseUrl()
       );
-      try {
-        window.history.replaceState(
+      if (liveResolved.needsCanonicalReplace) {
+        const nextUrl = getRoutePathForTarget(
           {
-            hubId: initialResolved.hubId,
-            partId: initialResolved.partId,
-            pattern: initialResolved.patternSlug,
+            lang: liveResolved.lang,
+            hubId: liveResolved.hubId,
+            partId: liveResolved.partId,
+            patternSlug: liveResolved.patternSlug,
+            subtopicSlug: liveResolved.subtopicSlug,
+            hash: window.location.hash,
           },
-          '',
-          nextUrl
+          getBaseUrl()
         );
-      } catch {}
+        try {
+          window.history.replaceState(
+            {
+              lang: liveResolved.lang,
+              hubId: liveResolved.hubId,
+              partId: liveResolved.partId,
+              pattern: liveResolved.patternSlug,
+              subtopic: liveResolved.subtopicSlug,
+            },
+            '',
+            nextUrl
+          );
+        } catch {}
+      }
     }
 
     hasHydratedRef.current = true;
-  }, [initialResolved]);
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -159,18 +172,16 @@ export function AppProvider({ children, initialRoute = null }) {
     if (lang === 'bn') {
       ensureBengaliFontLoaded();
     }
-    if (!hasHydratedRef.current) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEYS.lang, lang);
-    } catch {}
   }, [lang]);
 
   useEffect(() => {
     const currentRoute = {
       isNotFound,
+      lang,
       hubId: activeHubId,
       partId: activePartId,
       patternSlug: activePatternSlug,
+      subtopicSlug: activeSubtopicSlug,
     };
     if (isRouteReady(currentRoute)) return undefined;
     let cancelled = false;
@@ -190,25 +201,36 @@ export function AppProvider({ children, initialRoute = null }) {
     return () => {
       cancelled = true;
     };
-  }, [isNotFound, activeHubId, activePartId, activePatternSlug]);
+  }, [isNotFound, lang, activeHubId, activePartId, activePatternSlug, activeSubtopicSlug]);
+
+  const activePart = useMemo(
+    () =>
+      !isNotFound && !activeHubId && activePartId ? getCachedPart(activePartId) : null,
+    [isNotFound, activeHubId, activePartId, resourceVersion]
+  );
 
   useEffect(() => {
     const seo = getSeoForState({
       isNotFound,
+      lang,
       hubId: activeHubId,
       partId: activePartId,
       patternSlug: activePatternSlug,
+      subtopicSlug: activeSubtopicSlug,
     });
-    applyClientSeo(seo);
+    const faqJsonLd = buildFaqPageJsonLd(activePart, activeSubtopicSlug, lang);
+    applyClientSeo(seo, faqJsonLd ? [faqJsonLd] : []);
 
     initGA();
     const trackedPath = isNotFound
       ? `${window.location.pathname}${window.location.search}`
       : getRoutePathForTarget(
           {
+            lang,
             hubId: activeHubId,
             partId: activePartId,
             patternSlug: activePatternSlug,
+            subtopicSlug: activeSubtopicSlug,
           },
           getBaseUrl()
         );
@@ -217,23 +239,28 @@ export function AppProvider({ children, initialRoute = null }) {
       title: seo.title,
       location: window.location.href,
     });
-  }, [isNotFound, activeHubId, activePartId, activePatternSlug]);
+  }, [isNotFound, lang, activeHubId, activePartId, activePatternSlug, activeSubtopicSlug, activePart]);
 
   const commitRouteTransition = useCallback(
     async ({
       isNotFound: nextNotFound = false,
+      lang: nextLang,
       hubId: nextHubId = null,
       partId: nextPartId = null,
       patternSlug: nextPatternSlug = null,
+      subtopicSlug: nextSubtopicSlug = null,
       hash = '',
       pushHistory = true,
       scrollToTop = true,
     }) => {
+      const resolvedLang = nextLang === 'bn' ? 'bn' : nextLang === 'en' ? 'en' : lang;
       const nextRoute = {
         isNotFound: nextNotFound,
+        lang: resolvedLang,
         hubId: nextHubId,
         partId: nextPartId,
         patternSlug: nextPatternSlug,
+        subtopicSlug: nextSubtopicSlug,
       };
       const seq = ++navSeqRef.current;
       setMobileMenuOpen(false);
@@ -253,19 +280,34 @@ export function AppProvider({ children, initialRoute = null }) {
         setIsRouteLoading(false);
       }
 
+      setLangState(resolvedLang);
       setIsNotFound(nextNotFound);
       setActiveHubIdState(nextHubId);
       setActivePartIdState(nextPartId);
       setActivePatternSlugState(nextPatternSlug);
+      setActiveSubtopicSlugState(nextSubtopicSlug);
 
       if (pushHistory) {
         try {
           const nextUrl = getRoutePathForTarget(
-            { hubId: nextHubId, partId: nextPartId, patternSlug: nextPatternSlug, hash },
+            {
+              lang: resolvedLang,
+              hubId: nextHubId,
+              partId: nextPartId,
+              patternSlug: nextPatternSlug,
+              subtopicSlug: nextSubtopicSlug,
+              hash,
+            },
             getBaseUrl()
           );
           window.history.pushState(
-            { hubId: nextHubId, partId: nextPartId, pattern: nextPatternSlug },
+            {
+              lang: resolvedLang,
+              hubId: nextHubId,
+              partId: nextPartId,
+              pattern: nextPatternSlug,
+              subtopic: nextSubtopicSlug,
+            },
             '',
             nextUrl
           );
@@ -275,7 +317,7 @@ export function AppProvider({ children, initialRoute = null }) {
       if (hash && typeof window !== 'undefined') {
         requestAnimationFrame(() => {
           setTimeout(() => {
-            const el = document.getElementById(hash);
+            const el = document.getElementById(String(hash).replace(/^#/, ''));
             if (el) {
               el.scrollIntoView({ behavior: 'smooth', block: 'start' });
             } else {
@@ -287,7 +329,7 @@ export function AppProvider({ children, initialRoute = null }) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     },
-    []
+    [lang]
   );
 
   useEffect(() => {
@@ -299,9 +341,11 @@ export function AppProvider({ children, initialRoute = null }) {
       );
       commitRouteTransition({
         isNotFound: next.isNotFound,
+        lang: next.lang,
         hubId: next.hubId,
         partId: next.partId,
         patternSlug: next.patternSlug,
+        subtopicSlug: next.subtopicSlug,
         pushHistory: false,
         scrollToTop: false,
       });
@@ -310,9 +354,36 @@ export function AppProvider({ children, initialRoute = null }) {
     return () => window.removeEventListener('popstate', onPopState);
   }, [commitRouteTransition]);
 
-  const setLang = useCallback((nextLang) => {
-    setLangState(nextLang === 'en' ? 'en' : 'bn');
-  }, []);
+  const setLang = useCallback(
+    (nextLang) => {
+      const targetLang = nextLang === 'bn' ? 'bn' : 'en';
+      if (targetLang === lang) return;
+      if (isNotFound) {
+        setLangState(targetLang);
+        return;
+      }
+      commitRouteTransition({
+        isNotFound: false,
+        lang: targetLang,
+        hubId: activeHubId,
+        partId: activePartId,
+        patternSlug: activePatternSlug,
+        subtopicSlug: activeSubtopicSlug,
+        hash: typeof window !== 'undefined' ? window.location.hash : '',
+        pushHistory: true,
+        scrollToTop: false,
+      });
+    },
+    [
+      lang,
+      isNotFound,
+      activeHubId,
+      activePartId,
+      activePatternSlug,
+      activeSubtopicSlug,
+      commitRouteTransition,
+    ]
+  );
 
   const toggleTheme = useCallback(() => {
     setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
@@ -329,42 +400,64 @@ export function AppProvider({ children, initialRoute = null }) {
   }, []);
 
   const goHome = useCallback(
-    (scrollToTop = true) => {
+    (scrollToTop = true, explicitLang) => {
       commitRouteTransition({
         isNotFound: false,
+        lang: explicitLang ?? lang,
         hubId: null,
         partId: null,
         patternSlug: null,
+        subtopicSlug: null,
         scrollToTop,
       });
     },
-    [commitRouteTransition]
+    [commitRouteTransition, lang]
   );
 
   const selectHub = useCallback(
     (hubId, scrollToTop = true) => {
       commitRouteTransition({
         isNotFound: false,
+        lang,
         hubId,
         partId: null,
         patternSlug: null,
+        subtopicSlug: null,
         scrollToTop,
       });
     },
-    [commitRouteTransition]
+    [commitRouteTransition, lang]
   );
 
   const selectPart = useCallback(
     (partId, scrollToTop = true) => {
       commitRouteTransition({
         isNotFound: false,
+        lang,
         hubId: null,
         partId,
         patternSlug: null,
+        subtopicSlug: null,
         scrollToTop,
       });
     },
-    [commitRouteTransition]
+    [commitRouteTransition, lang]
+  );
+
+  const selectSubtopic = useCallback(
+    (partId, subtopicSlug, scrollToTop = true) => {
+      if (!partId || !subtopicSlug || !SUBTOPIC_ID_TO_PATH[`${partId}:${subtopicSlug}`]) return;
+      commitRouteTransition({
+        isNotFound: false,
+        lang,
+        hubId: null,
+        partId,
+        patternSlug: null,
+        subtopicSlug,
+        scrollToTop,
+      });
+    },
+    [commitRouteTransition, lang]
   );
 
   const selectPattern = useCallback(
@@ -372,51 +465,71 @@ export function AppProvider({ children, initialRoute = null }) {
       if (!PATTERN_SLUG_SET.has(slug)) return;
       commitRouteTransition({
         isNotFound: false,
+        lang,
         hubId: null,
         partId: 'part-07',
         patternSlug: slug,
+        subtopicSlug: null,
         scrollToTop,
       });
     },
-    [commitRouteTransition]
+    [commitRouteTransition, lang]
   );
 
   const clearPattern = useCallback(
     (scrollToTop = true) => {
       commitRouteTransition({
         isNotFound: false,
+        lang,
         hubId: null,
         partId: 'part-07',
         patternSlug: null,
+        subtopicSlug: null,
         scrollToTop,
       });
     },
-    [commitRouteTransition]
+    [commitRouteTransition, lang]
   );
 
   const navigateToTarget = useCallback(
     (target) => {
+      const targetLang = target?.lang === 'bn' ? 'bn' : target?.lang === 'en' ? 'en' : lang;
       if (!target || (!target.partId && !target.hubId)) {
-        goHome(true);
+        goHome(true, targetLang);
         return;
       }
-      const { hubId = null, partId = null, patternSlug = null, hash = '' } = target;
+      const {
+        hubId = null,
+        partId = null,
+        patternSlug = null,
+        subtopicSlug = null,
+        hash = '',
+      } = target;
       const nextHubId = hubId || null;
       const nextPartId = nextHubId ? null : partId || null;
+      const validSubtopic =
+        nextPartId && subtopicSlug && SUBTOPIC_ID_TO_PATH[`${nextPartId}:${subtopicSlug}`]
+          ? subtopicSlug
+          : null;
       const validPattern =
-        nextPartId === 'part-07' && patternSlug && PATTERN_SLUG_SET.has(patternSlug)
+        !validSubtopic &&
+        nextPartId === 'part-07' &&
+        patternSlug &&
+        PATTERN_SLUG_SET.has(patternSlug)
           ? patternSlug
           : null;
       commitRouteTransition({
         isNotFound: false,
+        lang: targetLang,
         hubId: nextHubId,
         partId: nextPartId,
         patternSlug: validPattern,
+        subtopicSlug: validSubtopic,
         hash,
         scrollToTop: true,
       });
     },
-    [commitRouteTransition, goHome]
+    [commitRouteTransition, goHome, lang]
   );
 
   const toggleRevisionCheck = useCallback((key) => {
@@ -456,12 +569,6 @@ export function AppProvider({ children, initialRoute = null }) {
 
   const isHome = !isNotFound && activePartId === null && activeHubId === null;
   const isOopHub = !isNotFound && activeHubId === 'oop';
-
-  const activePart = useMemo(
-    () =>
-      !isNotFound && !activeHubId && activePartId ? getCachedPart(activePartId) : null,
-    [isNotFound, activeHubId, activePartId, resourceVersion]
-  );
 
   const activePartIndex = useMemo(
     () =>
@@ -503,9 +610,11 @@ export function AppProvider({ children, initialRoute = null }) {
       activePartIndex,
       activePatternSlug,
       activePattern,
+      activeSubtopicSlug,
       goHome,
       selectHub,
       selectPart,
+      selectSubtopic,
       selectPattern,
       clearPattern,
       navigateToTarget,
@@ -539,9 +648,11 @@ export function AppProvider({ children, initialRoute = null }) {
       activePartIndex,
       activePatternSlug,
       activePattern,
+      activeSubtopicSlug,
       goHome,
       selectHub,
       selectPart,
+      selectSubtopic,
       selectPattern,
       clearPattern,
       navigateToTarget,

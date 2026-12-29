@@ -16,7 +16,7 @@ import { useApp } from '../../../context/AppContext.jsx';
 import { CodeBlock } from '../../../components/CodeBlock.jsx';
 import { StructuredGuideDiagram } from './StructuredGuideDiagram.jsx';
 
-function renderFormattedText(text) {
+export function renderFormattedText(text) {
   const chunks = String(text || '').split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
   return chunks.map((chunk, idx) => {
     if (chunk.startsWith('**') && chunk.endsWith('**') && chunk.length > 4) {
@@ -62,7 +62,7 @@ function GuideTable({ table, lang }) {
   );
 }
 
-function GuideTopicContent({ topic, lang }) {
+export function GuideTopicContent({ topic, lang }) {
   return (
     <div id={topic.id} className="guide-topic">
       <h3 className="guide-topic-title">{topic.heading[lang]}</h3>

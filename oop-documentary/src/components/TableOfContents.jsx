@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ChevronDown, List } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 
-function buildTocItems(activePart, activePattern, activeHubId, lang, t) {
+function buildTocItems(activePart, activePattern, activeHubId, activeSubtopicSlug, lang, t) {
   if (activeHubId === 'oop') {
     return [
       { id: 'oop-overview', label: t.tocOopOverview },
@@ -13,6 +13,50 @@ function buildTocItems(activePart, activePattern, activeHubId, lang, t) {
   }
 
   if (!activePart) return [];
+
+  if (activeSubtopicSlug) {
+    const items = [
+      { id: 'subtopic-overview', label: t.tocOverview },
+      {
+        id: 'subtopic-content',
+        label:
+          activeSubtopicSlug === 'interview-questions'
+            ? lang === 'bn'
+              ? 'প্রশ্নোত্তর তালিকা'
+              : 'Questions & Answers'
+            : activeSubtopicSlug === 'command-reference'
+            ? lang === 'bn'
+              ? 'কমান্ড টেবিল (১৫৩)'
+              : 'Command Reference (153)'
+            : activeSubtopicSlug === 'clean-vs-hexagonal'
+            ? lang === 'bn'
+              ? '৬টি আর্কিটেকচার তুলনা'
+              : '6 Architectures Compared'
+            : lang === 'bn'
+            ? 'রিকোয়েস্ট লাইফসাইকেল'
+            : 'Request Lifecycle Steps',
+      },
+    ];
+    if (activeSubtopicSlug === 'request-lifecycle') {
+      items.push({
+        id: 'subtopic-extra',
+        label:
+          activePart.id === 'part-10'
+            ? lang === 'bn'
+              ? 'রিকোয়েস্ট সারাংশ'
+              : 'Request Summary'
+            : lang === 'bn'
+            ? 'বাস্তব API ফ্লো'
+            : 'Real API Flow',
+      });
+    } else if (activeSubtopicSlug === 'clean-vs-hexagonal') {
+      items.push({
+        id: 'subtopic-extra',
+        label: lang === 'bn' ? 'ব্যবহারিক নিয়মাবলি' : 'Selection Rules',
+      });
+    }
+    return items;
+  }
 
   if (activePart.isDesignPatternsCatalog) {
     if (activePattern) {
@@ -89,8 +133,8 @@ function buildTocItems(activePart, activePattern, activeHubId, lang, t) {
 }
 
 export function TableOfContents({ activeSectionId, onExpandTopic }) {
-  const { lang, activePart, activePattern, activeHubId, t } = useApp();
-  const items = buildTocItems(activePart, activePattern, activeHubId, lang, t);
+  const { lang, activePart, activePattern, activeHubId, activeSubtopicSlug, t } = useApp();
+  const items = buildTocItems(activePart, activePattern, activeHubId, activeSubtopicSlug, lang, t);
 
   const handleSelect = (item) => {
     if (item.isTopic && onExpandTopic) {
@@ -121,9 +165,9 @@ export function TableOfContents({ activeSectionId, onExpandTopic }) {
 }
 
 export function MobileTableOfContents({ activeSectionId, onExpandTopic }) {
-  const { lang, activePart, activePattern, activeHubId, t } = useApp();
+  const { lang, activePart, activePattern, activeHubId, activeSubtopicSlug, t } = useApp();
   const [open, setOpen] = useState(false);
-  const items = buildTocItems(activePart, activePattern, activeHubId, lang, t);
+  const items = buildTocItems(activePart, activePattern, activeHubId, activeSubtopicSlug, lang, t);
 
   return (
     <div className="toc-mobile">

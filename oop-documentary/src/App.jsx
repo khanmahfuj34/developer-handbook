@@ -28,6 +28,7 @@ function DocumentaryShell() {
     activePartId,
     activePattern,
     activePatternSlug,
+    activeSubtopicSlug,
     t,
   } = useApp();
 
@@ -37,6 +38,8 @@ function DocumentaryShell() {
     ? 'home'
     : isOopHub
     ? 'hub:oop'
+    : activeSubtopicSlug
+    ? `${activePartId}:sub:${activeSubtopicSlug}`
     : `${activePartId}:${activePatternSlug || 'overview'}`;
   const progress = useReadingProgress(viewKey);
 
@@ -45,6 +48,7 @@ function DocumentaryShell() {
     hubId: activeHubId,
     partId: activePartId,
     patternSlug: activePatternSlug,
+    subtopicSlug: activeSubtopicSlug,
   });
 
   const ActiveView = useMemo(
@@ -97,6 +101,14 @@ function DocumentaryShell() {
     if (!activePart) {
       return [];
     }
+    if (activeSubtopicSlug) {
+      const hasExtra =
+        activeSubtopicSlug === 'request-lifecycle' ||
+        activeSubtopicSlug === 'clean-vs-hexagonal';
+      return hasExtra
+        ? ['subtopic-overview', 'subtopic-content', 'subtopic-extra']
+        : ['subtopic-overview', 'subtopic-content'];
+    }
     if (activePart.isDesignPatternsCatalog) {
       if (activePattern) {
         return [
@@ -145,7 +157,7 @@ function DocumentaryShell() {
       ids.push('discussion-questions');
     }
     return ids;
-  }, [isNotFound, isHome, isOopHub, activePart, activePattern]);
+  }, [isNotFound, isHome, isOopHub, activePart, activePattern, activeSubtopicSlug]);
 
   const activeSectionId = useActiveSection(sectionIds, viewKey);
 
@@ -227,6 +239,15 @@ function DocumentaryShell() {
     }
     if (!activePart) {
       return <RouteLoadingFallback lang={lang} />;
+    }
+    if (activeSubtopicSlug) {
+      return (
+        <>
+          {mobileToc}
+          <ActiveView subtopicSlug={activeSubtopicSlug} />
+          {partNavigation}
+        </>
+      );
     }
     if (activePart.isDesignPatternsCatalog) {
       return (

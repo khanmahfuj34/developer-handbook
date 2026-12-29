@@ -16,7 +16,20 @@ function resolveOgImageAlt(seo) {
   return cleanTitle ? `${cleanTitle} - ${SITE_NAME}` : SITE_NAME;
 }
 
-export function buildHeadMarkup(seo) {
+function resolveLocales(seo) {
+  if (seo.lang === 'bn') {
+    return { primary: 'bn_BD', alternate: 'en_US' };
+  }
+  return { primary: 'en_US', alternate: 'bn_BD' };
+}
+
+function mergeJsonLd(baseJsonLd, extraJsonLd) {
+  const base = Array.isArray(baseJsonLd) ? baseJsonLd : baseJsonLd ? [baseJsonLd] : [];
+  const extra = Array.isArray(extraJsonLd) ? extraJsonLd : extraJsonLd ? [extraJsonLd] : [];
+  return [...base, ...extra].filter(Boolean);
+}
+
+export function buildHeadMarkup(seo, extraJsonLd = []) {
   const title = escapeHtml(seo.title);
   const desc = escapeHtml(seo.description);
   const canonical = seo.canonical ? escapeHtml(seo.canonical) : null;
@@ -25,12 +38,22 @@ export function buildHeadMarkup(seo) {
   const siteName = escapeHtml(SITE_NAME);
   const ogImage = escapeHtml(OG_IMAGE_URL);
   const ogAlt = escapeHtml(resolveOgImageAlt(seo));
+  const { primary, alternate } = resolveLocales(seo);
+
+  const hreflangTags = seo.alternates
+    ? [
+        `<link rel="alternate" hreflang="en" href="${escapeHtml(seo.alternates.en)}" />`,
+        `<link rel="alternate" hreflang="bn" href="${escapeHtml(seo.alternates.bn)}" />`,
+        `<link rel="alternate" hreflang="x-default" href="${escapeHtml(seo.alternates.xDefault)}" />`,
+      ]
+    : [];
 
   const tags = [
     `<title>${title}</title>`,
     `<meta name="description" content="${desc}" />`,
     `<meta name="robots" content="${robots}" />`,
     ...(canonical ? [`<link rel="canonical" href="${canonical}" />`] : []),
+    ...hreflangTags,
     `<meta property="og:type" content="${ogType}" />`,
     `<meta property="og:site_name" content="${siteName}" />`,
     `<meta property="og:title" content="${title}" />`,
@@ -40,8 +63,8 @@ export function buildHeadMarkup(seo) {
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:image:alt" content="${ogAlt}" />`,
-    `<meta property="og:locale" content="en_US" />`,
-    `<meta property="og:locale:alternate" content="bn_BD" />`,
+    `<meta property="og:locale" content="${primary}" />`,
+    `<meta property="og:locale:alternate" content="${alternate}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${title}" />`,
     `<meta name="twitter:description" content="${desc}" />`,
@@ -49,8 +72,9 @@ export function buildHeadMarkup(seo) {
     `<meta name="twitter:image:alt" content="${ogAlt}" />`,
   ];
 
-  if (Array.isArray(seo.jsonLd) && seo.jsonLd.length > 0) {
-    const payload = seo.jsonLd.length === 1 ? seo.jsonLd[0] : seo.jsonLd;
+  const jsonLdItems = mergeJsonLd(seo.jsonLd, extraJsonLd);
+  if (jsonLdItems.length > 0) {
+    const payload = jsonLdItems.length === 1 ? jsonLdItems[0] : jsonLdItems;
     const safeJson = JSON.stringify(payload).replace(/</g, '\\u003c');
     tags.push(`<script id="seo-jsonld" type="application/ld+json">${safeJson}</script>`);
   }
@@ -87,15 +111,36 @@ function upsertCanonical(href) {
   el.setAttribute('href', href);
 }
 
-export function applyClientSeo(seo) {
+function syncHreflangLinks(alternates) {
+  const existing = document.head.querySelectorAll('link[rel="alternate"][hreflang]');
+  existing.forEach((el) => el.remove());
+  if (!alternates) return;
+  const pairs = [
+    ['en', alternates.en],
+    ['bn', alternates.bn],
+    ['x-default', alternates.xDefault],
+  ];
+  for (const [hreflang, href] of pairs) {
+    if (!href) continue;
+    const link = document.createElement('link');
+    link.setAttribute('rel', 'alternate');
+    link.setAttribute('hreflang', hreflang);
+    link.setAttribute('href', href);
+    document.head.appendChild(link);
+  }
+}
+
+export function applyClientSeo(seo, extraJsonLd = []) {
   if (typeof document === 'undefined' || !seo) return;
 
   const ogAlt = resolveOgImageAlt(seo);
+  const { primary, alternate } = resolveLocales(seo);
 
   document.title = seo.title;
   upsertMeta('name', 'description', seo.description);
   upsertMeta('name', 'robots', seo.robots || 'index, follow');
   upsertCanonical(seo.canonical);
+  syncHreflangLinks(seo.alternates);
 
   upsertMeta('property', 'og:type', seo.ogType || 'website');
   upsertMeta('property', 'og:site_name', SITE_NAME);
@@ -110,8 +155,8 @@ export function applyClientSeo(seo) {
   upsertMeta('property', 'og:image:width', '1200');
   upsertMeta('property', 'og:image:height', '630');
   upsertMeta('property', 'og:image:alt', ogAlt);
-  upsertMeta('property', 'og:locale', 'en_US');
-  upsertMeta('property', 'og:locale:alternate', 'bn_BD');
+  upsertMeta('property', 'og:locale', primary);
+  upsertMeta('property', 'og:locale:alternate', alternate);
 
   upsertMeta('name', 'twitter:card', 'summary_large_image');
   upsertMeta('name', 'twitter:title', seo.title);
@@ -119,9 +164,10 @@ export function applyClientSeo(seo) {
   upsertMeta('name', 'twitter:image', OG_IMAGE_URL);
   upsertMeta('name', 'twitter:image:alt', ogAlt);
 
+  const jsonLdItems = mergeJsonLd(seo.jsonLd, extraJsonLd);
   const existingJsonLd = document.getElementById('seo-jsonld');
-  if (Array.isArray(seo.jsonLd) && seo.jsonLd.length > 0) {
-    const payload = seo.jsonLd.length === 1 ? seo.jsonLd[0] : seo.jsonLd;
+  if (jsonLdItems.length > 0) {
+    const payload = jsonLdItems.length === 1 ? jsonLdItems[0] : jsonLdItems;
     const jsonText = JSON.stringify(payload);
     if (existingJsonLd) {
       existingJsonLd.textContent = jsonText;

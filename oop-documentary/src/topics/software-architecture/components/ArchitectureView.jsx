@@ -15,7 +15,7 @@ import { useApp } from '../../../context/AppContext.jsx';
 import { CodeBlock } from '../../../components/CodeBlock.jsx';
 import { ArchitectureDiagram } from './ArchitectureDiagram.jsx';
 
-function renderInlineCode(text) {
+export function renderInlineCode(text) {
   const parts = String(text || '').split(/(`[^`]+`)/g);
   return parts.map((part, idx) => {
     if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
@@ -29,7 +29,7 @@ function renderInlineCode(text) {
   });
 }
 
-function MultiLangCode({ codeExamples, title }) {
+export function MultiLangCode({ codeExamples, title }) {
   const { lang } = useApp();
   const [activeLang, setActiveLang] = useState('javascript');
   const current = codeExamples[activeLang];

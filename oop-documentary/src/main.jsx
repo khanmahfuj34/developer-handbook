@@ -22,9 +22,11 @@ async function bootstrap() {
       <App
         initialRoute={{
           isNotFound: initialResolved.isNotFound,
+          lang: initialResolved.lang,
           hubId: initialResolved.hubId || null,
           partId: initialResolved.partId,
           patternSlug: initialResolved.patternSlug,
+          subtopicSlug: initialResolved.subtopicSlug || null,
         }}
       />
     </React.StrictMode>

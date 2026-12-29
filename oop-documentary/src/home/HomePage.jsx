@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Blocks,
@@ -85,6 +85,16 @@ export function HomePage() {
         searchLoadRef.current = null;
       });
   }, [searchIndex]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const q = (params.get('q') || '').trim();
+    if (q) {
+      setQuery(q);
+      ensureSearchIndex();
+    }
+  }, [ensureSearchIndex]);
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();

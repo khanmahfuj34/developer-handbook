@@ -160,7 +160,7 @@ export const FEATURED_ARTICLES = [
       en: 'Compare Layered, MVC, Clean, DDD, and Monolith vs Microservices trade-offs.',
     },
     duration: { bn: '১৮ মিনিট', en: '18 min read' },
-    target: { partId: 'part-08', hash: 'arch-part-b' },
+    target: { partId: 'part-08', subtopicSlug: 'clean-vs-hexagonal' },
   },
   {
     id: 'solid-principles',
@@ -265,7 +265,7 @@ export const DEVELOPER_RESOURCES = [
       bn: 'Middleware থেকে Guard, Interceptor, Pipe, Service, Repository ও Response পর্যন্ত flow।',
       en: 'Visual execution order from Middleware through Guards, Pipes, Services, and Filters.',
     },
-    target: { partId: 'part-09', hash: 'nest-part-3' },
+    target: { partId: 'part-09', subtopicSlug: 'request-lifecycle' },
   },
   {
     id: 'patterns-uml-ref',
@@ -287,7 +287,7 @@ export const DEVELOPER_RESOURCES = [
       bn: 'NestJS (২০টি) ও Software Architecture (১৮টি) beginner থেকে advanced প্রশ্নোত্তর।',
       en: 'Searchable interview Q&A covering NestJS (20) and Software Architecture (18).',
     },
-    target: { partId: 'part-09', hash: 'nest-part-11' },
+    target: { partId: 'part-09', subtopicSlug: 'interview-questions' },
   },
   {
     id: 'ecommerce-capstone',
@@ -429,11 +429,11 @@ export const HUB_CATEGORIES = [
       },
       {
         label: { bn: 'Layered, MVC, Clean & DDD', en: 'Layered, MVC, Clean & DDD' },
-        target: { partId: 'part-08', hash: 'arch-part-b' },
+        target: { partId: 'part-08', subtopicSlug: 'clean-vs-hexagonal' },
       },
       {
         label: { bn: 'Top 18 Interview Questions', en: 'Top 18 Interview Questions' },
-        target: { partId: 'part-08', hash: 'arch-interview' },
+        target: { partId: 'part-08', subtopicSlug: 'interview-questions' },
       },
     ],
   },
@@ -466,11 +466,11 @@ export const HUB_CATEGORIES = [
       },
       {
         label: { bn: 'Request Lifecycle (12 Steps)', en: 'Request Lifecycle (12 Steps)' },
-        target: { partId: 'part-09', hash: 'nest-part-3' },
+        target: { partId: 'part-09', subtopicSlug: 'request-lifecycle' },
       },
       {
         label: { bn: 'DI, IoC & 20 Interview Q&A', en: 'DI, IoC & 20 Interview Q&A' },
-        target: { partId: 'part-09', hash: 'nest-part-11' },
+        target: { partId: 'part-09', subtopicSlug: 'interview-questions' },
       },
     ],
   },
@@ -503,11 +503,11 @@ export const HUB_CATEGORIES = [
       },
       {
         label: { bn: '15-Step Request Lifecycle', en: '15-Step Request Lifecycle' },
-        target: { partId: 'part-10', hash: 'laravel-part-04' },
+        target: { partId: 'part-10', subtopicSlug: 'request-lifecycle' },
       },
       {
-        label: { bn: 'REST API Flow & Security', en: 'REST API Flow & Security' },
-        target: { partId: 'part-10', hash: 'laravel-part-09' },
+        label: { bn: '153 Command Reference', en: '153 Command Reference' },
+        target: { partId: 'part-10', subtopicSlug: 'command-reference' },
       },
     ],
   },
