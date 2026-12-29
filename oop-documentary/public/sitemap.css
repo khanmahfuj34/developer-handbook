@@ -1,0 +1,129 @@
+@namespace "http://www.sitemaps.org/schemas/sitemap/0.9";
+@namespace xhtml "http://www.w3.org/1999/xhtml";
+
+urlset {
+  display: block;
+  box-sizing: border-box;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3.5rem;
+  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #161b1b;
+  background-color: #faf8f4;
+}
+
+urlset::before {
+  content: "XML Sitemap \2014 Dev Knowledge Hub (English & Bengali \2022 80 Canonical URLs with hreflang)";
+  display: block;
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #d5e0de;
+  border-left: 4px solid #0f766e;
+  border-radius: 10px;
+  background-color: #f0f6f5;
+  color: #0b4f4a;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+url {
+  display: block;
+  margin-bottom: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid #dfe5e4;
+  border-radius: 10px;
+  background-color: #ffffff;
+}
+
+loc {
+  display: block;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f766e;
+  word-break: break-all;
+}
+
+loc::before {
+  content: "URL: ";
+  color: #5b6766;
+  font-weight: 500;
+}
+
+lastmod {
+  display: inline-block;
+  margin-top: 0.45rem;
+  margin-bottom: 0.4rem;
+  padding: 0.12rem 0.55rem;
+  border: 1px solid #dfe5e4;
+  border-radius: 999px;
+  background-color: #f4f7f6;
+  color: #465453;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+lastmod::before {
+  content: "lastmod: ";
+  color: #6b7776;
+}
+
+xhtml|link {
+  display: block;
+  margin-top: 0.18rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid #cbe0dd;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: #4d5b5a;
+  word-break: break-all;
+}
+
+xhtml|link::before {
+  content: "hreflang=" attr(hreflang) "  \2192  " attr(href);
+}
+
+@media (prefers-color-scheme: dark) {
+  urlset {
+    color: #e6eded;
+    background-color: #101414;
+  }
+
+  urlset::before {
+    border-color: #243b39;
+    border-left-color: #2dd4bf;
+    background-color: #152221;
+    color: #ccfbf1;
+  }
+
+  url {
+    border-color: #263030;
+    background-color: #161c1c;
+  }
+
+  loc {
+    color: #5eead4;
+  }
+
+  loc::before {
+    color: #93a3a2;
+  }
+
+  lastmod {
+    border-color: #2a3636;
+    background-color: #1d2626;
+    color: #b7c5c4;
+  }
+
+  lastmod::before {
+    color: #849695;
+  }
+
+  xhtml|link {
+    border-left-color: #2a4a47;
+    color: #a6b7b6;
+  }
+}

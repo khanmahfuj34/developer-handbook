@@ -239,6 +239,10 @@ async function verifySitemapAndRobots() {
 
   const sitemap = await fs.readFile(path.join(DIST_DIR, 'sitemap.xml'), 'utf8');
   assert.ok(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>'), 'Bad XML header');
+  assert.ok(
+    sitemap.includes('<?xml-stylesheet type="text/css" href="/sitemap.css"?>'),
+    'Sitemap missing CSS xml-stylesheet processing instruction'
+  );
   assert.ok(sitemap.includes('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'), 'Bad urlset');
   assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'Missing xhtml namespace');
   assert.ok(!sitemap.includes('<changefreq>'), 'Sitemap must omit ignored <changefreq>');
@@ -294,7 +298,12 @@ async function verifySitemapAndRobots() {
 
   const headersFile = await fs.readFile(path.join(DIST_DIR, '_headers'), 'utf8');
   assert.ok(headersFile.includes('application/xml; charset=utf-8'), '_headers missing sitemap UTF-8 Content-Type');
+  assert.ok(headersFile.includes('/sitemap.css'), '_headers missing /sitemap.css rule');
+  assert.ok(headersFile.includes('text/css; charset=utf-8'), '_headers missing sitemap.css UTF-8 Content-Type');
   assert.ok(headersFile.includes('text/plain; charset=utf-8'), '_headers missing robots.txt UTF-8 Content-Type');
+
+  const sitemapCss = await fs.readFile(path.join(DIST_DIR, 'sitemap.css'), 'utf8');
+  assert.ok(sitemapCss.includes('@namespace'), 'sitemap.css missing @namespace declarations');
 
   const robots = await fs.readFile(path.join(DIST_DIR, 'robots.txt'), 'utf8');
   assert.ok(robots.includes('User-agent: *'), 'robots.txt missing User-agent');
@@ -398,6 +407,7 @@ async function verifyStaticServerResponses() {
     { path: '/design-patterns/factory-method/', status: 200, contains: 'Factory Method Pattern' },
     { path: '/bn/design-patterns/factory-method/', status: 200, contains: 'bn_BD' },
     { path: '/sitemap.xml', status: 200, contains: 'xmlns:xhtml' },
+    { path: '/sitemap.css', status: 200, contains: '@namespace' },
     { path: '/robots.txt', status: 200, contains: 'Sitemap:' },
     { path: '/icon-192.png', status: 200 },
     { path: '/icon-512.png', status: 200 },
