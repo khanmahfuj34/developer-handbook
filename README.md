@@ -50,3 +50,12 @@ The React + Vite app lives inside `oop-documentary/` rather than the repository 
 - `vite.config.js` outputs root-relative `/assets/...` paths for Cloudflare Pages and switches to `/developer-handbook/` automatically when `GITHUB_ACTIONS` is set.
 - Run `npm run verify:seo` inside `oop-documentary/` after building to validate metadata, canonicals, JSON-LD, sitemap, robots.txt, assets, and HTTP responses.
 - No runtime environment variables are required.
+
+---
+
+## Author
+
+**Md Mahfuj Khan** (*Md Mahfuj Al Hossain Khan*)
+- 🌐 Portfolio: [https://mdmahfujkhan.pages.dev](https://mdmahfujkhan.pages.dev)
+- 🐙 GitHub: [@khanmahfuj34](https://github.com/khanmahfuj34)
+- 💼 LinkedIn: [Md Mahfuj Al Hossain Khan](https://www.linkedin.com/in/md-mahfuj-al-hossain-khan-377835349)
